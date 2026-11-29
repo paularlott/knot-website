@@ -11,6 +11,19 @@ navSection: docs
 
 ## November 2026
 
+{{< version "v0.48.2" >}}
+
+{{< changelog-item "added" >}}
+- The `script_docs` tool and `docs()` in scripts cover the scriptling libraries a script can import beyond the Python standard library: `msgpack`, `csv`, `xml`, `yaml`, `toml`, `scriptling.similarity` and `scriptling.template.text`
+{{< /changelog-item >}}
+
+{{< changelog-item "changed" >}}
+- A tool's question form in the web chat has more room between its fields, and slightly taller inputs and selects
+- Update to lmchatkit v0.14.1
+{{< /changelog-item >}}
+
+---
+
 {{< version "v0.48.1" >}}
 
 {{< changelog-item "fixed" >}}
