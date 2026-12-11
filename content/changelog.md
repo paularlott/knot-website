@@ -9,6 +9,16 @@ weight: 100
 navSection: docs
 ---
 
+## December 2026
+
+{{< version "v0.48.3" >}}
+
+{{< changelog-item "changed" >}}
+- Build with Go 1.27.5; update to scriptling [v0.46.1](https://scriptling.dev/docs/changelog/)
+{{< /changelog-item >}}
+
+---
+
 ## November 2026
 
 {{< version "v0.48.2" >}}
