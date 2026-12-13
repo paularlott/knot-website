@@ -1,7 +1,7 @@
-@use "sass:meta";
-
-@include meta.load-css("syntax-light");
+// Uses @import (not @use/meta.load-css) so it compiles with LibSass,
+// which is what Hugo's toCSS uses on Cloudflare Pages.
+@import "syntax-light";
 
 .dark {
-  @include meta.load-css("syntax-dark");
+  @import "syntax-dark";
 }
