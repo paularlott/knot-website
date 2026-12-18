@@ -159,9 +159,6 @@ encrypt = "<output from knot genkey>"
 # Zone for this server (optional)
 zone = "us-west"
 
-[server.terminal]
-webgl = true
-
 # Local database (each server has its own)
 [server.badgerdb]
 enabled = true
@@ -361,6 +358,12 @@ To put a space on a specific server, create it from the web interface: click `Mo
 - Check `advertise_addr` is accessible from other servers
 - Ensure the firewall lets each server reach the others' `advertise_addr` (with an `https://` address, cluster traffic uses the server's web port at `/cluster`)
 - Verify all servers use the same `cluster.key`
+
+### A Space Can Only Be Used Through One Server
+
+**Problem**: A space works through the server that started it, but through another server in its zone the terminal, SSH and commands fail. That server's log shows `an agent rejected this server's agent TLS certificate`, and the servers log `zone member serves a different agent TLS certificate`.
+
+**Solution**: The servers have different `encrypt` keys. A space's agent connects to every server in its zone and accepts only the agent TLS certificate derived from the key of the server that started it. Set the same `encrypt` on every server in the zone and restart them.
 
 ### Spaces Not Distributing
 

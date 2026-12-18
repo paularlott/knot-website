@@ -64,9 +64,6 @@ encrypt = "2gJcpKPGqDK8JWUCdgCeQQx1uZwP8fhe"
 # Optional server zone, defaults to the hostname
 #zone = "myservers"
 
-[server.terminal]
-webgl = true
-
 # MySQL storage
 [server.mysql]
 enabled = false

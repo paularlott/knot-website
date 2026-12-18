@@ -11,6 +11,8 @@ it keeps running even after the command that launched it exits. This is distinct
 from [desktop tunnels](./), which run as a foreground process on your local
 machine for the life of that command.
 
+Agent tunnels don't work in a [restricted space](/docs/templates/restricted-spaces/).
+
 Agent-owned tunnels live for the **lifetime of the knot agent** — they are not
 persisted, so they stop if the space (and therefore the agent) is stopped or
 restarted.

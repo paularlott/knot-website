@@ -35,7 +35,9 @@ Knot automatically fires system events when spaces change lifecycle state:
 
 ## Custom Events
 
-Anything running inside a space can raise custom events. Three equivalent paths:
+Anything running inside a space can raise custom events. Three equivalent paths, each delivered through the space's agent, so the event carries the space:
+
+A [restricted space](../knot-docs/templates/restricted-spaces.md) raises them only when its template's `restrictions:` block sets `events: true`; otherwise each path gets `this space is restricted: events are not enabled for it (events: true in its template's restrictions)` (HTTP `403` from the agent API).
 
 ### Agent CLI
 
@@ -51,6 +53,8 @@ echo '{"version": "1.0"}' | knot event myapp.deployed
 
 ### Agent HTTP API
 
+The agent listens on `127.0.0.1` at the port in `KNOT_API_PORT`, which it sets for everything it starts (`12201` by default):
+
 ```bash
 curl -X POST http://127.0.0.1:12201/event \
   -H "Content-Type: application/json" \
@@ -64,9 +68,11 @@ import knot.event
 knot.event.emit("myapp.deployed", {"version": "1.0"})
 ```
 
+In a space, `knot.event.emit()` posts to the agent HTTP API, whatever runs the script: a startup script, `knot run-script`, or Scriptling with `knot.zip` in a terminal, an SSH session or any other shell as the space's user. Outside a space it uses the server API below.
+
 ### Server API
 
-Outside a space, a custom event can be raised through the server's API with `POST /api/events/emit`, using an [API token](../knot-docs/api-tokens.md). This is also what `knot.event.emit()` uses in an MCP tool, which runs on the server rather than in a space:
+Outside a space, a custom event can be raised through the server's API with `POST /api/events/emit`, using an [API token](../knot-docs/api-tokens.md). This is also what `knot.event.emit()` uses outside a space: in an MCP tool or plugin handler, which runs on the server, and in a script run on your own machine:
 
 ```bash
 curl -X POST https://knot.example.com/api/events/emit \

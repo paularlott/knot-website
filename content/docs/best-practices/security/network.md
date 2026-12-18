@@ -59,6 +59,12 @@ Block all other ports from public access.
 
 ---
 
+## Restricted Spaces
+
+For AI agents, use [restricted spaces](/docs/templates/restricted-spaces/): the space has no network device, reaches only the knot server and the destinations its template allows through an egress proxy the server enforces, can use almost none of the knot API from inside, and reaches other spaces only through port forwards you set up. Every connection it asks for is audited. Keep the allowlist narrow, since knot checks host and port, not content. A restricted space is a safe area for agents to work in, not a containment system for hostile code.
+
+---
+
 ## Container Network Isolation
 
 Isolate container networks:

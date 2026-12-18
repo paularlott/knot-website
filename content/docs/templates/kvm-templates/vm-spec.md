@@ -27,6 +27,15 @@ environment:
   - "<variable>=<value>"
 devices:
   - <hostdev spec>
+restrictions:                       # instead of network: and devices: above
+  network:
+    allow:
+      - <host>:<port>
+  user_secrets: <true | false>
+  ssh_key: <true | false>
+  events: <true | false>
+  update_custom_fields:
+    - <custom field name>
 ```
 
 A KVM template's volumes hold no volumes, but may hold a `sync` block, which the VM's agent runs to keep folders in step with [file storage](/docs/file-storage/) buckets; see [sync projects](/docs/file-storage/using-files/#sync-projects).
@@ -42,10 +51,10 @@ The libvirt domain name. Defaults to `${{ .user.username }}-${{ .space.name }}`.
 The VM's hostname. Defaults to the space name.
 
 ### `image`
-A cloud-init capable qcow2 image matching the node's architecture. Three forms:
+A cloud-init capable image in qcow2 format, matching the node's architecture: knot creates each space's disk as a qcow2 overlay backed by it, so a raw image doesn't work. The file name doesn't matter; Ubuntu's `.img` cloud images are qcow2 inside. Three forms:
 
-- **Bare name** (`ubuntu-24.04`) — resolved against the node's cloud image directory (`--kvm-cloud-image-path`, default `<images path>/cloud-images`), with `.qcow2` appended when the name has no suitable suffix. Stock Ubuntu/Debian/Fedora cloud images work as-is.
-- **URL** (`https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img`) — downloaded into the node's base-image cache on first use and reused from then on, so only the first space of that image pays the download. The file name is taken from the last path segment of the URL (query strings are stripped); the cache directory is `--kvm-base-image-path`, which defaults to following the images path (`<images path>/base/`). Downloads are not checksum-verified — pull from sources you trust. The node must be able to reach the URL (DNS and egress), and the download counts against the first boot's startup time.
+- **Bare name** (`ubuntu-26.04`) — resolved against the node's cloud image directory (`--kvm-cloud-image-path`, default `<images path>/cloud-images`). The name is tried as given, then, unless it ends in `.qcow2` or `.img`, with `.qcow2` appended: `ubuntu-26.04` finds `ubuntu-26.04.qcow2`. Stock Ubuntu/Debian/Fedora cloud images work as-is; see [cloud images](/docs/configuration/kvm/#cloud-images) for an example.
+- **URL** (`https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-amd64.img`, `http://` works too) — downloaded into the node's base-image cache on first use and reused from then on, so only the first space of that image pays the download. The file name is taken from the last path segment of the URL (query strings are stripped); the cache directory is `--kvm-base-image-path`, which defaults to following the images path (`<images path>/base/`). Downloads are not checksum-verified — pull from sources you trust. The node must be able to reach the URL (DNS and egress), and the download counts against the first boot's startup time.
 - **Path** — a file on the node. Absolute (`/var/lib/libvirt/images/base.qcow2`) or home-relative (`~/images/base.qcow2`).
 
 The image must have cloud-init installed; a plain server image ignores the provisioning seed entirely.
@@ -71,11 +80,13 @@ Host devices passed through to the VM, in the forms virt-install's `--hostdev` a
 
 PCI devices (e.g. GPUs) require IOMMU enabled and the device bound to `vfio-pci` on the node; the VM holds the device exclusively while running. The list is edited in the raw YAML and the wizard's Host Devices section.
 
+Devices can't be used in a [restricted](#restrictions) VM.
+
 ---
 
 ## The `network:` block
 
-The network block is required — a KVM spec without one is rejected at save time. Its shape depends on the mode.
+A KVM spec without a network block is rejected at save time, unless it has a [`restrictions:` block](#restrictions), in which case it must not have one. Its shape depends on the mode.
 
 ### `mode: bridged` (default)
 
@@ -93,11 +104,46 @@ Values must be literal — template variables are rejected, since they're valida
 
 ### `mode: nat`
 
-The VM attaches to a **libvirt NAT network** (named by `bridge`, default `default`, started automatically if inactive) and gets its address by DHCP. No addresses to configure or assign; the agent, terminal, VS Code and SSH all work through the relay. The VM is only directly reachable from the node itself — `virsh domifaddr <domain> --source lease` shows its address.
+The VM attaches to a **libvirt NAT network** (named by `bridge`, default `default`) and gets its address by DHCP. If the network is not active when a space starts, knot starts it with `virsh net-start`; it doesn't mark it to start at boot. No addresses to configure or assign. The VM is only directly reachable from the node itself — `virsh domifaddr <domain> --source lease` shows its address — but the terminal, VS Code and SSH don't need that: they reach the VM over its agent's connection to the knot server. The VM must be able to reach the server's URL and agent endpoint; see [NAT networking](/docs/configuration/kvm/#nat-networking).
 
 Static addressing fields (`cidr`, `ip_range_start`, `ip_range_end`, `gateway`) must **not** be set in nat mode; validation rejects them.
 
 NAT is the right choice for laptops and WiFi-only hosts — 802.11 cannot bridge VM traffic onto a wireless LAN.
+
+---
+
+## Restrictions
+
+A `restrictions:` block makes the template's VMs [restricted](/docs/templates/restricted-spaces/): they get **no network device**, the agent reaches the knot server over vsock, and everything else leaves through the agent's egress proxy to the destinations listed under `network.allow`:
+
+```yaml
+name: ${{ .user.username }}-${{ .space.name }}
+hostname: ${{ .space.name }}
+image: ubuntu-26.04
+memory: 4G
+cpus: 2
+disk: 20G
+restrictions:
+  network:
+    allow:
+      - api.anthropic.com:443
+      - "*.githubusercontent.com:443"
+```
+
+- The spec has **no top-level `network:` block** and **no `devices`**. The template is stored with network mode `none`, so spaces get no IP address and the template can back a pool.
+- `user_secrets`, `ssh_key`, `events` and `update_custom_fields` work as for containers, and are off by default; see [the restrictions block](/docs/templates/restricted-spaces/#the-restrictions-block).
+- The node needs `/dev/vhost-vsock` and the relay's vsock listener (`server.restricted.vsock_port`, default `3011`). Placement only picks such nodes.
+
+A restricted guest's provisioning differs from a normal VM's:
+
+- virt-install gets `--network none` and a vsock device; there is no guest-agent channel, and `qemu-guest-agent` is not installed (there is no package mirror to install it from).
+- The agent archive for the node's architecture is on the cloud-init seed, and the install script copies it from the seed (the ISO labelled `cidata`) to `/usr/local/bin/knot` on every boot, so a restarted space runs the agent of the server that started it. It gives the binary `cap_net_bind_service` with `setcap`, or, without `setcap`, lowers `net.ipv4.ip_unprivileged_port_start` to 53, so the agent's resolver can listen on `127.0.0.1:53`.
+- `KNOT_AGENT_DIAL`, `KNOT_EGRESS_PROXY_PORT` and the proxy variables are in the agent's environment, and the spec's `environment` cannot override them; every session, including commands run over SSH, gets the proxy variables from `/etc/environment`, and login shells also from `/etc/profile.d/knot-restricted.sh`.
+- `/etc/resolv.conf` is replaced with one naming only `127.0.0.1`, and `/etc/knot/restricted` marks the VM as restricted for knot's own tools.
+- No network configuration is written, and the agent's unit doesn't wait for the network.
+- The VM display and serial console work as for any VM: libvirt serves them on the host. `virsh domifaddr` has nothing to show.
+
+The cloud image needs cloud-init, the virtio vsock driver (`vmw_vsock_virtio_transport`), `blkid` and `mount`, and `unzip` or `python3`. With no NIC, systemd-networkd's wait for the network would hold up the first boot for its whole timeout (two minutes on Ubuntu); knot hands the guest's systemd a drop-in that ends the wait at once, which systemd 256 and later apply. With an older systemd, the agent connects about two minutes later on the first boot. The Ubuntu 26.04 cloud image has been tested.
 
 ---
 
@@ -106,8 +152,9 @@ NAT is the right choice for laptops and WiFi-only hosts — 802.11 cannot bridge
 On first boot, cloud-init configures the VM from a seed knot generates:
 
 - The OS account is the **space owner's knot username**, with sudo, and its password set to the owner's knot service password (console debugging via `virsh domdisplay`; SSH stays key-only with the owner's keys pushed by the agent).
-- The knot agent is installed to `/usr/local/bin/knot` (re-fetched from the server once per boot) and runs as the owner via systemd.
-- `qemu-guest-agent` is installed in bridged mode so `virsh domifaddr --source agent` can see the static address.
-- Network configuration per the `network:` block (static in bridged mode; DHCP fallback in nat mode).
+- A username that is already a group in the image (`admin` in the Ubuntu cloud image) gets that group as its primary group. A username that is already an account in the image (a system account such as `games`, any but root) is reused: its home moves to `/home/<username>`, and a `nologin`, `false` or empty shell becomes `/bin/bash`.
+- The knot agent is installed to `/usr/local/bin/knot` (re-fetched from the server once per boot, without certificate checks unless the spec's `environment` sets `KNOT_TLS_SKIP_VERIFY=false`; a restricted VM installs it from the seed instead) and runs as the owner via systemd.
+- `qemu-guest-agent` is installed in bridged mode so `virsh domifaddr --source agent` can see the static address. Installing it needs a package mirror the VM can reach.
+- Network configuration per the `network:` block (static in bridged mode; DHCP fallback in nat mode; none for a restricted VM).
 
 The seed's cloud-init instance-id derives from a hash of its own content, so any change — IP, service password, template environment — is re-applied on the VM's next boot, while an unchanged configuration boots fast.

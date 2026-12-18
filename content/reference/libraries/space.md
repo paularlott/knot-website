@@ -17,7 +17,7 @@ Inside AI scripts (`run_script`) the port forward functions (`port_forward`, `po
 | Environment | Behaviour |
 |-------------|-----------|
 | Embedded (MCP tool execution, event sinks, plugin handlers, remote/space scripts, `knot run-script`) | Available; authenticated automatically via the Go-provided `knot.apiclient` transport. |
-| Health check scripts | Only when the space's environment sets `KNOT_API_PORT` or `KNOT_URL`/`KNOT_TOKEN`: there is no built-in transport, so the Python `knot.apiclient` configures itself from the agent (as the space owner) or those variables, and calls raise otherwise. See [Environment Compatibility](/reference/libraries/#environment-compatibility). |
+| Health check scripts | Through the Python `knot.apiclient`: there is no built-in transport, so it configures itself from the space's agent and acts as the space owner. See [Environment Compatibility](/reference/libraries/#environment-compatibility). |
 | External (standalone scripts) | Python implementation; configure `knot.apiclient` first (or set the `KNOT_*` environment variables). |
 
 ---
@@ -50,9 +50,9 @@ Inside AI scripts (`run_script`) the port forward functions (`port_forward`, `po
 | `set_stack(name, stack)` | Set the stack name for a space |
 | `get_field(name, field)` | Get a custom field value |
 | `set_field(name, field, value)` | Set a custom field value |
-| `restrict(name=None, buckets=None, files='', no_secrets=False, lock=False, secrets_allow=None, secrets_deny=None)` | Restrict what a space can reach |
+| `restrict(name=None, buckets=None, files='', no_secrets=False, lock=False, secrets_allow=None, secrets_deny=None, set_buckets=False)` | Restrict what a space can reach |
 | `restrictions(name=None)` | Get a space's restrictions |
-| `clear_restrictions(name)` | Lift a space's restrictions (not from inside a space) |
+| `clear_restrictions(name)` | Lift a space's restrictions (owner only, not from inside a space) |
 | `transfer(name, user_id)` | Transfer space ownership |
 | `share(name, user_ids)` | Share space with one or more users |
 | `unshare(name, user_id=None)` | Remove space share, optionally for a specific user |
@@ -735,7 +735,7 @@ Remove a space share.
 
 ---
 
-### restrict(name=None, buckets=None, files='', no_secrets=False, lock=False, secrets_allow=None, secrets_deny=None)
+### restrict(name=None, buckets=None, files='', no_secrets=False, lock=False, secrets_allow=None, secrets_deny=None, set_buckets=False)
 
 Restrict what a space's own credential can reach, until lifted from outside the space, and confine it (see [Space Restrictions](/docs/spaces/restrictions/)). From inside a space restrictions only tighten, so a startup script can lock the space down.
 
@@ -747,11 +747,15 @@ Restrict what a space's own credential can reach, until lifted from outside the 
 - `lock` (bool): Lock the space's processes out of everything but file storage and personal secrets, which their own restrictions govern, apart from restarting or shutting it down; scripts started from outside the space, such as startup scripts, keep working
 - `secrets_allow` (list): Prefixes, such as `"op://Dev/"`, under which alone personal secrets can be read {{< pro-badge >}}
 - `secrets_deny` (list): Prefixes under which personal secrets are refused {{< pro-badge >}}
+- `set_buckets` (bool): Make `buckets` the space's bucket list, replacing the one it has, so buckets can be added back or made writable again (`None` or empty: no buckets). This is how the owner grants a [restricted space](/docs/templates/restricted-spaces/) its buckets. Refused from inside a space
 
 **Returns:** `dict` - the space's restrictions, as `restrictions()` returns them
 
 ```python
 knot.space.restrict(buckets=["notes:ro", "scratch"], no_secrets=True)
+
+# From outside the space: give it exactly these buckets
+knot.space.restrict("sandbox", buckets=["notes:ro", "scratch"], set_buckets=True)
 ```
 
 ---
@@ -763,13 +767,13 @@ Get a space's restrictions, including what its template switches off.
 **Parameters:**
 - `name` (string): Name or ID of the space; default the space the script runs in
 
-**Returns:** `dict` - `space_id`, `space_name`, `restricted`, `no_secrets`, `locked`, `files` (`""`, `"ro"` or `"none"`), `limit_buckets`, `buckets` (list of `{name, read_only}`), `limit_secrets`, `secrets_allow` and `secrets_deny` (lists of prefixes), `template_no_files` and `template_no_secrets`
+**Returns:** `dict` - `space_id`, `space_name`, `restricted`, `no_secrets`, `locked`, `files` (`""`, `"ro"` or `"none"`), `limit_buckets`, `buckets` (list of `{name, read_only}`), `limit_secrets`, `secrets_allow` and `secrets_deny` (lists of prefixes), `template_no_files` and `template_no_secrets`, and, for a space whose template has a [restrictions block](/docs/templates/restricted-spaces/), `template_restrictions`: a dict with `allow` (the `host:port` entries reachable through the egress proxy), `user_secrets`, `ssh_key`, `events` and `update_custom_fields`, what its template allows it
 
 ---
 
 ### clear_restrictions(name)
 
-Lift all of a space's restrictions. Refused from inside a space: they're lifted only from outside it.
+Lift all of a space's restrictions. Only the space's owner can, and not from inside a space: they're lifted only from outside it.
 
 **Parameters:**
 - `name` (string): Name or ID of the space

@@ -48,7 +48,9 @@ Switching key formats (for example from RSA to Ed25519) automatically removes th
 
 The private key belongs to the space owner only. If a space is shared, shared users' public keys are added for login access, but their private keys are not copied into the owner's space.
 
-If the owner has no private key set in their profile, any previously written key file is removed from the space on next start. This ensures that transferring a space to a new owner does not leave the previous owner's private key behind.
+A [restricted space](../templates/restricted-spaces.md) gets the private key only when its template's `restrictions:` block sets `ssh_key: true`. Public keys are always added.
+
+If the owner has no private key set in their profile, the key file knot wrote is removed from the space on next start. This ensures that transferring a space to a new owner does not leave the previous owner's private key behind. Key files you create yourself are never changed or removed; if one is already at the path knot would use, knot leaves it and does not install the owner's key.
 
 ---
 

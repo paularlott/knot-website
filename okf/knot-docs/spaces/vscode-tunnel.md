@@ -16,6 +16,8 @@ type: Guide
 
 Knot enables the management of Visual Studio Code Tunnels directly from its web interface, providing seamless access to a fully-featured VSCode editor for your spaces.
 
+The VSCode tunnel doesn't work in a [restricted space](../templates/restricted-spaces.md): it connects out from inside the space.
+
 ---
 
 ## Accessing the VSCode Tunnel

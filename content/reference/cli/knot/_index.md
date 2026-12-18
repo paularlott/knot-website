@@ -36,7 +36,9 @@ Key options (all can be set in the config file):
 | `--wildcard-domain` | Wildcard domain used for proxying to spaces |
 | `--download-path` | Path to serve download files from |
 | `--encrypt` | Encryption key for stored variables |
-| `--terminal-webgl` | Enable the WebGL terminal renderer |
+| `--restricted-socket-dir` | Directory of the relay socket mounted into [restricted spaces](/docs/templates/restricted-spaces/#server-configuration) (default `~/.knot/relay`); on macOS, restricted Apple containers publish their sockets in its `apple/` subdirectory |
+| `--restricted-selinux-relabel` | Relabel restricted spaces' socket and `resolv.conf` mounts for SELinux |
+| `--restricted-vsock-port` | vsock port for restricted KVM spaces' agents (default `3011`; `0` turns restricted KVM spaces off) |
 
 Running bare `knot` with no subcommand starts the same server together with a system tray icon — see [Desktop Mode](/docs/quick-start/desktop-mode/).
 
@@ -592,11 +594,12 @@ Restrict what a space's own credential can reach, until the restrictions are lif
 
 ```shell
 knot space restrict <space> [--bucket <name>[:ro]]... [--files ro|none] [--no-files] [--no-secrets] [--secret-allow <prefix>]... [--secret-deny <prefix>]... [--lock] [--json]
+knot space restrict <space> --set-buckets [--bucket <name>[:ro]]... [--json]
 knot space restrict <space> --clear
 knot space restrictions <space> [--json]
 ```
 
-`--bucket` keeps only the buckets listed, `:ro` making one read-only. `--no-secrets` switches personal secrets off, `--secret-allow` keeps only the personal secrets under the prefixes given, such as `op://Dev/`, and `--secret-deny` refuses those under them {{< pro-badge >}}. `--lock` locks the space's processes out of everything but their files and secrets, apart from restarting or shutting it down. Restrictions only tighten; `--clear` lifts them all and works only from outside the space.
+`--bucket` keeps only the buckets listed, `:ro` making one read-only. `--no-secrets` switches personal secrets off, `--secret-allow` keeps only the personal secrets under the prefixes given, such as `op://Dev/`, and `--secret-deny` refuses those under them {{< pro-badge >}}. `--lock` locks the space's processes out of everything but their files and secrets, apart from restarting or shutting it down. Restrictions only tighten; `--clear` lifts them all; only the space's owner can, from outside the space. With `--set-buckets`, from outside the space, the `--bucket` list replaces the space's bucket list instead, so buckets can be added back; with no `--bucket`, the space has no buckets. This is how a [restricted space](/docs/templates/restricted-spaces/#granting-buckets) is granted buckets. `--clear` never touches the template's `restrictions:` block, and leaves a restricted space with no buckets. `knot space restrictions` shows what the template allows a restricted space as well as the run-time restrictions.
 
 ### `knot tunnel`
 

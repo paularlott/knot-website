@@ -17,7 +17,7 @@ Buckets are named `<owner>--<name>`. Give your own buckets by their short name; 
 | Environment | Behaviour |
 |-------------|-----------|
 | Embedded (MCP tool execution, event sinks, plugin handlers, remote/space scripts, `knot run-script`) | Available; authenticated automatically via the Go-provided `knot.apiclient` transport. |
-| Health check scripts | Only when the space's environment sets `KNOT_API_PORT` or `KNOT_URL`/`KNOT_TOKEN`: there is no built-in transport, so the Python `knot.apiclient` configures itself from the agent (as the space owner) or those variables, and calls raise otherwise. See [Environment Compatibility](/reference/libraries/#environment-compatibility). |
+| Health check scripts | Through the Python `knot.apiclient`: there is no built-in transport, so it configures itself from the space's agent and acts as the space owner. See [Environment Compatibility](/reference/libraries/#environment-compatibility). |
 | External (standalone scripts) | Python implementation; configure `knot.apiclient` first (or set the `KNOT_*` environment variables). |
 
 A script holds a file's content in memory, so one read or write is limited to 64 MB; write a larger file [in parts](#uploads-in-parts), or use `knot file copy`. File storage must be enabled on the server (`server.files.path`), or calls fail with `file storage is not enabled on this server`.

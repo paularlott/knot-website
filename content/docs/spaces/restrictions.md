@@ -1,7 +1,7 @@
 ---
 title: Space Restrictions
 linkTitle: Restrictions
-description: Lock a space down - choose which buckets it can reach, make file storage read-only, switch off personal secrets, or lock its processes out of everything else.
+description: Lock a space down - choose which buckets it can reach, make file storage read-only, switch off personal secrets, or lock its processes out of everything else - and see the restrictions its template sets.
 type: Guide
 tags: [spaces, security, file-storage]
 weight: 135
@@ -17,6 +17,13 @@ You can:
 - lock the space's processes out of everything else, leaving their files, secrets, and restart and shut down
 
 They add to what the space's template switches off; they can't turn back on anything the template turns off.
+
+A space's restrictions come from two places:
+
+- **Run-time restrictions**, set on the space with `knot restrict`, the web interface or a startup script, and described on this page.
+- **The template's `restrictions:` block**, which makes the space a [restricted space](/docs/templates/restricted-spaces/): no network beyond an allowlist, and almost none of the knot API from inside. A restricted space can't add run-time restrictions to itself; its owner grants it buckets from outside, see [granting buckets](#grant-buckets-to-a-restricted-space).
+
+`knot restrictions` shows both; see [what a space is restricted to](#what-a-space-is-restricted-to).
 
 ## Restrict a space from inside it
 
@@ -60,13 +67,43 @@ Each prefix starts with its source's scheme, such as `op://`, and matches the st
 
 Repeat either option for more prefixes. Added later, they still only tighten: denied prefixes add to the ones already denied, and allowed prefixes narrow the ones already allowed, so allowing a prefix outside them leaves the space with no secrets.
 
+## What a space is restricted to
+
 To see what a space is restricted to:
 
 ```sh
 knot restrictions
 ```
 
-It shows, as do `knot space restrictions <space>` and the space's **Restricted** badge in the web interface, three areas: **secrets**, allowed, off, or limited to the prefixes listed; **files**, every bucket or only the ones kept, each read & write or read-only, or off; and **other access**, confined to the space, or locked.
+It works inside any space, including a restricted one, and shows the same as `knot space restrictions <space>` from outside. For a space whose template restricts it, the template's part comes first:
+
+```text
+Space:       agent-box
+Template:    restricted, no knot API from inside
+  Network:   the knot server and:
+    github.com:443
+  SSH key:   off
+  Events:    off
+  Fields:    may update status
+Restricted:  no
+Files:       no buckets (set them with knot space restrict --set-buckets --bucket NAME, or by editing the space)
+Other:       allowed
+```
+
+- **Template** lists what the template's `restrictions:` block allows: the network allowlist, the SSH key, personal secrets {{< pro-badge >}}, events and the custom fields the space may update. It changes only when the template is edited. A space whose template doesn't restrict it has no such lines.
+- The rest is the run-time restrictions, in three areas: **secrets**, allowed, off, or limited to the prefixes listed; **files**, every bucket or only the ones kept, each read & write or read-only, or off; and **other access**, confined to the space, or locked. **Restricted: no** means none are set.
+
+With `--json`, as from `GET /api/spaces/{id}/restrictions`, the template's part is in `template_restrictions`, present only for a restricted space:
+
+```json
+"template_restrictions": {
+  "allow": ["github.com:443"],
+  "user_secrets": false,
+  "ssh_key": false,
+  "events": false,
+  "update_custom_fields": ["status"]
+}
+```
 
 ## Lock the space
 
@@ -101,7 +138,7 @@ Restrictions limit what the space's own credential can do. If you put a personal
 
 ## Restrict a space from outside
 
-The space's owner, anyone it is shared with, and users with the Manage Spaces permission can restrict a space from the knot command, or lift its restrictions:
+The space's owner, anyone it is shared with, and users with the Manage Spaces permission can restrict a space from the knot command. Only the owner can lift its restrictions, since that gives the space back all of the owner's buckets:
 
 ```sh
 knot space restrict my-space --files ro
@@ -109,7 +146,19 @@ knot space restrictions my-space
 knot space restrict my-space --clear
 ```
 
-On the Spaces page a restricted space shows a **Restricted** badge. Select it to see the restrictions or lift them.
+On the Spaces page a space with run-time restrictions shows a **Restricted** badge, and a space whose template restricts it a **No network** badge. Select the badge to see the restrictions, or, if you own the space, to lift the run-time ones.
+
+`--clear` lifts only the run-time restrictions; it never touches the template's `restrictions:` block.
+
+## Grant buckets to a restricted space
+
+A [restricted space](/docs/templates/restricted-spaces/) reaches no bucket until its owner grants it some, from outside the space. When you create or edit the space, its form shows a **Buckets** list with a **Read-only** box for each. Or, with the knot command:
+
+```sh
+knot space restrict agent-box --set-buckets --bucket notes:ro --bucket scratch
+```
+
+With `--set-buckets` the `--bucket` list replaces the space's, so buckets can be added back, removed or made read-only; with no `--bucket`, the space has no buckets. It is refused from inside a space. `--clear` leaves a restricted space with no buckets.
 
 {{< zoom-picture src="/docs/spaces/images/space-restrictions.webp" caption="The Space Restrictions Dialog" >}}
 

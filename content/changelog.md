@@ -11,6 +11,38 @@ navSection: docs
 
 ## December 2026
 
+{{< version "v0.49.0" >}}
+
+{{< changelog-item "breaking" >}}
+- **Remove `--terminal-webgl` from server start-up commands before upgrading**, or the server will not start; the config setting and environment variable can stay
+- **Upgrade every server in a cluster before using restricted spaces**
+{{< /changelog-item >}}
+
+{{< changelog-item "added" >}}
+- **Restricted spaces**: a safe place for AI agents to work. A template's `restrictions:` block gives its spaces no network except the destinations it lists, and almost no use of knot from inside it; you work with the space from outside as usual ([docs](../docs/templates/restricted-spaces/))
+- Restricted spaces run on Docker, Podman and KVM on Linux servers, and Apple containers on macOS
+- Grant a restricted space buckets on the space form or with `knot space restrict --set-buckets`
+- A restricted space raises custom events only when its template sets `events: true`
+- `knot restrictions` and the web interface show what a space's template allows it
+- The spec wizard and configuration wizard cover restricted spaces
+{{< /changelog-item >}}
+
+{{< changelog-item "changed" >}}
+- The web terminal uses WebGL whenever the browser supports it
+- Update to scriptling v0.46.2 and xterm.js 6
+- Removing a Docker or Podman space's container now also removes its anonymous volumes, such as an image's `VOLUME`; named volumes are kept
+{{< /changelog-item >}}
+
+{{< changelog-item "fixed" >}}
+- The API documentation page was blank
+- KVM spaces could not install the agent from a server using a self-signed certificate
+- KVM spaces owned by a user named like an account in the cloud image, such as `admin`, did not work
+- `knot.event.emit()` in a space gave only the HTTP status when an event was refused, not the reason
+- `knot.event.emit()` in a space sent the event through the server API without the space, unless the template set `KNOT_API_PORT`; it now goes through the space's agent, so the event carries the space
+{{< /changelog-item >}}
+
+---
+
 {{< version "v0.48.3" >}}
 
 {{< changelog-item "changed" >}}

@@ -246,6 +246,12 @@ Each server must have both `update_enabled` and `update_url` set, otherwise it r
 
 ---
 
+## Restricted spaces
+
+Images built from 16 December 2026 support [restricted spaces](restricted-spaces.md): when `KNOT_AGENT_DIAL` is set, the entrypoint uses the agent knot copied into the container rather than downloading one, and fails if none was provided. An older build of an image downloads the agent regardless and can't run restricted, so pull a current one. An image you build yourself needs the same behaviour to run restricted; see [runtimes and placement](restricted-spaces.md#runtimes-and-placement).
+
+---
+
 ## Source
 
 All of these images are built from source in [`knot-base-images`](https://github.com/paularlott/knot-base-images). Each image's directory there has its own README covering bundled tools, entrypoint behaviour, and build instructions.

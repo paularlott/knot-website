@@ -52,6 +52,8 @@ Usually started automatically by the container entrypoint. Key options:
 | `--peer-external-port` {{< pro-badge >}} | | External port peers should dial for direct connections; `0` if `--peer-port` is `0` |
 | `--dns-resolver` | | Run a resident DNS resolver on `127.0.0.1:53` forwarding queries to the server's DNS |
 
+In a [restricted space](/docs/templates/restricted-spaces/), knot sets `KNOT_AGENT_DIAL` in the agent's environment: `unix:/run/knot/agent.sock` in a Docker or Podman container, `listen:/tmp/.knot-agent.sock` in an Apple container, `vsock:2:<port>` in a KVM virtual machine. The agent then reaches the server through that channel instead of the network, runs its egress proxy (HTTP and SOCKS5) on `127.0.0.1:3128` (the port knot sets in `KNOT_EGRESS_PROXY_PORT`), and runs a resolver on `127.0.0.1:53` that answers only local names, in place of `--dns-resolver`.
+
 ### `knot agent wait-for-start`
 
 Block until the agent daemon is running and accepting commands, then exit. Used by the container entrypoint before running setup commands.
@@ -123,11 +125,19 @@ Set a custom field value on this space.
 knot agent set-field <field-name> <value>
 ```
 
+On success it prints `Custom field set.`; if the server refuses the change, the command prints the reason and exits with status 1. In a [restricted space](/docs/templates/restricted-spaces/) only the fields listed in the template's `update_custom_fields` can be set, and read with `knot agent get-field`; any other is refused:
+
+```text
+Error: error setting custom field: this space is restricted: custom field "branch" is not one it may update
+```
+
+Set such a field from outside the space.
+
 ---
 
 ## `knot restrict`
 
-Restrict what this space can reach, until the restrictions are lifted from outside the space: keep only the buckets listed (`:ro` for read-only), make file storage read-only or switch it off, switch off personal secrets or keep only those under chosen prefixes, and with `--lock` lock the space's processes out of everything else, apart from restart and shut down. Restrictions only tighten and confine the space; see [Space Restrictions](/docs/spaces/restrictions/).
+Restrict what this space can reach, until the restrictions are lifted from outside the space: keep only the buckets listed (`:ro` for read-only), make file storage read-only or switch it off, switch off personal secrets or keep only those under chosen prefixes, and with `--lock` lock the space's processes out of everything else, apart from restart and shut down. Restrictions only tighten and confine the space; see [Space Restrictions](/docs/spaces/restrictions/). A [restricted space](/docs/templates/restricted-spaces/) can't run it: its owner [grants it buckets](/docs/spaces/restrictions/#grant-buckets-to-a-restricted-space) from outside.
 
 ```shell
 knot restrict [--bucket <name>[:ro]]... [--files ro|none] [--no-files] [--no-secrets] [--secret-allow <prefix>]... [--secret-deny <prefix>]... [--lock] [--json]
@@ -135,7 +145,7 @@ knot restrict [--bucket <name>[:ro]]... [--files ro|none] [--no-files] [--no-sec
 
 ## `knot restrictions`
 
-Show this space's restrictions, including what its template switches off.
+Show this space's restrictions: for a [restricted space](/docs/templates/restricted-spaces/), what its template allows it (the network allowlist, the SSH key, personal secrets, events and the custom fields it may update), then its run-time restrictions; see [what a space is restricted to](/docs/spaces/restrictions/#what-a-space-is-restricted-to). It works in a restricted space. With `--json` the template's part is in `template_restrictions`.
 
 ```shell
 knot restrictions [--json]
@@ -158,6 +168,8 @@ knot event myapp.deployed '{"version": "1.2.3"}'
 
 echo '{"version": "1.2.3"}' | knot event myapp.deployed
 ```
+
+In a [restricted space](/docs/templates/restricted-spaces/) the server accepts events only when the template's `restrictions:` block sets `events: true`; otherwise the command prints the server's refusal and exits with status 1.
 
 ---
 
@@ -234,6 +246,8 @@ Apply network simulation to an existing forward; `--reset` clears all limits.
 knot port throttle <local-port> [--latency ms] [--jitter ms] [--bandwidth kb/s] [--timeout ms] [--down] [--reset]
 ```
 
+In a [restricted space](/docs/templates/restricted-spaces/) `knot port list` works, but `forward`, `stop` and `throttle` are refused with `this space is restricted: port forwards and tunnels are set up from outside it`; set the forward up with [`knot space port forward`](/reference/cli/knot/) on your desktop or in the web interface.
+
 ---
 
 ## `knot tunnel`
@@ -255,6 +269,8 @@ knot tunnel stop <name>
 ```shell
 knot tunnel http 8080 myapp
 ```
+
+In a [restricted space](/docs/templates/restricted-spaces/) `knot tunnel list` works, but starting and stopping tunnels is refused with `this space is restricted: port forwards and tunnels are set up from outside it`.
 
 Creates a tunnel at `<user>--myapp.<tunnel-domain>`.
 
@@ -278,6 +294,8 @@ Serve the knot MCP server over stdio for an MCP host running in the space. Insid
 ```shell
 knot mcp
 ```
+
+In a [restricted](/docs/spaces/restrictions/#a-restricted-space-is-confined) space the server refuses the space's credential on the MCP endpoint, so `knot mcp` gets an error there. In a [restricted space](/docs/templates/restricted-spaces/#inside-the-space) MCP is not available either.
 
 ---
 

@@ -84,8 +84,6 @@ job "knot-server" {
     enabled = true
     hosts = ["{{ env "NOMAD_IP_knot_port" }}:6379"]
     password = ""
-  [server.terminal]
-    webgl = true
 EOF
         destination = "local/knot.toml"
       }

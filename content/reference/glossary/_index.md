@@ -59,7 +59,7 @@ VS Code running in the browser, accessible from spaces when enabled in templates
 Resource measurement for running spaces. Used for quota management and resource allocation.
 
 **Container**
-Isolated runtime environment for a space. Can be Docker, Podman, Nomad, or Apple Container.
+Self-contained runtime environment for a space. Can be Docker, Podman, Nomad, or Apple Container.
 
 **CSI (Container Storage Interface)**
 Standard for storage plugins in Nomad. Used for persistent volumes in Nomad-based templates.
@@ -199,6 +199,12 @@ Database option, in single-server, Sentinel or cluster mode. Used alongside anot
 **Replication**
 How file storage reaches every server: bucket and file records are gossiped, the newest change winning by hybrid logical clock (HLC) timestamp, and file content, stored by its SHA-256, is pulled directly from peers that hold it.
 
+**Restricted Space**
+A space whose template has a `restrictions:` block: it has no network device, reaches only the knot server and the template's allowlist through knot's egress proxy, and can use almost none of the knot API from inside. See [Restricted Spaces](/docs/templates/restricted-spaces/).
+
+**Restrictions**
+Limits on what a space can reach or is given. A template's `restrictions:` block makes its spaces restricted spaces, and run-time restrictions are set on a space with `knot restrict`. See [Space Restrictions](/docs/spaces/restrictions/).
+
 **Restore**
 Loading a backup folder into a running server with `knot admin restore`, which is how a lost server is rebuilt: start a new server, create its first user and restore with that user's token. Single files or folders are restored with `knot admin file restore`. Backups made before v0.37.0 can't be restored.
 
@@ -222,7 +228,7 @@ The Python-compatible scripting language used for knot scripts, JSON-RPC methods
 A script packaged with metadata describing what it does, exposed to AI assistants as an MCP tool.
 
 **Space**
-Running instance of a template. Isolated environment with compute, storage, and network resources.
+Running instance of a template. Self-contained environment with compute, storage, and network resources.
 
 **Stack**
 A reusable definition that creates a set of related spaces (components) with dependencies, port forwards, and shared custom fields.

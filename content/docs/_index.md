@@ -15,7 +15,7 @@ Development teams face common challenges:
 - Developers waste time configuring local environments
 - "Works on my machine" issues slow down collaboration
 - Remote teams experience high latency to centralized resources
-- QA teams need quick, isolated test environments
+- QA teams need quick, self-contained test environments
 - Onboarding new developers takes days instead of minutes
 
 Knot solves these by providing instant, consistent environments that can run anywhere.
@@ -45,7 +45,7 @@ Choose your path: [Local Containers](quick-start/local-containers/) | [Nomad](qu
 
 ## How It Works
 
-Environments are defined using templates that specify everything needed: container images, storage, resources, and features. Users create spaces from templates with a single click. Each space is isolated, persistent, and accessible via web terminal, SSH, or IDE integrations.
+Environments are defined using templates that specify everything needed: container images, storage, resources, and features. Users create spaces from templates with a single click. Each space is self-contained, persistent, and accessible via web terminal, SSH, or IDE integrations.
 
 knot runs spaces on Docker, Podman, or Apple Containers, or as KVM virtual machines—either as a single server or scaling across multiple servers with a leaderless architecture for high availability. For enterprise deployments, integrate with Nomad clusters.
 

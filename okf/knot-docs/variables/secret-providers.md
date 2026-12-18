@@ -162,6 +162,10 @@ db_password = secret.get("vault", "secret/data/prod/database", "password")
 api_key = secret.get("op", "Engineering/API Service Key", "credential")
 ```
 
+### Restricted spaces
+
+Nothing inside a [restricted space](../templates/restricted-spaces.md) reads server secrets: the knot command and scripts in the space resolve personal secrets only, and the server-side scripts and MCP tools that use `scriptling.secret` can't be triggered from inside a restricted space. A template's own use of the `secret` function while its specification is resolved is unaffected; what the template puts into the space is the template author's choice.
+
 ### Multiple Provider Instances
 
 Multiple provider instances can be configured with different aliases:

@@ -76,6 +76,8 @@ If a template specifies a container runtime, only that runtime is used regardles
 
 Only servers capable of running the space's required runtime are shown as options when creating a space.
 
+For a [restricted](../templates/restricted-spaces.md) template, only servers that can run restricted spaces on the template's runtime qualify: each server advertises those runtimes separately (a Linux server with Docker or Podman on a local unix socket, or with KVM and vsock; a macOS server with Apple containers), and a server running a version without restricted spaces advertises none. See [runtimes and placement](../templates/restricted-spaces.md#runtimes-and-placement).
+
 ---
 
 ## Manual Selection

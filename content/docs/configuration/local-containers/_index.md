@@ -87,6 +87,12 @@ Below is an example of how to configure Knot to support multiple container runti
 
 ---
 
+## Restricted Spaces
+
+[Restricted spaces](/docs/templates/restricted-spaces/) need the knot server on Linux with Docker or Podman reached through a local unix socket (`unix://...`, or the default when `host` is unset), or on macOS with Apple containers. A `tcp://` host, and Docker Desktop and similar products that run containers in a virtual machine (Colima, OrbStack, Rancher Desktop, Podman machine), can't run them. A restricted Local Container template runs on Apple containers on a Mac, even when Docker or Podman is also installed there.
+
+---
+
 ## Runtime Preference Order
 
 When a template doesn't specify a container runtime, Knot uses the following preference order:
@@ -116,3 +122,81 @@ When multiple runtimes are available:
 - Templates can specify which runtime to use
 - If not specified, the preference order (Docker > Podman > Apple) is used unless reordered with `server.enabled_backends`
 - Only servers with the required runtime will be considered for space deployment
+
+### Rootless Podman: reaching the knot server
+
+Rootless Podman 5.x networks containers with `pasta`, which copies the host's primary IP address into each container. A container then can't reach the host at that address, so a space told to reach the server at the host's own IP, knot's default (`${{ host_ip }}`), can't download its agent or connect.
+
+Rootful Podman, Docker, Podman with the knot server on another host, and restricted spaces (which have no network) are not affected.
+
+**The fix.** On the host running the spaces, add this to the Podman user's `~/.config/containers/containers.conf` (or the system `/etc/containers/containers.conf`):
+
+```toml
+[network]
+pasta_options = ["-a", "10.0.2.100", "-n", "24", "-g", "10.0.2.2"]
+```
+
+This gives containers their own address, so traffic to the host's IP reaches the host. Pick a subnet that isn't used on the host's network. Containers still reach the internet.
+
+Restart the Podman API service so it reads the change, for example `systemctl --user restart podman.socket` and any running `podman system service`. Existing spaces need restarting to pick it up.
+
+With this setting `host.containers.internal` no longer reaches the host, so don't use it in templates; use the host's IP or a name for it.
+
+### Ubuntu 26.04: stopping rootless Podman spaces fails
+
+On Ubuntu 26.04 with rootless Podman, stopping or removing a container can fail with:
+
+```text
+rootless netns: kill network process: permission denied
+```
+
+In knot, an ordinary Podman space can then not be stopped or deleted cleanly. Restricted spaces, which have no network, and spaces using slirp4netns networking are not affected. This was seen on Ubuntu 26.04.1 LTS with kernel 7.0, Podman 5.7.0 and passt/pasta 0.0~git20260120.
+
+It happens with rootless bridge networking, the default for containers created through the Podman API, which is how knot creates them: Podman runs `pasta` for a shared "rootless netns", the one the error names. Containers run with `--network pasta` fail the same way.
+
+**The cause.** To stop the network, Podman sends `SIGTERM` to the `pasta` process. That process runs under the AppArmor profile `pasta` (`/etc/apparmor.d/usr.bin.pasta`), which has no rule letting it receive signals from Podman, so AppArmor blocks the signal. The kernel log shows the denial:
+
+```sh
+sudo journalctl -k -b | grep -i 'apparmor.*DENIED.*pasta'
+```
+
+```text
+apparmor="DENIED" operation="signal" profile="pasta" requested_mask="receive" signal=term peer="podman"
+```
+
+The shipped profile also lacks the usual `include if exists <local/usr.bin.pasta>` line, so a local override isn't read until it is added.
+
+**The fix.** As root:
+
+1. Put the rule in `/etc/apparmor.d/local/usr.bin.pasta`:
+
+   ```text
+   signal (receive) set=(term, kill) peer=podman,
+   ```
+
+2. If `/etc/apparmor.d/usr.bin.pasta` doesn't already have it, add this line inside the profile block, before its closing `}`:
+
+   ```text
+   include if exists <local/usr.bin.pasta>
+   ```
+
+3. Reload the profile:
+
+   ```sh
+   sudo apparmor_parser -r /etc/apparmor.d/usr.bin.pasta
+   ```
+
+`pasta` processes already running keep the old rules until their container is recreated. An upgrade of the `passt` package may replace the profile and drop the `include` line; add it again afterwards. With the rule in place, rootless containers on the default bridge network and on `--network pasta` start, stop and are removed cleanly, through the Podman command and through the API socket.
+
+**The alternative: slirp4netns.** Spaces that use slirp4netns rather than pasta are not affected. Set it for one template in its [container specification](/docs/templates/local-containers/container-spec/#network):
+
+```yaml
+network: slirp4netns
+```
+
+or for every container the Podman API service creates, by pointing `CONTAINERS_CONF_OVERRIDE` in the service's environment at a file containing:
+
+```toml
+[network]
+default_rootless_network_cmd = "slirp4netns"
+```

@@ -93,6 +93,10 @@ compression = true
 
 Every member of a zone must also be configured with the **same `encrypt` key** (`server.encrypt`, generated with `knot genkey`): it derives agent registration keys, agent tokens and the zone's agent TLS certificate. knot refuses to start without it. Servers in different zones can use different keys.
 
+A space's agent connects to every server in its zone, so the space can be used through any of them. The agent checks each server against the fingerprint of the zone's agent TLS certificate. There is no agent certificate to configure: each server derives it from the `encrypt` key, so all servers with the same key serve the same certificate. A server with a different key serves a different certificate, and the agents of spaces started on the other servers refuse it. That server logs a warning naming each zone member whose agent certificate differs, and the server an agent refused logs `an agent rejected this server's agent TLS certificate`. Give every server in the zone the same `encrypt` key and restart it.
+
+A [restricted space](../templates/restricted-spaces.md#in-a-cluster) has no network, so its agent reaches every server through the relay of the server that started it. While that server is down the space can't be used through the others; when it comes back, the agent reconnects to all of them.
+
 Each option can also be set with a command line flag or environment variable, such as `--cluster-key` / `KNOT_CLUSTER_KEY`, `--allow-leaf-nodes` / `KNOT_ALLOW_LEAF_NODES` and `--min-cluster-size` / `KNOT_CLUSTER_MIN_CLUSTER_SIZE`.
 
 ---

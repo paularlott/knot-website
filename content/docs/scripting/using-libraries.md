@@ -181,7 +181,7 @@ API port:
 | `http://127.0.0.1:$KNOT_API_PORT/packages/knot.zip` | The `knot.*` libraries | When the agent reconnects to the server (e.g. after a server restart) |
 | `http://127.0.0.1:$KNOT_API_PORT/packages/libs.zip` | Your `lib` scripts and global libraries | Automatically — the server notifies the agent whenever a library changes |
 
-Pass both packages explicitly — the shell expands `$KNOT_API_PORT`:
+Pass both packages explicitly — the shell expands `$KNOT_API_PORT`, which the agent sets for the terminals, SSH sessions and commands it starts:
 
 ```bash
 scriptling \

@@ -107,6 +107,9 @@ Enable TOTP-based 2FA for enhanced security.
 ### [DNS Server](dns-server)
 Serve the wildcard domain locally so space addresses resolve.
 
+### [Restricted Spaces](/docs/templates/restricted-spaces/)
+Run spaces for AI agents with no network device, reaching only the knot server and an allowlist.
+
 ### [Node Selection](node-selection)
 Control which server in a cluster runs each space.
 
@@ -216,6 +219,18 @@ When the server runs in desktop mode with the default `http://127.0.0.1:3000` UR
 | `server.mcp_tool_timeout` | `--mcp-tool-timeout` | `KNOT_MCP_TOOL_TIMEOUT` | `180` | Maximum time in seconds an MCP tool call may run |
 | `server.mcp_tools_path` | `--mcp-tools-path` | `KNOT_MCP_TOOLS_PATH` | | Directory of MCP tools to use instead of the tools built into the server |
 | `server.mcp.disable_builtin_tools` | `--mcp-disable-builtin-tools` | `KNOT_MCP_DISABLE_BUILTIN_TOOLS` | | Built-in MCP tool names to disable; see [MCP Tools](/docs/ai/mcp-tools/) for the list |
+
+---
+
+## Restricted Spaces
+
+[Restricted spaces](/docs/templates/restricted-spaces/) need a Linux server, with Docker or Podman on a local unix socket, or KVM with vsock, or a macOS server with Apple containers. These options tune the relay their agents reach the server through; see [server configuration](/docs/templates/restricted-spaces/#server-configuration):
+
+| Config | Flag | Environment | Default | Description |
+|---|---|---|---|---|
+| `server.restricted.socket_dir` | `--restricted-socket-dir` | `KNOT_RESTRICTED_SOCKET_DIR` | `~/.knot/relay` | Directory holding the relay socket, mounted into restricted Docker and Podman containers; on macOS, restricted Apple containers publish their sockets in its `apple/` subdirectory, so keep its path short |
+| `server.restricted.selinux_relabel` | `--restricted-selinux-relabel` | `KNOT_RESTRICTED_SELINUX_RELABEL` | `false` | Relabel the socket and `resolv.conf` mounts for SELinux (`:z`); SELinux hosts only |
+| `server.restricted.vsock_port` | `--restricted-vsock-port` | `KNOT_RESTRICTED_VSOCK_PORT` | `3011` | vsock port for restricted KVM spaces' agents; `0` turns restricted KVM spaces off on this server |
 
 ---
 

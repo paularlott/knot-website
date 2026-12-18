@@ -228,6 +228,14 @@ Nomad clients restrict which capabilities a job may request via the docker plugi
 
 ---
 
+## Restrictions
+
+For Docker, Podman, Apple, Local Container and KVM templates, the wizard's **Restrictions** section writes the template's [`restrictions:` block](/docs/templates/restricted-spaces/#the-restrictions-block). The **Restricted space** switch makes the template's spaces restricted, and **+** adds an allowed destination, each `host:port` or `*.domain:port`; with none, the space can reach only the knot server. For KVM, turning it on drops the spec's network block and hides the network and host device sections, since a restricted VM has neither.
+
+**Give the space the owner's SSH private key**, **Let the space read the owner's personal secrets (Knot Pro)** {{< pro-badge >}} and **Let the space raise events, which can run the owner's event scripts on the server** set `ssh_key`, `user_secrets` and `events`, and **Custom fields the space may update** lists the template's custom fields to tick for `update_custom_fields`. All are off by default, and the wizard writes only what is on, so a restricted space with everything off is `restrictions: {}`.
+
+---
+
 ## How the wizard modifies specs
 
 - **Container specs (Docker/Podman/Apple):** the YAML is patched in place. Comments on fields the wizard doesn't rewrite survive, as do fields outside the wizard's schema. Comments *inside* a list the wizard replaces (ports, volumes, environment, capabilities) are lost, because the whole list is re-emitted.

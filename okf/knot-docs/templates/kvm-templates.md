@@ -14,7 +14,7 @@ type: Overview
 ---
 # KVM Templates
 
-KVM templates run spaces as **full virtual machines** rather than containers. Spaces boot from a cloud-init capable qcow2 image, get their own kernel and systemd, and persist across restarts — stopping a space shuts the VM down, starting it boots the same machine, and only deleting the space destroys it.
+KVM templates run spaces as **full virtual machines** rather than containers. Spaces boot from a cloud-init capable image in qcow2 format, get their own kernel and systemd, and persist across restarts — stopping a space shuts the VM down, starting it boots the same machine, and only deleting the space destroys it.
 
 KVM shines for workloads containers can't host: kernels and modules that must match a target system, systemd services, and non-Linux-compatible toolchains. Everything interactive (terminal, VS Code, SSH, scripts, jobs) works exactly as with containers — the agent installs on first boot and connects back to the server.
 
@@ -22,12 +22,15 @@ The full references:
 
 - [VM Specification](kvm-templates/vm-spec.md) — every field of the job YAML including the `network:` block
 - [KVM Nodes](../configuration/kvm.md) — preparing and configuring nodes (packages, storage, networking)
+- [Restricted Spaces](restricted-spaces.md) — VMs with no network device, for running AI agents
 
 ---
 
 ### Requirements
 
-KVM spaces run on nodes that advertise the `kvm` runtime: `/dev/kvm` present, `virsh` and `virt-install` installed, and a reachable `qemu:///system` libvirt daemon. Nodes publish the runtime to the cluster automatically; template placement and node selection behave like local container templates. Each node also needs an ISO tool for the cloud-init seed — `genisoimage`, `mkisofs` or `xorriso`.
+KVM spaces run on nodes that advertise the `kvm` runtime: `/dev/kvm` present, `virsh` and `virt-install` installed, and a reachable `qemu:///system` libvirt daemon. Nodes publish the runtime to the cluster automatically; template placement and node selection behave like local container templates. Each node also needs `qemu-img` to create the spaces' disks and an ISO tool for the cloud-init seed — `genisoimage`, `mkisofs` or `xorriso`. The node advertises `kvm` without them, but spaces fail to start.
+
+Restricted KVM spaces also need `/dev/vhost-vsock` on the node; see [Restricted Spaces](restricted-spaces.md#runtimes-and-placement).
 
 See [KVM Nodes](../configuration/kvm.md) for the full setup, including storage permissions for non-root servers.
 
@@ -36,7 +39,7 @@ See [KVM Nodes](../configuration/kvm.md) for the full setup, including storage p
 ```yaml
 name: ${{ .user.username }}-${{ .space.name }}
 hostname: ${{ .space.name }}
-image: ubuntu-24.04
+image: ubuntu-26.04
 memory: 4G
 cpus: 2
 disk: 20G
@@ -51,11 +54,11 @@ environment:
   - EDITOR=vim
 ```
 
-The `network.mode` picks between **bridged** (static IPs from the range, directly reachable on the LAN) and **nat** (libvirt NAT network, DHCP inside the VM, no addresses to manage). Both are described in the [VM specification](kvm-templates/vm-spec.md).
+The `network.mode` picks between **bridged** (static IPs from the range, directly reachable on the LAN) and **nat** (libvirt NAT network, DHCP inside the VM, no addresses to manage). Both are described in the [VM specification](kvm-templates/vm-spec.md). A template with a [`restrictions:` block](kvm-templates/vm-spec.md#restrictions) has no network block: its VMs have no network device at all.
 
 ### Pools
 
-Pools can back **NAT** KVM templates — members are created and DHCP without any addresses to assign. **Bridged** KVM templates cannot back pools: their spaces need an IP address chosen at creation, which a pool has no one to pick; pool creation rejects them.
+Pools can back **NAT** and **restricted** KVM templates — members are created without any addresses to assign. **Bridged** KVM templates cannot back pools: their spaces need an IP address chosen at creation, which a pool has no one to pick; pool creation rejects them.
 
 ### Lifecycle
 

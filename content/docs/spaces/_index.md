@@ -1,12 +1,12 @@
 ---
 title: Spaces
-description: Spaces are running instances of templates, each an isolated environment with its own compute, storage, and network configuration.
+description: Spaces are running instances of templates, each a self-contained environment with its own compute, storage, and network configuration.
 type: Overview
 tags: [spaces]
 weight: 20
 ---
 
-Spaces are running instances of templates. Each space is an isolated environment with its own compute resources, storage, and network configuration.
+Spaces are running instances of templates. Each space is a self-contained environment with its own compute resources, storage, and network configuration.
 
 ---
 
@@ -19,7 +19,7 @@ Each space includes:
 - Persistent storage volumes
 - Network connectivity
 - Access to configured features (SSH, terminal, Code Server)
-- Isolated resources
+- Dedicated resources
 
 {{< zoom-picture src="/docs/quick-start/local-containers/images/spaces-list.webp" caption="A Running Space in the Spaces List" >}}
 
@@ -116,7 +116,7 @@ Users typically run multiple spaces for different purposes:
 - Demos: `demo-client-a`, `demo-prospect`
 - Experiments: `experiment-new-framework`
 
-Each space is completely isolated with its own data and configuration.
+Each space is self-contained, with its own data and configuration.
 
 ---
 

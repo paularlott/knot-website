@@ -15,7 +15,7 @@ The `knot.server` library exposes server-wide information: the server's settings
 | Environment | Behaviour |
 |-------------|-----------|
 | Embedded (MCP tool execution, event sinks, plugin handlers, remote/space scripts, `knot run-script`) | Available; authenticated automatically via the Go-provided `knot.apiclient` transport. |
-| Health check scripts | Only when the space's environment sets `KNOT_API_PORT` or `KNOT_URL`/`KNOT_TOKEN`: there is no built-in transport, so the Python `knot.apiclient` configures itself from the agent (as the space owner) or those variables, and calls raise otherwise. See [Environment Compatibility](/reference/libraries/#environment-compatibility). |
+| Health check scripts | Through the Python `knot.apiclient`: there is no built-in transport, so it configures itself from the space's agent and acts as the space owner. See [Environment Compatibility](/reference/libraries/#environment-compatibility). |
 | External (standalone scripts) | Python implementation; configure `knot.apiclient` first (or set the `KNOT_*` environment variables). |
 
 ---
@@ -92,7 +92,8 @@ List the servers of the cluster, as the Cluster Info page shows them. Needs the 
 - `zone` (string), `hostname` (string)
 - `allocated_spaces` (int): Spaces assigned to the node
 - `running_spaces` (int): Those of them deployed
-- `runtimes` (list): Container runtimes the node offers, e.g. `["docker"]` — known only for the node that answered
+- `runtimes` (list): Runtimes the node offers, e.g. `["docker", "kvm"]`, as it gossips them
+- `restricted` (list): Runtimes the node can run [restricted spaces](/docs/templates/restricted-spaces/) on, e.g. `["docker", "kvm"]` on Linux or `["apple"]` on macOS; empty when it can run none
 - `metadata` (dict): All the node's gossip metadata, as strings
 
 ---

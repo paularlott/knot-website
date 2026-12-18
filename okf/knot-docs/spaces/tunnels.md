@@ -16,6 +16,8 @@ type: Guide
 
 Tunnels allow a space to access a service running on your local workstation. This requires the Knot [client](../quick-start/client.md) to be installed on your computer, as it handles forwarding traffic from the remote space to a local port.
 
+Tunnels into a [restricted space](../templates/restricted-spaces.md) work when started from your desktop with `knot port`, as below; a restricted space can't start or stop one itself.
+
 ---
 
 ## Setting Up a Tunnel

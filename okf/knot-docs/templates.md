@@ -86,7 +86,7 @@ Use the native volume system of Docker, Podman, or Apple Container for local per
 ## Common Use Cases
 
 - **Development environments**: Pre-configured with languages, tools, and dependencies
-- **Testing environments**: Isolated spaces for QA with specific configurations
+- **Testing environments**: Separate spaces for QA with specific configurations
 - **Training environments**: Consistent setups for workshops or onboarding
 - **Demo environments**: Quick deployment of product demos
 - **CI/CD runners**: Ephemeral build and test environments
@@ -98,3 +98,5 @@ Use the native volume system of Docker, Podman, or Apple Container for local per
 - [Managing Templates](templates/managing.md)
 - [Nomad Templates](templates/nomad-templates.md)
 - [Local Container Templates](templates/local-containers.md)
+- [KVM Templates](templates/kvm-templates.md)
+- [Restricted Spaces](templates/restricted-spaces.md): run AI agents in spaces with no network beyond an allowlist and almost no use of knot from inside

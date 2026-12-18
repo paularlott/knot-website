@@ -65,7 +65,7 @@ To replace the built-in set entirely, point `server.mcp_tools_path` at a directo
 |------|-------------|------------|
 | `list_templates` | List active space templates, including their custom field definitions. | On-demand |
 | `get_template` | Get one template's full custom field definitions (names, types, required flags, defaults and valid option values), to see exactly what to send when creating a space. | On-demand |
-| `create_template` | Create a space template from a container image using a simplified spec (image, env vars, ports, memory, CPU, features); knot builds the native spec. | On-demand |
+| `create_template` | Create a space template from a container image using a simplified spec (image, env vars, ports, memory, CPU, features); knot builds the native spec. `restricted` makes a Docker, Podman, Local Container or Apple template [restricted](../templates/restricted-spaces.md) (not with ports), and `allow`, which also makes it restricted, lists the `host:port` destinations its spaces may reach; `ssh_key`, `user_secrets`, `events` and `update_custom_fields` set what a restricted space is given, and are off by default. | On-demand |
 
 ---
 

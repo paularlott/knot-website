@@ -75,7 +75,7 @@ api_key = knot.secret.get("op://Knot/Stripe/API Keys/secret key")
 
 ## Switching Them Off for a Template
 
-An administrator can turn on **Disable Personal Secrets** in a template's features to refuse personal secrets in every space created from it. This covers only the token on your profile; 1Password tools you run in the space yourself aren't affected.
+An administrator can turn on **Disable Personal Secrets** in a template's features to refuse personal secrets in every space created from it. A [restricted space](/docs/templates/restricted-spaces/) can read them only when its template's `restrictions:` block sets `user_secrets: true`. This covers only the token on your profile; 1Password tools you run in the space yourself aren't affected.
 
 A space can also switch them off for itself, or keep only those under chosen vaults or items, with its [restrictions](/docs/spaces/restrictions/#limit-personal-secrets-by-path).
 
@@ -98,7 +98,7 @@ Only share spaces that use personal secrets with people you trust with those sec
 
 ## Auditing
 
-Knot writes an audit event when a token is set or cleared, and for every secret read, including failed ones. Audit events record the vault, item and field. Secret values and tokens are never logged.
+Knot writes an audit event when a token is set or cleared, and for every secret read, including failed ones and requests a [restricted space](/docs/templates/restricted-spaces/) is refused because its template doesn't give it personal secrets. Audit events record the vault, item and field. Secret values and tokens are never logged.
 
 ---
 

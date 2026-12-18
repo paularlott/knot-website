@@ -46,6 +46,15 @@ dns_search:
   - <domain name>
 memory: <memory>[G|M]
 cpus: <number of cpus>
+restrictions:
+  network:
+    allow:
+      - <host>:<port>
+  user_secrets: <true | false>
+  ssh_key: <true | false>
+  events: <true | false>
+  update_custom_fields:
+    - <custom field name>
 ```
 
 ---
@@ -92,6 +101,9 @@ Specifies the network mode for the container. Options include:
 - `host`: Shares the host's network stack.
 - `none`: Disables networking.
 - `container:<name|id>`: Shares the network stack of another container.
+- `slirp4netns`: Podman only, rootless user-mode networking; see [stopping rootless Podman spaces on Ubuntu 26.04](/docs/configuration/local-containers/#ubuntu-2604-stopping-rootless-podman-spaces-fails).
+
+With `none` the space's agent can't reach the server either. To run a space without network access that still works with knot, use a [`restrictions`](#restrictions) block instead, which sets the network itself and refuses `network` in the same spec.
 
 ### **environment**
 Defines environment variables in the format `<variable>=<value>`.
@@ -122,3 +134,19 @@ Defines the amount of memory to allocate to the container with a M or G suffix.
 
 ### **cpus**
 Defines the number of CPUs to allocate to the container.
+
+### **restrictions**
+Makes the template's spaces [restricted](/docs/templates/restricted-spaces/): no network device, the knot server and the `network.allow` destinations reached through the agent's egress proxy, and almost none of the knot API from inside. `user_secrets` lets the space read your personal secrets {{< pro-badge >}}, `ssh_key` installs your SSH private key, `events` lets it raise custom events (which can run your event scripts on the server), and `update_custom_fields` lists the custom fields the space may update itself; all are off by default, and `restrictions: {}` turns everything off:
+
+```yaml
+restrictions:
+  network:
+    allow:
+      - api.anthropic.com:443
+      - "*.githubusercontent.com:443"
+  ssh_key: true
+```
+
+Entries are `host:port`, `*.domain:port` or an IP literal with a port; see [allow entries](/docs/templates/restricted-spaces/#allow-entries). A restricted spec can't set `network`, `ports`, `dns` or `add_host`, and an Apple container can't have a volume at `/tmp`. Restricted spaces run with Docker and Podman on a Linux server with the runtime on a local unix socket, and Apple containers on a macOS server.
+
+A key the specification doesn't have is an error (`unknown field "<name>"`), and the template can't be saved.

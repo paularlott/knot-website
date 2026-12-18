@@ -25,9 +25,9 @@ For standalone use outside knot, configure it explicitly or set environment vari
 | Environment | Behaviour |
 |-------------|-----------|
 | Embedded (MCP tool execution, event sinks, plugin handlers, remote/space scripts, `knot run-script`) | Go runtime provides the transport. `configure()` is a no-op and tokens are never exposed to scripts. |
-| Real Scriptling in a space (via `knot.zip`) | Auto-configured: `knot.apiclient` fetches the server URL and token from the agent's `/connect` endpoint on `127.0.0.1:$KNOT_API_PORT` and talks to the server directly as the space owner. No `configure()` needed. |
+| Real Scriptling in a space (via `knot.zip`) | Auto-configured: `knot.apiclient` fetches the server URL and token from the agent's `/connect` endpoint on `127.0.0.1:$KNOT_API_PORT` (the agent sets `KNOT_API_PORT` for everything it starts; elsewhere in the space the default port `12201` is used) and talks to the server directly as the space owner. No `configure()` needed. |
 | AI scripts (`run_script`) | Go runtime provides the transport, imported as `apiclient`, guarded by the AI script policy: only `/api/` paths are allowed, a read-mode script may only make reads, a call budget applies, and a deny list refuses credentials, sign-in, backups, secrets, user, group and role changes, stored script changes and more in either mode — see the full list in [AI-Written Scripts](../../knot-docs/ai/mcp-tools.md#ai-written-scripts). |
-| Health check scripts | No Go transport. The Python implementation is used: it configures itself from the agent's `/connect` endpoint when the space's environment sets `KNOT_API_PORT` (talking to the server as the space owner), else from `KNOT_URL`/`KNOT_TOKEN`; with neither, calls raise "not configured". |
+| Health check scripts | No Go transport. The Python implementation is used: it configures itself from the agent's `/connect` endpoint and talks to the server as the space owner. |
 | External (standalone scripts) | Python implementation. Call `configure()` or set the `KNOT_*` environment variables. |
 
 ---

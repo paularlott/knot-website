@@ -9,6 +9,8 @@ weight: 125
 
 Space-to-space port forwarding allows spaces to communicate directly with each other. This is useful for microservices architectures where one space needs to access a service running in another space (for example, a frontend space connecting to a backend API space).
 
+Forwards work with [restricted spaces](/docs/templates/restricted-spaces/) at either or both ends when you set them up from outside the space: with the knot command on your desktop, the web interface, the API with your own token, or the template. A restricted space can list its forwards but can't set up, change or stop them itself, and a forward from it reaches only the space and port it names.
+
 ---
 
 ## Requirements
@@ -285,6 +287,16 @@ Response:
 ```
 
 Each forward entry supports optional `persistent` and `force` fields (same as individual port forward).
+
+If a forward fails to start, for example because its local port is already in use in the source space, it is named in `errors` and the others still apply.
+
+### Forwards from Restricted Spaces
+
+The server records every forward whose source is a [restricted space](/docs/templates/restricted-spaces/#port-forwards), because that record is what lets the space reach the target port, exactly that space and port, for as long as the forward exists:
+
+- The server records the forward once the space's agent runs it. Without `persistent` it ends when the space stops or its agent restarts, and the space loses its access to the target with it. With `persistent` it is kept and set up again when the space starts. `knot space port stop` removes either at once.
+- When you apply a set of forwards, only those running afterwards are recorded; one the agent couldn't start is reported and gives the space no access to its target.
+- Persistent forwards recorded while the space ran from an ordinary template stay recorded when its template becomes restricted, and keep working; stop any you don't want.
 
 {{< tip >}}
 Space-to-space port forwarding only works between spaces in the same zone. Same-user targets and shared ports are authenticated and authorized on every connection.
