@@ -34,7 +34,7 @@ environment:
   - "<variable>=<value>"
 devices:
   - <hostdev spec>
-restrictions:                       # instead of network: and devices: above
+restrictions:                       # instead of network: above
   network:
     allow:
       - <host>:<port>
@@ -87,7 +87,7 @@ Host devices passed through to the VM, in the forms virt-install's `--hostdev` a
 
 PCI devices (e.g. GPUs) require IOMMU enabled and the device bound to `vfio-pci` on the node; the VM holds the device exclusively while running. The list is edited in the raw YAML and the wizard's Host Devices section.
 
-Devices can't be used in a [restricted](#restrictions) VM.
+Devices can be used in a [restricted](#restrictions) VM, but whatever runs in it then controls them, and a passed-through network card gives it a network outside knot's egress proxy; see [host paths, devices and privileges](../restricted-spaces.md#host-paths-devices-and-privileges).
 
 ---
 
@@ -137,7 +137,7 @@ restrictions:
       - "*.githubusercontent.com:443"
 ```
 
-- The spec has **no top-level `network:` block** and **no `devices`**. The template is stored with network mode `none`, so spaces get no IP address and the template can back a pool.
+- The spec has **no top-level `network:` block**. `devices` may be used, with care: see [host paths, devices and privileges](../restricted-spaces.md#host-paths-devices-and-privileges). The template is stored with network mode `none`, so spaces get no IP address and the template can back a pool.
 - `user_secrets`, `ssh_key`, `events` and `update_custom_fields` work as for containers, and are off by default; see [the restrictions block](../restricted-spaces.md#the-restrictions-block).
 - The node needs `/dev/vhost-vsock` and the relay's vsock listener (`server.restricted.vsock_port`, default `3011`). Placement only picks such nodes.
 

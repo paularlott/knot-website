@@ -57,7 +57,7 @@ The block being there makes the space restricted. `restrictions: {}` is a restri
 - Write `restrictions:` at the start of its own line. None of these keys does anything without the block: a template without it gives ordinary spaces.
 - Template variables, custom fields and conditions can be used inside the block. The allowlist is read with the space's values on every connection, so an edit to the template or a custom field applies to running spaces straight away. Which fields the space may update, even ones the block uses, is the template author's choice.
 - An unknown key, an `allow` that isn't a list, a malformed entry, or a `user_secrets`, `ssh_key` or `events` that isn't `true` or `false` is an error in the template editor, and a space whose template has one doesn't start.
-- What else the template mounts or grants is the author's choice. Only settings that contradict having no network are refused; see [runtimes and placement](#runtimes-and-placement).
+- What else the template mounts or grants is the author's choice, including host paths, host devices and, for containers, `privileged` and `cap_add`; see [host paths, devices and privileges](#host-paths-devices-and-privileges). Only settings that contradict having no network are refused; see [runtimes and placement](#runtimes-and-placement).
 - The template's own use of the `secret` function while its specification is resolved is unaffected. The restriction is on what the running space can read.
 
 In the [spec wizard](/docs/configuration/spec-wizard/#restrictions), the **Restrictions** section writes the block.
@@ -209,7 +209,23 @@ A restricted specification can't use what contradicts having no network:
 
 - Docker, Podman and Apple containers: `network`, `ports`, `dns` and `add_host`.
 - Apple containers: a volume at `/tmp`, where the agent's socket is.
-- KVM: a `network:` block, or `devices`. The template stores network mode `none`, so spaces get no IP address and the template can back a [pool](/docs/spaces/pools/).
+- KVM: a `network:` block. The template stores network mode `none`, so spaces get no IP address and the template can back a [pool](/docs/spaces/pools/).
+
+### Host paths, devices and privileges
+
+A restricted template may use host paths and host devices, in containers and VMs alike, and a Docker or Podman template may set `privileged` and `cap_add`. The template author decides.
+
+{{< tip "warning" >}}
+Whatever the template hands the space comes under the control of whatever runs in it, such as a prompt-injected agent:
+
+- `privileged` gives the container every capability and the host's device nodes. A privileged restricted space can read the host's disks, root filesystem included.
+- A host device or disk passed through gives the space that device.
+- A network card passed through to a VM gives the space a network of its own, outside knot's egress proxy and its allowlist.
+- A host path mounted into the space exposes that path, read-write unless mounted read-only.
+- `cap_add` gives the capabilities listed.
+
+Use them only when the space needs them.
+{{< /tip >}}
 
 The space can't download the knot agent, so knot provides it: Docker and Podman copy it into the container at `/usr/local/bin/knot`, Apple containers get a copy mounted there, and KVM installs it from the cloud-init seed. The [knot base images](/docs/templates/base-images/#restricted-spaces) use it. A custom image's entrypoint must not download the agent when `KNOT_AGENT_DIAL` is set: use `/usr/local/bin/knot`, and let it bind `127.0.0.1:53` (`setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/knot`, or run it as root).
 
@@ -260,7 +276,7 @@ Connections to the knot server itself, its URL, are served in process and delibe
 - An allowed destination is as open as that service is: knot checks host and port, not content. Allowing `github.com` lets data go to any repository.
 - Wildcard entries leak data through DNS, since the server looks up whatever name is asked for. Prefer exact names.
 - If knot sits behind a shared ingress or load balancer, allowing another site served on the same address and port lets the space reach knot through it, since the ingress picks knot by SNI or `Host`. The space is then an ordinary client, judged only by its credential, and knot can't tell by address that it is a restricted space. Don't allow destinations that share knot's ingress address and port. An allow entry that resolves to this server's own address on its listen or URL port, or to the address the server URL or a zone member's URL resolves to, on that URL's port, is served in process like the server URL, so the space is judged as a restricted space. Not covered: another cluster member reached directly at its own address and listen port when the zone's URLs are names on a different port, such as behind an ingress on 443; knot can't tell that address is a knot server. Such an address is private, so it is reachable only when an entry names it as an IP literal. Don't allow knot servers' own addresses.
-- KVM: any VM with a vsock device can connect to any vsock listener on the host. Keep the host free of other vsock listeners.
+- KVM: any VM with a vsock device can connect to any vsock listener on the host. Keep the host free of other vsock listeners. VMs can't reach each other over vsock: the host's vsock driver drops a guest's packets addressed to anything but the host (Linux 5.5 and later).
 - Scripts in the space can't use knot's API libraries or fetch script libraries from the server, and MCP and chat don't work inside.
 - A process in the space can still kill a forward's listener locally; there is just no supported command for it.
 
@@ -286,8 +302,8 @@ Connections to the knot server itself, its URL, are served in process and delibe
 | `<key> cannot be used in a restricted space, which has no network` | Remove `network`, `ports`, `dns` or `add_host` |
 | `network cannot be used in a restricted virtual machine, which has no network device` | Remove the KVM `network:` block |
 | `a restricted Apple container cannot mount a volume at /tmp, where its agent's socket is` | Mount the volume elsewhere |
-| `no node can run restricted <runtime> spaces: ...` | No server qualifies; the text says what is needed, and this server's own reason in brackets |
-| `node <name> cannot run restricted <runtime> spaces` | The server picked by hand can't run them |
+| `no node can run restricted <platform> spaces (this server: <reason>)` | No server qualifies; when this server has the runtime, its own reason follows in parentheses |
+| `node <name> cannot run restricted <platform> spaces` | The server picked by hand can't run them |
 | `restricted spaces need the <runtime> runtime on a local unix socket, not <host>` | The runtime is configured over `tcp://` |
 | `restricted spaces cannot run on <runtime> Desktop, which runs containers in a virtual machine` | Use a Linux server with a native runtime, or Apple containers on a Mac |
 | `restricted KVM spaces need vsock on the host: /dev/vhost-vsock is missing (load the vhost_vsock kernel module)` | Run `sudo modprobe vhost_vsock` |
