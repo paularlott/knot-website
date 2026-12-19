@@ -75,8 +75,11 @@ Entries written into the agent's environment file inside the VM. Values are sing
 Host devices passed through to the VM, in the forms virt-install's `--hostdev` accepts:
 
 - PCI address: `pci_0000_01_00_0`
-- USB bus.device pair: `usb_002_003`
+- USB bus.device, as `lsusb` shows Bus and Device: `2.3` or `002.003`
+- USB node device name, as `virsh nodedev-list --cap usb_device` lists it: `usb_1_1`
 - vendor:product hex pair: `0x8086:0x1234`
+
+A USB device's bus.device number can change when it is unplugged or the node reboots; vendor:product stays the same but matches only when one such device is attached.
 
 PCI devices (e.g. GPUs) require IOMMU enabled and the device bound to `vfio-pci` on the node; the VM holds the device exclusively while running. The list is edited in the raw YAML and the wizard's Host Devices section.
 
