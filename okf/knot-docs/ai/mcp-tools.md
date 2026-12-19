@@ -59,7 +59,7 @@ To replace the built-in set entirely, point `server.mcp_tools_path` at a directo
 
 ## Templates
 
-`list_templates` returns active templates only, including each template's custom field definitions (name and description) so callers have what they need to set custom fields when creating a space. `create_template` builds a template from a simplified, wizard-style spec — the AI provides an image, environment variables, ports, resources, and feature toggles, and knot writes the native Nomad HCL, container YAML or KVM VM spec for it (the same model as the UI [spec wizard](../configuration/spec-wizard.md)). Full template editing — health checks, schedules, advanced spec features — still happens through the Knot web UI or CLI.
+`list_templates` returns active templates only, including each template's custom field definitions (name and description) so callers have what they need to set custom fields when creating a space. `create_template` builds a template from a simplified, wizard-style spec: the AI provides an image, environment variables, ports, resources, and feature toggles, and knot writes the native Nomad HCL, container YAML or KVM VM spec for it (the same model as the UI [spec wizard](../configuration/spec-wizard.md)). Full template editing (health checks, schedules, advanced spec features) still happens through the Knot web UI or CLI.
 
 | Tool | Description | Visibility |
 |------|-------------|------------|

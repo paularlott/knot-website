@@ -139,9 +139,9 @@ All four are also settable via environment (`KNOT_KVM_IMAGES_PATH`, `KNOT_KVM_BA
 
 - **Boot fails, "bridge does not exist"** — create the bridge and enslave the NIC, or switch the template to `mode: nat`.
 - **`Cannot access storage file ... Permission denied`** — the qemu user can't traverse the images path's parents; see storage permissions above.
-- **VM boots, agent never connects** — check the VM's console (`virsh domdisplay <domain>`, service password login), then `journalctl -u knot-agent -b` inside. NAT mode: confirm the server's URL and agent endpoint are reachable from inside the VM, and not on the host's loopback address; see [NAT networking](#nat-networking).
-- **`failed to start libvirt network` in the server log** — knot couldn't start the NAT network the template names; check it exists with `virsh net-list --all`.
-- **Space fails to start, `qemu-img` not found** — install `qemu-utils` (Debian/Ubuntu).
-- **Node doesn't list `kvm`** — check `virsh --connect qemu:///system list` works as the knot user; after adding the user to the `libvirt` group, restart the knot server.
-- **NAT VMs have no outbound access on a host that also runs Docker** — Docker sets the host's forwarding policy to drop, which can block forwarded VM traffic on some hosts. Check the `FORWARD` chain (`sudo iptables -S FORWARD`) if NAT guests can't reach the network.
+- **VM boots, agent never connects**: check the VM's console (`virsh domdisplay <domain>`, service password login), then `journalctl -u knot-agent -b` inside. NAT mode: confirm the server's URL and agent endpoint are reachable from inside the VM, and not on the host's loopback address; see [NAT networking](#nat-networking).
+- **`failed to start libvirt network` in the server log**: knot couldn't start the NAT network the template names; check it exists with `virsh net-list --all`.
+- **Space fails to start, `qemu-img` not found**: install `qemu-utils` (Debian/Ubuntu).
+- **Node doesn't list `kvm`**: check `virsh --connect qemu:///system list` works as the knot user; after adding the user to the `libvirt` group, restart the knot server.
+- **NAT VMs have no outbound access on a host that also runs Docker**: Docker sets the host's forwarding policy to drop, which can block forwarded VM traffic on some hosts. Check the `FORWARD` chain (`sudo iptables -S FORWARD`) if NAT guests can't reach the network.
 - **`virsh domifaddr` empty** — static-IP VMs have no DHCP leases; bridged installs `qemu-guest-agent` so `--source agent` works, NAT works with `--source lease`.

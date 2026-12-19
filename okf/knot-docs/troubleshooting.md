@@ -62,7 +62,7 @@ docker logs <username>-<spacename>           # entrypoint / agent errors
 
 | Symptom in logs | Cause | Fix |
 |---|---|---|
-| `failed to fetch agent binary` | Container cannot reach the server URL | Use an address reachable from the container — see `${{ host_ip }}` in [Desktop Mode](quick-start/desktop-mode.md). On rootless Podman 5.x a container can't reach the host's own IP until `pasta_options` is set — see [Rootless Podman](configuration/local-containers.md#rootless-podman-reaching-the-knot-server) |
+| `failed to fetch agent binary` | Container cannot reach the server URL | Use an address reachable from the container; see `${{ host_ip }}` in [Desktop Mode](quick-start/desktop-mode.md). On rootless Podman 5.x a container can't reach the host's own IP until `pasta_options` is set; see [Rootless Podman](configuration/local-containers.md#rootless-podman-reaching-the-knot-server) |
 | `image ... not found` | Wrong image name or tag | Verify the tag exists; Podman needs fully qualified names |
 | Volume errors | Bad volume YAML or missing storage | See [Volume Creation Fails](#volume-creation-fails) |
 
@@ -176,4 +176,4 @@ Check that clocks are synchronised (NTP) on all nodes — bad clocks break confl
 
 **"Compute units exceeded"** — stop another space or raise the group's **Compute Units Limit**.
 
-**"rootless netns: kill network process: permission denied"** — a rootless Podman space can't be stopped on Ubuntu 26.04 because AppArmor blocks a signal to `pasta`; see [Ubuntu 26.04: stopping rootless Podman spaces fails](configuration/local-containers.md#ubuntu-2604-stopping-rootless-podman-spaces-fails).
+**"rootless netns: kill network process: permission denied"**: a rootless Podman space can't be stopped on Ubuntu 26.04 because AppArmor blocks a signal to `pasta`; see [Ubuntu 26.04: stopping rootless Podman spaces fails](configuration/local-containers.md#ubuntu-2604-stopping-rootless-podman-spaces-fails).

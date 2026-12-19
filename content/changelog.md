@@ -17,6 +17,7 @@ navSection: docs
 - **Remove `--terminal-webgl` from server start-up commands before upgrading**, or the server will not start; the config setting and environment variable can stay
 - **Upgrade every server in a cluster before using restricted spaces**
 - **Before upgrading, fix any custom field value over 1 MiB and any KVM devices entry in a form now refused** (such as `usb_002_003`, or upper-case names like `USB_1_1`): a template or space with one can't be saved again until it's fixed, and a restore skips it. You can also fix them after upgrading
+- **Scripts and API callers can no longer change a space's or pool's template**: it's fixed when the space or pool is created. `space.update()` no longer takes `template_name` and raises an error if it's passed, and an API update of a space or pool that sends another `template_id` gets 400 (send the existing one, or leave it out). A restore that would change it is refused too. Create a new space or pool to use another template; editing a template still changes it for all its spaces
 {{< /changelog-item >}}
 
 {{< changelog-item "added" >}}
@@ -33,7 +34,6 @@ navSection: docs
 - The web terminal uses WebGL whenever the browser supports it
 - Update to scriptling v0.46.2 and xterm.js 6
 - Removing a Docker or Podman space's container now also removes its anonymous volumes, such as an image's `VOLUME`; named volumes are kept
-- A space's template, and a pool's, is fixed when it's created: an update or restore that would change it is refused, and `space.update()` no longer takes `template_name`. Create a new space or pool to use another template; editing a template still changes it for all its spaces
 - Saving a restricted Docker, Podman, Apple or Local Container template refuses volumes its spaces couldn't start with (over the agent at `/usr/local/bin/knot`, its socket or `/etc/resolv.conf`), and the editor's validation reports them
 - A KVM device written as a PCI address (`01:00.0`) is refused with a message naming the `pci_0000_01_00_0` form
 {{< /changelog-item >}}

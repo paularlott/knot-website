@@ -19,11 +19,11 @@ Inside a space, the `knot` command is the knot agent binary, which talks to the 
 | `knot event <type> [payload]` | Emit a custom event to configured event sinks — see [Events](/reference/events/). |
 | `knot jobs list / run` | List and trigger the space's jobs — see [Jobs](../jobs/). |
 | `knot methods register / unregister` | Register space methods — see [Methods](../methods/). |
-| `knot port forward / list / stop / throttle` | Space-to-space port forwarding (in a restricted space, only `list`; forwards are set up from outside) — see [Space-to-Space Port Forwarding](../space-space-port-forwarding/). |
+| `knot port forward / list / stop / throttle` | Space-to-space port forwarding (in a restricted space, only `list`; forwards are set up from outside); see [Space-to-Space Port Forwarding](../space-space-port-forwarding/). |
 | `knot run-script` | Run a script inside the space — see [Provisioning](../provisioning/). |
-| `knot tunnel http / https / list / stop` | Create and manage agent tunnels (not in a restricted space) — see [Agent Tunnels](../../tunnels/agent-tunnels/). |
+| `knot tunnel http / https / list / stop` | Create and manage agent tunnels (not in a restricted space); see [Agent Tunnels](../../tunnels/agent-tunnels/). |
 | `knot file …` | Work with file storage buckets as the space's owner — see [File Storage](/docs/file-storage/). |
-| `knot mcp` | (not in a restricted space) Serve the knot MCP server over stdio through the agent — see [`knot mcp`](/reference/cli/agent/#knot-mcp). |
+| `knot mcp` | (not in a restricted space) Serve the knot MCP server over stdio through the agent; see [`knot mcp`](/reference/cli/agent/#knot-mcp). |
 
 ---
 
