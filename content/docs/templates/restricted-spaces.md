@@ -17,7 +17,7 @@ These restrictions come from the template. A space can also be given run-time re
 ## Restricted, not sealed
 
 {{< tip "warning" >}}
-A restricted space is a safe area for agents to work in, not a 100% secure way of handling viruses and worms.
+A restricted space is a safe area for agents to work in, not a 100% secure way of containing a hostile or compromised agent. It is meant for AI agents that may be prompt-injected or misbehave, and for automation you don't fully trust.
 
 - Docker and Podman spaces share the host's kernel. KVM and Apple container spaces run in their own virtual machine, a stronger boundary, but still not a promise.
 - Anything the space is given, such as files, the buckets you grant it, or your SSH key and personal secrets when the template lets them in, can be sent to any destination it is allowed to reach. knot doesn't look at what is sent.
@@ -165,6 +165,7 @@ knot sets these variables in a restricted space, replacing any the template sets
 | `HTTP_PROXY`, `HTTPS_PROXY`, `http_proxy`, `https_proxy` | `http://127.0.0.1:3128` |
 | `NO_PROXY`, `no_proxy` | `localhost,127.0.0.1,::1` |
 | `KNOT_EGRESS_PROXY_PORT` | `3128` |
+| `KNOT_PEER_PORT` | `0`: the agent listens on no peer port, since there is no network for a direct path to it {{< pro-badge >}} |
 | `KNOT_AGENT_DIAL` | The agent's channel to the server: `unix:/run/knot/agent.sock` (Docker, Podman), `listen:/tmp/.knot-agent.sock` (Apple containers), `vsock:2:<port>` (KVM) |
 
 The agent serves HTTP `CONNECT`, plain HTTP and SOCKS5 on `127.0.0.1:3128`. Only software that uses a proxy gets out; most command-line tools and HTTP libraries honour `HTTPS_PROXY`. Node.js's built-in `fetch` needs `NODE_USE_ENV_PROXY=1` (Node.js 24 and later). `ALL_PROXY` isn't set, because some clients refuse to start when it names a SOCKS proxy; set it yourself where a tool needs it.
@@ -232,7 +233,7 @@ No configuration is needed on a Linux server with Docker or Podman on their defa
 
 | Config | Flag | Environment | Default | Description |
 |---|---|---|---|---|
-| `server.restricted.socket_dir` | `--restricted-socket-dir` | `KNOT_RESTRICTED_SOCKET_DIR` | `~/.knot/relay` | Directory of the relay socket, mounted into restricted Docker and Podman containers. The runtime must be able to mount it, so not a private `/tmp`. On macOS, restricted Apple containers publish their sockets in its `apple/` subdirectory, and those paths must fit macOS's 103-byte limit, so keep it short |
+| `server.restricted.socket_dir` | `--restricted-socket-dir` | `KNOT_RESTRICTED_SOCKET_DIR` | `~/.knot/relay` | Directory of the relay socket, mounted into restricted Docker and Podman containers. The runtime must be able to mount it, so not a private `/tmp`. The whole directory is mounted into every restricted container, so use one only knot uses: never one holding other sockets, which restricted spaces could then reach. Two servers on one host must not share it. On macOS, restricted Apple containers publish their sockets in its `apple/` subdirectory, and those paths must fit macOS's 103-byte limit, so keep it short |
 | `server.restricted.selinux_relabel` | `--restricted-selinux-relabel` | `KNOT_RESTRICTED_SELINUX_RELABEL` | `false` | Relabel the socket and `resolv.conf` mounts for SELinux (`:z`); SELinux hosts only |
 | `server.restricted.vsock_port` | `--restricted-vsock-port` | `KNOT_RESTRICTED_VSOCK_PORT` | `3011` | vsock port for restricted KVM spaces' agents; `0` turns restricted KVM spaces off on this server |
 
@@ -249,6 +250,8 @@ vsock_port = 3011
 
 Every connection a restricted space asks its egress proxy for, allowed or denied, is recorded in the [audit log](/docs/configuration/logging/#data-access-auditing) as a **Space Egress** event, with the space, destination, outcome and reason. Repeats within a minute are summarised in one event with a `count`.
 
+Connections to the knot server itself, its URL, are served in process and deliberately not recorded as Space Egress: that is the knot API, not network access, and what a request does is audited where it is done.
+
 ---
 
 ## Limits
@@ -256,6 +259,7 @@ Every connection a restricted space asks its egress proxy for, allowed or denied
 - Only proxy-aware software gets out.
 - An allowed destination is as open as that service is: knot checks host and port, not content. Allowing `github.com` lets data go to any repository.
 - Wildcard entries leak data through DNS, since the server looks up whatever name is asked for. Prefer exact names.
+- If knot sits behind a shared ingress or load balancer, allowing another site served on the same address and port lets the space reach knot through it, since the ingress picks knot by SNI or `Host`. The space is then an ordinary client, judged only by its credential, and knot can't tell by address that it is a restricted space. Don't allow destinations that share knot's ingress address and port. An allow entry that resolves to this server's own address on its listen or URL port, or to the address the server URL or a zone member's URL resolves to, on that URL's port, is served in process like the server URL, so the space is judged as a restricted space. Not covered: another cluster member reached directly at its own address and listen port when the zone's URLs are names on a different port, such as behind an ingress on 443; knot can't tell that address is a knot server. Such an address is private, so it is reachable only when an entry names it as an IP literal. Don't allow knot servers' own addresses.
 - KVM: any VM with a vsock device can connect to any vsock listener on the host. Keep the host free of other vsock listeners.
 - Scripts in the space can't use knot's API libraries or fetch script libraries from the server, and MCP and chat don't work inside.
 - A process in the space can still kill a forward's listener locally; there is just no supported command for it.

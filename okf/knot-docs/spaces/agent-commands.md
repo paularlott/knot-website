@@ -14,7 +14,7 @@ type: Guide
 ---
 # Agent Commands
 
-Inside a space, the `knot` command is the knot agent binary, which talks to the local agent. Lifecycle commands live under `knot agent`; the other command groups are top-level. This page is an overview of every command; each feature page linked below covers its commands in depth, and the [knot agent CLI reference](../../knot-reference/cli/agent.md) lists every option.
+Inside a space, the `knot` command is the knot agent binary, which talks to the local agent. Lifecycle commands live under `knot agent`; the other command groups are top-level. In a [restricted space](../templates/restricted-spaces.md#inside-the-space) most of them are refused: only `knot restrictions`, `knot agent get-field` and `set-field` (for fields its template lists), `knot event` (with `events: true`) and `knot file` (for buckets its owner granted) work, and the rest of the knot API is refused. This page is an overview of every command; each feature page linked below covers its commands in depth, and the [knot agent CLI reference](../../knot-reference/cli/agent.md) lists every option.
 
 | Command | Description |
 |---|---|
@@ -27,11 +27,11 @@ Inside a space, the `knot` command is the knot agent binary, which talks to the 
 | `knot event <type> [payload]` | Emit a custom event to configured event sinks — see [Events](../../knot-reference/events.md). |
 | `knot jobs list / run` | List and trigger the space's jobs — see [Jobs](jobs.md). |
 | `knot methods register / unregister` | Register space methods — see [Methods](methods.md). |
-| `knot port forward / list / stop / throttle` | Space-to-space port forwarding — see [Space-to-Space Port Forwarding](space-space-port-forwarding.md). |
+| `knot port forward / list / stop / throttle` | Space-to-space port forwarding (in a restricted space, only `list`; forwards are set up from outside) — see [Space-to-Space Port Forwarding](space-space-port-forwarding.md). |
 | `knot run-script` | Run a script inside the space — see [Provisioning](provisioning.md). |
-| `knot tunnel http / https / list / stop` | Create and manage agent tunnels — see [Agent Tunnels](../tunnels/agent-tunnels.md). |
+| `knot tunnel http / https / list / stop` | Create and manage agent tunnels (not in a restricted space) — see [Agent Tunnels](../tunnels/agent-tunnels.md). |
 | `knot file …` | Work with file storage buckets as the space's owner — see [File Storage](../file-storage.md). |
-| `knot mcp` | Serve the knot MCP server over stdio through the agent — see [`knot mcp`](../../knot-reference/cli/agent.md#knot-mcp). |
+| `knot mcp` | (not in a restricted space) Serve the knot MCP server over stdio through the agent — see [`knot mcp`](../../knot-reference/cli/agent.md#knot-mcp). |
 
 ---
 

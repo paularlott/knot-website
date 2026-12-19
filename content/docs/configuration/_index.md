@@ -228,7 +228,7 @@ When the server runs in desktop mode with the default `http://127.0.0.1:3000` UR
 
 | Config | Flag | Environment | Default | Description |
 |---|---|---|---|---|
-| `server.restricted.socket_dir` | `--restricted-socket-dir` | `KNOT_RESTRICTED_SOCKET_DIR` | `~/.knot/relay` | Directory holding the relay socket, mounted into restricted Docker and Podman containers; on macOS, restricted Apple containers publish their sockets in its `apple/` subdirectory, so keep its path short |
+| `server.restricted.socket_dir` | `--restricted-socket-dir` | `KNOT_RESTRICTED_SOCKET_DIR` | `~/.knot/relay` | Directory holding the relay socket, mounted into restricted Docker and Podman containers; on macOS, restricted Apple containers publish their sockets in its `apple/` subdirectory, so keep its path short. The whole directory is mounted into every restricted container: use one only knot uses, not one holding other sockets, and don't share it between two servers on one host |
 | `server.restricted.selinux_relabel` | `--restricted-selinux-relabel` | `KNOT_RESTRICTED_SELINUX_RELABEL` | `false` | Relabel the socket and `resolv.conf` mounts for SELinux (`:z`); SELinux hosts only |
 | `server.restricted.vsock_port` | `--restricted-vsock-port` | `KNOT_RESTRICTED_VSOCK_PORT` | `3011` | vsock port for restricted KVM spaces' agents; `0` turns restricted KVM spaces off on this server |
 

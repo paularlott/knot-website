@@ -24,7 +24,7 @@ A space is a personal development environment created from a template. Think of 
 Each space includes:
 - Container runtime environment
 - Persistent storage volumes
-- Network connectivity
+- Network connectivity (none in a [restricted space](templates/restricted-spaces.md), only an allowlist through a proxy)
 - Access to configured features (SSH, terminal, Code Server)
 - Dedicated resources
 
@@ -110,6 +110,8 @@ Expose space services to the public internet.
 
 **File Transfer**
 Copy files between local machine and space.
+
+A [restricted space](templates/restricted-spaces.md) is for AI agents and automation: it has no network beyond its template's allowlist, and from inside almost none of the knot API, so the knot command, tunnels and port forwards from inside don't work there. You use it from outside as any other space.
 
 ---
 
