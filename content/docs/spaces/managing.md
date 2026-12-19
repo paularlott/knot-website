@@ -119,6 +119,7 @@ To apply the update:
 2. Update the space's details, such as its name, icon, or additional names.
 
 - Additional URLs are supported immediately after the space is successfully saved.
+- A space's template is fixed when it's created, so the form shows it but can't change it; to use another template, create a new space. Editing the template itself changes it for all of its spaces.
 
 ---
 

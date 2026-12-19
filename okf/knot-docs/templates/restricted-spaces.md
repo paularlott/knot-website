@@ -223,6 +223,8 @@ A restricted specification can't use what contradicts having no network:
 - Apple containers: a volume at `/etc/resolv.conf` or at a directory above it, such as `/etc`; and one at or above `/tmp/.knot-agent.sock`, where the agent's socket is, such as `/tmp`.
 - KVM: a `network:` block. The template stores network mode `none`, so spaces get no IP address and the template can back a [pool](../spaces/pools.md).
 
+A Local Container template runs on whichever of these runtimes the node has, so its volumes must meet the rules for all of them. A template save (create, edit, import or restore) refuses a specification that breaks these rules, and the editor's validation reports it. A volume written as a template expression is checked when a space starts, which refuses it with HTTP `400`.
+
 ### Host paths, devices and privileges
 
 A restricted template may use host paths and host devices, in containers and VMs alike, and a Docker or Podman template may set `privileged` and `cap_add`. The template author decides.
@@ -244,6 +246,8 @@ The space can't download the knot agent, so knot provides it: Docker and Podman 
 ### Restricted is chosen at creation
 
 A template is restricted or ordinary from the moment it's created, and stays that way. Editing it, importing over it or restoring it from a backup can change what its `restrictions:` block says, such as the allowlist, but can't add or remove the block; knot refuses with `a template's restricted setting is fixed when it is created: to change it, create a new template`. In the spec wizard the **Restricted space** switch can't be changed on an existing template.
+
+Nor can a space or pool be moved to another template: a space's or pool's template is fixed when it's created. Changing it is refused with `a space's template is fixed when it is created: to use another template, create a new space`, or the same for a pool, and a restore skips a space whose template differs from the existing space's. So no space is ever converted between ordinary and restricted.
 
 To move to restricted spaces, or away from them, create a new template with or without the block, and create new spaces from it. A deleted template has no spaces left, so importing a template of the same name creates it afresh, either way.
 
@@ -282,11 +286,13 @@ Every connection a restricted space asks its egress proxy for, allowed or denied
 
 Connections to the knot server itself, its URL, are served in process and deliberately not recorded as Space Egress: that is the knot API, not network access, and what a request does is audited where it is done.
 
+Of what a restricted space is refused, the audit log records only denied egress and, in Knot Pro, refused personal secret requests (see [inside the space](#inside-the-space)). Refused commands, custom field reads and events go to the [server log](#server-log) instead.
+
 ---
 
 ## Server log
 
-The server log records what a restricted space is refused and the connections it is allowed: refused custom field reads, commands and events, and egress denied and allowed. A space can ask for these as fast as it likes, so the log is rate limited: the first line is logged, then at most one every 10 seconds per space (per space and host for allowed egress), saying how many were left out. The audit log still records every refusal, and summarises egress as described above.
+The server log records what a restricted space is refused and the connections it is allowed: refused custom field reads, commands and events, and egress denied and allowed. A space can ask for these as fast as it likes, so the log is rate limited: the first line is logged, then at most one every 10 seconds per space (per space and host for allowed egress), saying how many were left out. Refused commands, custom field reads and events are recorded here only, not in the audit log; see [auditing](#auditing). Other refusals, such as a knot API request from inside the space or an update to a custom field not in `update_custom_fields`, are answered to the space but not logged.
 
 ---
 
@@ -301,6 +307,17 @@ The server log records what a restricted space is refused and the connections it
 - KVM: any VM with a vsock device can connect to any vsock listener on the host. Keep the host free of other vsock listeners. VMs can't reach each other over vsock: the host's vsock driver drops a guest's packets addressed to anything but the host (Linux 5.5 and later).
 - Scripts in the space can't use knot's API libraries or fetch script libraries from the server, and MCP and chat don't work inside.
 - A process in the space can still kill a forward's listener locally; there is just no supported command for it.
+
+---
+
+## Upgrading
+
+This release checks more when a template or space is saved. A template or space created by an earlier version that breaks one of these rules can't be saved again until it is fixed, and a restore from backup skips it, naming it in the errors:
+
+- A custom field value, or a template's custom field default, over 1 MiB.
+- A KVM `devices` entry in a form virt-install can't resolve, such as `usb_002_003`, or a node device name in upper case, such as `USB_1_1` or `PCI_0000_01_00_0`; see [devices](kvm-templates/vm-spec.md#devices) for the forms it takes.
+
+Fix them before upgrading, or after it by editing the template or space.
 
 ---
 
@@ -323,7 +340,7 @@ The server log records what a restricted space is refused and the connections it
 | `restrictions ssh_key must be true or false` | Likewise for `user_secrets` and `events` |
 | `<key> cannot be used in a restricted space, which has no network` | Remove `network`, `ports`, `dns` or `add_host` |
 | `network cannot be used in a restricted virtual machine, which has no network device` | Remove the KVM `network:` block |
-| `a restricted Apple container cannot mount a volume at /tmp, where its agent's socket is` | Mount the volume elsewhere |
+| `a restricted Apple container cannot mount a volume at /tmp, where its agent's socket is (/tmp/.knot-agent.sock)` | Mount the volume elsewhere; a Local Container template says `a restricted space cannot mount a volume at /tmp, where its agent's socket is (/tmp/.knot-agent.sock) in an Apple container` |
 | `a restricted space cannot mount a volume at <path>, where its agent is put (/usr/local/bin/knot)` | Mount the volume somewhere that isn't the agent's path or above it; Apple containers say `a restricted Apple container cannot mount a volume at <path>, where its agent is` |
 | `no node can run restricted <platform> spaces (this server: <reason>)` | No server qualifies; when this server has the runtime, its own reason follows in parentheses |
 | `node <name> cannot run restricted <platform> spaces` | The server picked by hand can't run them |
