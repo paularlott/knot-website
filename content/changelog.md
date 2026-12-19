@@ -25,6 +25,7 @@ navSection: docs
 - A restricted space raises custom events only when its template sets `events: true`
 - `knot restrictions` and the web interface show what a space's template allows it
 - The spec wizard and configuration wizard cover restricted spaces
+- Whether a template is restricted is fixed when it's created: an edit, import or restore can change its `restrictions:` block but not add or remove it
 {{< /changelog-item >}}
 
 {{< changelog-item "changed" >}}

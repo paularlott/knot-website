@@ -86,6 +86,8 @@ Host devices passed through to the VM, in the forms virt-install's `--hostdev` a
 - USB node device name, as `virsh nodedev-list --cap usb_device` lists it: `usb_1_1`
 - vendor:product hex pair: `0x8086:0x1234`
 
+Node device names are written in lower case, as `virsh nodedev-list` lists them. A template save refuses any other form, such as `usb_002_003`, `USB_1_1` or `1.1.1`, for restricted and ordinary VMs alike; an entry written as a template expression isn't checked.
+
 A USB device's bus.device number can change when it is unplugged or the node reboots; vendor:product stays the same but matches only when one such device is attached.
 
 PCI devices (e.g. GPUs) require IOMMU enabled and the device bound to `vfio-pci` on the node; the VM holds the device exclusively while running. The list is edited in the raw YAML and the wizard's Host Devices section.

@@ -296,7 +296,6 @@ The server records every forward whose source is a [restricted space](/docs/temp
 
 - The server records the forward once the space's agent runs it. Without `persistent` it ends when the space stops or its agent restarts, and the space loses its access to the target with it. With `persistent` it is kept and set up again when the space starts. `knot space port stop` removes either at once.
 - When you apply a set of forwards, only those running afterwards are recorded; one the agent couldn't start is reported and gives the space no access to its target.
-- Persistent forwards recorded while the space ran from an ordinary template stay recorded when its template becomes restricted, and keep working; stop any you don't want.
 
 {{< tip >}}
 Space-to-space port forwarding only works between spaces in the same zone. Same-user targets and shared ports are authenticated and authorized on every connection.
