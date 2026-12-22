@@ -48,12 +48,17 @@ navSection: docs
 - `knot stack create` didn't give spaces their component's startup script
 - `knot.stack.create()` failed on a component without custom fields, and didn't set the stack prefix templates read as `${{ .space.stack_prefix }}`
 - `knot.stack.create()` left the spaces it had created behind when a later step failed; it now deletes them
-- Stored responses of the OpenAI-compatible Responses API (`/v1/responses`) could be read, deleted, cancelled or continued from by any user allowed to use the web assistant who had the ID; they are now private to the user who created them, and a deleted one gives 404
-- Throttling a port forward from outside the space, with `knot space port throttle`, `knot.space.port_throttle()` or the API, ignored `down` and the timeout
-- Throttling a port that has no forward, from outside the space, reported success; it now fails with the reason, and the API answers 500 instead of 200
-- Deleting or cancelling a response of the Responses API (`/v1/responses`) while it was queued or running didn't last: the finished result was saved over it, and a deleted response still queued was processed. It now stays deleted or cancelled, the work is stopped and no result is stored
-- `knot.space.restrictions()` without a name failed inside a restricted space; `knot.space.restrict()` there now gives the server's refusal rather than a failed lookup
-- `GET /api/users/whoami` always gave `has_password` as false and `external_auth_providers` as null; it now gives the real values. The providers stay null for scoped API tokens and for spaces with active restrictions {{< pro-badge >}}
+- Stored AI responses (`/v1/responses`) could be read, continued, cancelled or deleted by any user allowed to use the web assistant who had the ID; they are now private to the user who created them
+- Throttling a space's port forward from outside the space ignored `down` and the timeout
+- Throttling a port with no forward, from outside the space, reported success; it now fails and says why
+- With several port forwards to the same space, a direct connection could use another forward's throttle, so a throttled port ran at full speed or an unthrottled one was slowed {{< pro-badge >}}
+- Events and webhooks gave web addresses for a space's `tcp` and `shared` ports, which never worked; `space_urls` and `.space.urls` now list only `http` and `https` ports
+- Deleting or cancelling an AI response (`/v1/responses`) while it was queued or running didn't last, and the result came back when it finished. It now stops the work and stays deleted or cancelled, on every server in a cluster
+- Restarting a server marked the background AI responses it was working on as failed; it now starts them again when it comes back
+- A server with unfinished AI responses from before a restart could crash each time it started
+- In a cluster, a server that restarted could run other servers' AI responses a second time
+- AI responses (`/v1/responses`) never included their token usage
+- `GET /api/users/whoami` always said the user had no password and no linked sign-in providers {{< pro-badge >}}
 - `knot.user.create()` was always refused, as it didn't send a shell and timezone
 - `knot.template.create()` with `schedule_enabled=True` was always refused, as it sent no schedule
 - `knot.template.get()` and `list()` left out a custom field's `language`
@@ -62,7 +67,6 @@ navSection: docs
 - `knot.slash_command.list()`, and `knot.apiclient.get()` outside knot, didn't URL-encode query values
 - The `/api/users/{user_id}` API, and so `knot.user.get()`, `update()`, `delete()` and the quota and permission functions, refused a username with `Invalid user ID`; they now take a username as well as an ID
 - Updating a template with more than seven schedule days crashed the request; it is now refused
-- Starting a restricted space whose volumes are refused answers 400 instead of 500
 - The API documentation page was blank
 - KVM spaces could not install the agent from a server using a self-signed certificate
 - KVM spaces owned by a user named like an account in the cloud image, such as `admin`, did not work

@@ -70,7 +70,7 @@ Available only in scripts running as event sinks (server-side).
 | `id()` | Event UUIDv7 id |
 | `ts()` | Event time, an RFC 3339 UTC string |
 | `space()` | Source space dict: `id`, `name`, `urls` and `default_url`, the URL of its default web port |
-| `space_urls()` | URL of each port the source space's template declares, keyed by port name; empty without a wildcard domain |
+| `space_urls()` | URL of each web (`http` or `https`) port the source space's template declares, keyed by port name; empty without a wildcard domain |
 | `actor()` | Actor dict (id, username, kind) |
 | `custom()` | Custom fields dict |
 

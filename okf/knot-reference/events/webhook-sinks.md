@@ -91,10 +91,10 @@ The source space.
 |----------|-------------|
 | `${{ .space.id }}` | Space UUID |
 | `${{ .space.name }}` | Space name |
-| `${{ json .space.urls }}` | All port URLs as a JSON object, keyed by port name |
+| `${{ json .space.urls }}` | URLs of the web (`http` and `https`) ports as a JSON object, keyed by port name |
 | `${{ .space.default_url }}` | URL of the space's default web port, `https://<username>--<spacename>.<domain>`; empty when the template declares no web ports |
 
-Each entry in `.space.urls` is built from the template's port definitions: `https://<username>--<spacename>--<port>.<domain>`, lowercased. When the server's `user_subdomains` setting gives the space's owner per-user hosts, the URLs take that form instead: `https://<spacename>--<port>.<username>.<domain>`, and `https://<spacename>.<username>.<domain>` for `.space.default_url`. A pool member's URLs use the pool's name. When the part before the first dot would pass the 63 characters DNS allows, the space name is cut short and ends with a hyphen and an 8-character hash of the full name, which knot routes by. For example, if the template defines ports `web` (80) and `web2` (8080):
+`.space.urls` has an entry for each `http` and `https` port the template declares: `https://<username>--<spacename>--<port>.<domain>`, lowercased. `tcp` and `shared` ports have no URL, so they are left out. When the server's `user_subdomains` setting gives the space's owner per-user hosts, the URLs take that form instead: `https://<spacename>--<port>.<username>.<domain>`, and `https://<spacename>.<username>.<domain>` for `.space.default_url`. A pool member's URLs use the pool's name. When the part before the first dot would pass the 63 characters DNS allows, the space name is cut short and ends with a hyphen and an 8-character hash of the full name, which knot routes by. For example, if the template defines ports `web` (80) and `web2` (8080):
 
 ```json
 "urls": {
