@@ -47,7 +47,7 @@ If the field is missing or the wrong type, the default value is returned. The ac
 | `knot.event.type()` | `str` | Event type string (e.g. `"space.started"`) |
 | `knot.event.id()` | `str` | UUIDv7 event identifier |
 | `knot.event.ts()` | `str` | HLC timestamp string |
-| `knot.event.space()` | `dict` | Source space dict (`id`, `name`, `urls`) |
+| `knot.event.space()` | `dict` | Source space dict (`id`, `name`, `urls`, `default_url`, the URL of its default web port) |
 | `knot.event.space_urls()` | `dict` | Source space URLs (`web`, `vscode`, `terminal`) |
 | `knot.event.actor()` | `dict` | Actor dict (`id`, `username`, `kind`) |
 | `knot.event.custom()` | `dict` | Custom fields from the source space |
@@ -106,12 +106,12 @@ elif event_type == "space.unhealthy":
 
 ## System Event Payloads
 
-For system events, the payload fields available via `get_*`. Space lifecycle events include `space_name` and `space_id` in the payload; `space.created` and `space.started` also include `space_urls`:
+For system events, the payload fields available via `get_*`. Space lifecycle events include `space_name` and `space_id` in the payload; `space.created` and `space.started` also include `space_urls` and `space_default_url`:
 
 | Event | Payload fields |
 |-------|----------------|
-| `space.created` | `space_name`, `space_id`, `space_urls`, `template_id`, `startup_script_id` |
-| `space.started` | `space_name`, `space_id`, `space_urls`, `node_id`, `started_at` |
+| `space.created` | `space_name`, `space_id`, `space_urls`, `space_default_url`, `template_id`, `startup_script_id` |
+| `space.started` | `space_name`, `space_id`, `space_urls`, `space_default_url`, `node_id`, `started_at` |
 | `space.stopped` | `space_name`, `space_id`, `stopped_at` |
 | `space.deleted` | `space_name`, `space_id`, `deleted_at` |
 | `space.healthy` | `space_name`, `space_id`, `previous`, `current`, `checked_at` |

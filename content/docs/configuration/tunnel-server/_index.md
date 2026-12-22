@@ -28,3 +28,5 @@ tunnel_domain = "*.tunnel.knot.internal"
 - **`tunnel_server`** *(optional)*: The address of the tunnel server. By default, this is the URL of the Knot server instance. This setting is only required when multiple Knot instances are behind a load balancer. In such cases, this URL should point to each individual Knot server.
 
 - **`tunnel_domain`**: The wildcard domain name under which tunnels will appear. For example: `<user>--<tunnel name>.tunnel.knot.internal`.
+
+  Use a different domain to the `wildcard_domain`: a tunnel's host, `<user>--<tunnel name>`, has the same shape as the host of a space's default web port, `<user>--<space>`. With the two domains the same, a tunnel and a space of the same name clash and the tunnel takes precedence; the server logs a warning at start.

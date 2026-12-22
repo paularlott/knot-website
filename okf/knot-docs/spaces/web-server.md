@@ -32,6 +32,33 @@ When a space is configured to expose web ports (e.g., for a web server), the **`
 
 ---
 
+## Web Addresses
+
+Each web port is reached at its own host under the server's wildcard domain, here `*.knot.example.com`:
+
+| Address | Opens |
+|---|---|
+| `https://alice--myspace.knot.example.com` | The space's default web port |
+| `https://alice--myspace--8080.knot.example.com` | Port 8080 |
+| `https://alice--myspace--vnc.knot.example.com` | The web VNC desktop, signed in |
+
+The default web port is the template's HTTP or HTTPS port marked **Default**, or its first HTTP or HTTPS port when none is marked. A space whose template declares no web ports, such as a manual space, uses the first `--http-port` its agent was started with. The Ports menu lists the default web port first and opens it at the address without a port; the numbered address for every port keeps working.
+
+A space's alt names and pools work the same way: `alice--myalias`, `alice--mypool--8080`. Names too long for DNS are shortened with a hash, as described in [DNS Troubleshooting](../troubleshooting/dns.md).
+
+### Per-user subdomains
+
+When the server's [`user_subdomains`](../configuration.md#space-web-addresses) setting gives you them, your spaces are also reached under a subdomain of your own, and the web interface, API, MCP tools and events show these addresses first:
+
+| Address | Opens |
+|---|---|
+| `https://myspace.alice.knot.example.com` | The space's default web port |
+| `https://myspace--8080.alice.knot.example.com` | Port 8080 |
+
+The flat addresses above keep working. Web VNC is only on the flat address. A username containing a dot, or longer than 63 characters, has no subdomain of its own.
+
+---
+
 ## Example: Caddy File Browser
 
 

@@ -54,7 +54,7 @@ Never use the same database (same MySQL or PostgreSQL database name, or Redis DB
 {{< /tip >}}
 
 ### 3. Server Address
-Enter the server URL, wildcard domain (auto-derived from the URL), agent endpoint, timezone (searchable), listen addresses, and encryption key. The wizard explains what each field is for. For **Cluster** deployments a cluster section appears: advertise address, shared cluster key (with regen), peer addresses, and the allow-leaf-nodes toggle.
+Enter the server URL, wildcard domain (auto-derived from the URL), whether users also get [per-user subdomains](/docs/configuration/#space-web-addresses), agent endpoint, timezone (searchable), listen addresses, and encryption key. The wizard explains what each field is for. For **Cluster** deployments a cluster section appears: advertise address, shared cluster key (with regen), peer addresses, and the allow-leaf-nodes toggle.
 
 ### 4. DNS Resolution
 Choose system nameservers or specify custom ones (for Consul SRV lookups, etc.). Optionally enable the built-in DNS server with A/AAAA/CNAME records to serve your wildcard domain locally.

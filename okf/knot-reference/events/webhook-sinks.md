@@ -92,8 +92,9 @@ The source space.
 | `${{ .space.id }}` | Space UUID |
 | `${{ .space.name }}` | Space name |
 | `${{ json .space.urls }}` | All port URLs as a JSON object, keyed by port name |
+| `${{ .space.default_url }}` | URL of the space's default web port, `https://<username>--<spacename>.<domain>`; empty when the template declares no web ports |
 
-Each entry in `.space.urls` is built from the template's port definitions: `https://<username>--<spacename>--<port>.<domain>`, lowercased. A pool member's URLs use the pool's name. When the part before the first dot would pass the 63 characters DNS allows, the space name is cut short and ends with a hyphen and an 8-character hash of the full name, which knot routes by. For example, if the template defines ports `web` (80) and `web2` (8080):
+Each entry in `.space.urls` is built from the template's port definitions: `https://<username>--<spacename>--<port>.<domain>`, lowercased. When the server's `user_subdomains` setting gives the space's owner per-user hosts, the URLs take that form instead: `https://<spacename>--<port>.<username>.<domain>`, and `https://<spacename>.<username>.<domain>` for `.space.default_url`. A pool member's URLs use the pool's name. When the part before the first dot would pass the 63 characters DNS allows, the space name is cut short and ends with a hyphen and an 8-character hash of the full name, which knot routes by. For example, if the template defines ports `web` (80) and `web2` (8080):
 
 ```json
 "urls": {
@@ -164,12 +165,12 @@ The `.space` and `.actor` scopes are omitted from the default — space info is 
 
 ## System Event Payloads
 
-The `data` block for system events. Space lifecycle events include `space_name` and `space_id` directly in `data`; `space.created` and `space.started` also include `space_urls`:
+The `data` block for system events. Space lifecycle events include `space_name` and `space_id` directly in `data`; `space.created` and `space.started` also include `space_urls` and `space_default_url`:
 
 | Event | `data` fields |
 |-------|---------------|
-| `space.created` | `space_name`, `space_id`, `space_urls`, `template_id`, `startup_script_id` |
-| `space.started` | `space_name`, `space_id`, `space_urls`, `node_id`, `started_at` |
+| `space.created` | `space_name`, `space_id`, `space_urls`, `space_default_url`, `template_id`, `startup_script_id` |
+| `space.started` | `space_name`, `space_id`, `space_urls`, `space_default_url`, `node_id`, `started_at` |
 | `space.stopped` | `space_name`, `space_id`, `stopped_at` |
 | `space.deleted` | `space_name`, `space_id`, `deleted_at` |
 | `space.healthy` | `space_name`, `space_id`, `previous`, `current`, `checked_at` |

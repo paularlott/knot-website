@@ -47,8 +47,8 @@ To replace the built-in set entirely, point `server.mcp_tools_path` at a directo
 | Tool | Description | Visibility |
 |------|-------------|------------|
 | `list_spaces` | List all spaces for the current user, including status and sharing details. | Native |
-| `get_space` | Retrieve detailed space information, including configuration and status. | Native |
-| `create_space` | Create a new development space, optionally with custom fields and start-on-create. | Native |
+| `get_space` | Retrieve detailed space information, including configuration and status, and its web URLs with the default web port's first. | Native |
+| `create_space` | Create a new development space, optionally with custom fields and start-on-create; returns its web URLs, the default web port's first. | Native |
 | `update_space` | Update properties of an existing space (name, description, shell, custom fields). | On-demand |
 | `delete_space` | Permanently delete a space and all its data. | On-demand |
 | `start_space` | Start a space. | Native |
@@ -65,7 +65,7 @@ To replace the built-in set entirely, point `server.mcp_tools_path` at a directo
 |------|-------------|------------|
 | `list_templates` | List active space templates, including their custom field definitions. | On-demand |
 | `get_template` | Get one template's full custom field definitions (names, types, required flags, defaults and valid option values), to see exactly what to send when creating a space. | On-demand |
-| `create_template` | Create a space template for any platform (Nomad, Local Container, Docker, Podman, Apple, KVM or manual) using a simplified spec (image, env vars, ports, memory, CPU, features); knot builds the native spec. For KVM, `disk` and `devices` size the VM and pass host devices through, and `kvm_network_mode` picks `nat` (the default, on the libvirt network `kvm_bridge`, default `default`) or `bridged` (`kvm_bridge`, `kvm_network_cidr`, `kvm_ip_range_start`, `kvm_ip_range_end`, `kvm_gateway`). `restricted` makes a Docker, Podman, Local Container, Apple or KVM template [restricted](../templates/restricted-spaces.md) (not with ports, nor the KVM network parameters), and `allow`, which also makes it restricted, lists the `host:port` destinations its spaces may reach; `ssh_key`, `user_secrets`, `events` and `update_custom_fields` set what a restricted space is given, and are off by default. | On-demand |
+| `create_template` | Create a space template for any platform (Nomad, Local Container, Docker, Podman, Apple, KVM or manual) using a simplified spec (image, env vars, ports, memory, CPU, features); knot builds the native spec. For KVM, `disk` and `devices` size the VM and pass host devices through, and `kvm_network_mode` picks `nat` (the default, on the libvirt network `kvm_bridge`, default `default`) or `bridged` (`kvm_bridge`, `kvm_network_cidr`, `kvm_ip_range_start`, `kvm_ip_range_end`, `kvm_gateway`). `restricted` makes a Docker, Podman, Local Container, Apple or KVM template [restricted](../templates/restricted-spaces.md) (not with ports, nor the KVM network parameters), and `allow`, which also makes it restricted, lists the `host:port` destinations its spaces may reach; `ssh_key`, `user_secrets`, `events` and `update_custom_fields` set what a restricted space is given, and are off by default. `default_port` names the http/https port a space's host without a port opens. | On-demand |
 
 ---
 

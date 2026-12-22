@@ -193,6 +193,31 @@ peers = [
 
 ---
 
+## Space Web Addresses
+
+Spaces' web ports are served under the wildcard domain, at `<user>--<space>--<port>`, `<user>--<space>` for the default web port, and `<user>--<space>--vnc` for web VNC (see [Web Addresses](spaces/web-server.md#web-addresses)). The server can also give users a subdomain of their own, `<space>.<user>.<wildcard domain>` and `<space>--<port>.<user>.<wildcard domain>`:
+
+```toml
+[server]
+wildcard_domain = "*.knot.example.com"
+user_subdomains = "group"
+user_subdomain_group = "web-developers"
+```
+
+| Config | Flag | Environment | Default | Description |
+|---|---|---|---|---|
+| `server.wildcard_domain` | `--wildcard-domain` | `KNOT_WILDCARD_DOMAIN` | | The wildcard domain spaces' web ports are served under, such as `*.knot.example.com` |
+| `server.user_subdomains` | `--user-subdomains` | `KNOT_USER_SUBDOMAINS` | `off` | Per-user hosts: `off`, `on` for every user, or `group` for the members of `user_subdomain_group`. Membership is checked on each request, so adding or removing a user takes effect at once |
+| `server.user_subdomain_group` | `--user-subdomain-group` | `KNOT_USER_SUBDOMAIN_GROUP` | | The group whose members get per-user hosts when `user_subdomains` is `group`; the server won't start in `group` mode without it |
+
+When per-user hosts apply to a space's owner, the web interface, API, MCP tools, scripts and events give the per-user addresses; the flat addresses keep working for everyone. A username containing a dot, or longer than 63 characters, gets no per-user hosts, and web VNC has none.
+
+Per-user hosts are two labels deep, so DNS must answer them (a wildcard record `*.knot.example.com` does, and so does knot's own [DNS server](configuration/dns-server.md)), and a TLS certificate for `*.knot.example.com` doesn't cover them: each user needs one for `*.<user>.knot.example.com`, for example from a reverse proxy that issues certificates on demand.
+
+If the [tunnel domain](configuration/tunnel-server.md) is the same as the wildcard domain, the server logs a warning at start: a tunnel's host `<user>--<name>` has the same shape as a space's default web port host `<user>--<space>`, and the tunnel takes precedence.
+
+---
+
 ## Server TLS
 
 By default the server serves HTTPS. With no certificate configured it generates a self-signed certificate at startup covering the host in `server.url` and `localhost`; point it at your own certificate for production:

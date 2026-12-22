@@ -16,8 +16,8 @@ Knot automatically fires system events when spaces change lifecycle state:
 
 | Event type | When | Payload data |
 | ---------- | ---- | ------------ |
-| `space.created` | Space record created | `space_name`, `space_id`, `space_urls`, `template_id`, `startup_script_id` |
-| `space.started` | Space reached deployed state | `space_name`, `space_id`, `space_urls`, `node_id`, `started_at` |
+| `space.created` | Space record created | `space_name`, `space_id`, `space_urls`, `space_default_url`, `template_id`, `startup_script_id` |
+| `space.started` | Space reached deployed state | `space_name`, `space_id`, `space_urls`, `space_default_url`, `node_id`, `started_at` |
 | `space.stopped` | Space reached stopped state | `space_name`, `space_id`, `stopped_at` |
 | `space.deleted` | Space marked as deleted | `space_name`, `space_id`, `deleted_at` |
 | `space.healthy` | Health check transitioned to healthy | `space_name`, `space_id`, `previous`, `current`, `checked_at` |

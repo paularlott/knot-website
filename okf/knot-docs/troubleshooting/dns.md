@@ -68,7 +68,17 @@ Get-DnsClientNrptPolicy
 
 **Symptom**: Other spaces' web ports open, but one whose name is long gives "DNS not found" or "server not found".
 
-DNS refuses any name with more than 63 characters before the first dot, and `<user>--<space>--<port>` can pass that when the space name is long. knot shortens it: the space name is cut and ends with a hyphen and an 8-character hash. Open the port from the web interface, or take its URL from an event or `knot.server.host_label`, rather than typing the full name. A shortened address made by hand must match the name's hash exactly.
+DNS refuses any name with more than 63 characters before the first dot, and `<user>--<space>--<port>` can pass that when the space name is long. knot shortens it: the space name is cut and ends with a hyphen and an 8-character hash. The same applies to the default web port's host, `<user>--<space>`, and to the per-user hosts, `<space>` and `<space>--<port>` before `.<user>.`. Open the port from the web interface, or take its URL from the API, an event, `knot.server.host_label`, `default_host_label` or `user_host_label`, rather than typing the full name. A shortened address made by hand must match the name's hash exactly.
+
+---
+
+## Per-User Hosts Don't Open
+
+**Symptom**: `<user>--<space>.knot.example.com` opens, but `<space>.<user>.knot.example.com` doesn't.
+
+- Check the server's `user_subdomains` setting gives the user per-user hosts: `on`, or `group` with the user in `user_subdomain_group`. Otherwise the server answers 404
+- Check DNS answers a name two labels deep: `dig web.alice.knot.example.com`. A wildcard record `*.knot.example.com` does, and so does knot's DNS server
+- A browser certificate error means the certificate covers `*.knot.example.com` but not `*.alice.knot.example.com`: wildcard certificates cover one label only
 
 ---
 

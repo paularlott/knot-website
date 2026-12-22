@@ -107,6 +107,8 @@ To create a new template:
 - **`Ports`**:
   Ports declared for spaces created from the template. The type sets what a port is: **HTTP** and **HTTPS** ports get dev URLs (and `KNOT_HTTP_PORT` / `KNOT_HTTPS_PORT` environment variables), **TCP** ports are published on the host (`KNOT_TCP_PORT`), and **Shared** ports are not published anywhere; every user in the same zone can reach them through space-to-space port forwarding, addressed as `user--space`, which is useful for shared services like a team database or cache running in one space that many users' spaces connect to. Shared ports never appear in the space list port menus. Every other port is forwardable by the owner only; see [Space Forwarding](/docs/spaces/space-space-port-forwarding/) for the addressing rules and pools.
 
+  Tick **Default** on one HTTP or HTTPS port to make it the port a space's address without a port, `<user>--<space>.<wildcard domain>`, opens; with none ticked the first HTTP or HTTPS port is the default. Only one port can be the default. See [Web Addresses](/docs/spaces/web-server/#web-addresses).
+
 - **`Port Forwards`** {{< pro-badge >}}:
   Forwards wired into every space created from the template, connected automatically when the space starts. The target is a space or pool name you own, or `user--space` for another user's shared port. See [Wiring Forwards into Templates](/docs/spaces/space-space-port-forwarding/#wiring-forwards-into-templates).
 

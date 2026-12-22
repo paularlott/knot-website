@@ -28,6 +28,10 @@ navSection: docs
 - `knot restrictions` and the web interface show what a space's template allows it
 - The spec wizard and configuration wizard cover restricted spaces
 - Whether a template is restricted is fixed when it's created: an edit, import or restore can change its `restrictions:` block but not add or remove it
+- **Default web port hosts**: `<user>--<space>` under the wildcard domain opens a space's default web port: the template's web port marked **Default**, or its first; a space whose template declares no web ports uses its agent's first `--http-port` ([docs](/docs/spaces/web-server/#web-addresses))
+- The web interface, `knot space list`, MCP tools and events list the default web port first; the API gives each space's `default_http_port`, `default_url` and `http_urls`, and scripts get `knot.server.default_host_label()`
+- **Per-user subdomains**: with `user_subdomains` set to `on`, or `group` with `user_subdomain_group`, spaces are also reached at `<space>.<user>` and `<space>--<port>.<user>` under the wildcard domain, and these addresses are shown first ([docs](/docs/configuration/#space-web-addresses))
+- The server warns at start when the tunnel domain is the wildcard domain, as tunnels then take precedence over spaces' default web port hosts
 {{< /changelog-item >}}
 
 {{< changelog-item "changed" >}}

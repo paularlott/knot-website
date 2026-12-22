@@ -26,7 +26,10 @@ named `search-api` with an HTTP port on 8080:
 
 ```
 https://alice--search-api--8080.knot.example.com
+https://alice--search-api.knot.example.com
 ```
+
+The second address opens the template's default web port. With [per-user subdomains](/docs/configuration/#space-web-addresses) the pool is also at `search-api--8080.alice.knot.example.com` and `search-api.alice.knot.example.com`.
 
 The proxy resolves the pool name, picks a healthy member via round-robin, and
 routes the request to it. Drained members (being removed) are skipped
