@@ -40,7 +40,7 @@ Every webhook request includes these headers:
 | `Content-Type` | `application/json` |
 | `X-Knot-Event-Id` | UUIDv7 event identifier |
 | `X-Knot-Event-Type` | Event type string (e.g. `space.started`) |
-| `X-Knot-Event-Ts` | HLC timestamp (RFC 3339) |
+| `X-Knot-Event-Ts` | Event time (RFC 3339) |
 | `X-Knot-Signature` | `sha256=<hex HMAC-SHA256 of body using secret>` |
 
 Any custom headers from the sink configuration are appended.
@@ -80,7 +80,7 @@ The firing event.
 |----------|-------------|
 | `${{ .event.id }}` | UUIDv7 event identifier |
 | `${{ .event.type }}` | Event type string |
-| `${{ .event.ts }}` | HLC timestamp string |
+| `${{ .event.ts }}` | Event time, an RFC 3339 UTC string |
 | `${{ .event.data }}` | Event payload as a map (use `${{ json .event.data }}` to embed as JSON) |
 
 ### `.space`
