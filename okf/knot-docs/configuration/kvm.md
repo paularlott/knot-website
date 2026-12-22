@@ -79,6 +79,18 @@ sudo -u <knot-user> curl -fL -o /var/lib/libvirt/images/knot/cloud-images/ubuntu
 
 Templates then use `image: ubuntu-26.04`. On arm64 nodes, download `resolute-server-cloudimg-arm64.img` instead.
 
+Other distributions publish cloud-init capable qcow2 images too:
+
+| Distribution | Official images | Which file |
+|---|---|---|
+| Ubuntu | [cloud-images.ubuntu.com](https://cloud-images.ubuntu.com/) | `<codename>-server-cloudimg-<arch>.img` |
+| Debian | [cloud.debian.org](https://cloud.debian.org/images/cloud/) | `debian-<version>-genericcloud-<arch>.qcow2`; the `nocloud` images don't have cloud-init |
+| Fedora | [fedoraproject.org](https://fedoraproject.org/cloud/download) | `Fedora-Cloud-Base-Generic-<version>.<arch>.qcow2` |
+| AlmaLinux | [repo.almalinux.org](https://repo.almalinux.org/almalinux/10/cloud/) | `AlmaLinux-<version>-GenericCloud-latest.<arch>.qcow2` |
+| Rocky Linux | [dl.rockylinux.org](https://dl.rockylinux.org/pub/rocky/10/images/) | `Rocky-<version>-GenericCloud-Base.latest.<arch>.qcow2` |
+
+Ubuntu and Debian name the architecture `amd64` or `arm64`; the others use `x86_64` or `aarch64`.
+
 When a VM starts, libvirt changes the ownership of its disks to the qemu user, and that includes the base image the space's disk is backed by. Expect the files in the cloud image library to end up owned by `libvirt-qemu` (Debian/Ubuntu) or `qemu` (Fedora) once a space has used them.
 
 ---
