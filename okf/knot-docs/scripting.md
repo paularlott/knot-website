@@ -272,7 +272,7 @@ In MCP and Remote contexts the Go runtime provides the transport automatically �
 | knot.secret  | ✗ ⁴     | ✓             | ✗                 | in a space only ⁴ |
 | knot.plugin             | ✓             | ✗             | ✗                 | ✗                 |
 
-‡ In AI scripts the functions that call `/space-io/` endpoints are refused: `knot.space`'s port forward and tunnel functions, `knot.jobs.run`, and the port forwards `knot.stack.create` applies. `knot.stack.create` is not undone when that happens: for a definition with port forwards it creates the spaces and then fails.
+‡ In AI scripts the functions that call `/space-io/` endpoints are refused: `knot.space`'s port forward and tunnel functions, `knot.jobs.run`, and the port forwards `knot.stack.create` applies. For a definition with port forwards `knot.stack.create` therefore always fails, and deletes the spaces it had created.
 
 § In AI scripts `knot.script` can read and run existing scripts only: `create()`, `update()` and `delete()` are refused, as the policy denies writes to `/api/scripts`, and so is running inline code (`execute(content=...)`, `execute_content()`).
 

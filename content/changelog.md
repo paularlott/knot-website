@@ -47,6 +47,9 @@ navSection: docs
 - Creating a stack from the web interface or with `knot stack create` didn't set the dependencies between its spaces
 - `knot stack create` didn't give spaces their component's startup script
 - `knot.stack.create()` failed on a component without custom fields, and didn't set the stack prefix templates read as `${{ .space.stack_prefix }}`
+- `knot.stack.create()` left the spaces it had created behind when a later step failed; it now deletes them
+- Stored responses of the OpenAI-compatible Responses API (`/v1/responses`) could be read, deleted, cancelled or continued from by any user allowed to use the web assistant who had the ID; they are now private to the user who created them, and a deleted one gives 404
+- Throttling a port forward from outside the space, with `knot space port throttle`, `knot.space.port_throttle()` or the API, ignored `down` and the timeout
 - `knot.user.create()` was always refused, as it didn't send a shell and timezone
 - `knot.template.create()` with `schedule_enabled=True` was always refused, as it sent no schedule
 - `knot.template.get()` and `list()` left out a custom field's `language`
