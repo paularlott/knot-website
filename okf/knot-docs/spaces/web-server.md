@@ -42,7 +42,7 @@ Each web port is reached at its own host under the server's wildcard domain, her
 | `https://alice--myspace--8080.knot.example.com` | Port 8080 |
 | `https://alice--myspace--vnc.knot.example.com` | The web VNC desktop, signed in |
 
-The default web port is the template's HTTP or HTTPS port marked **Default**, or its first HTTP or HTTPS port when none is marked. A space whose template declares no web ports, such as a manual space, uses the first `--http-port` its agent was started with. The Ports menu lists the default web port first and opens it at the address without a port; the numbered address for every port keeps working.
+The default web port is the template's HTTP or HTTPS port marked as the default with its star in the template form, or its first HTTP or HTTPS port when none is marked. A space whose template declares no web ports, such as a manual space, uses the first `--http-port` its agent was started with. The Ports menu lists the default web port first and opens it at the address without a port; the numbered address for every port keeps working.
 
 A space's alt names and pools work the same way: `alice--myalias`, `alice--mypool--8080`. Names too long for DNS are shortened with a hash, as described in [DNS Troubleshooting](../troubleshooting/dns.md).
 
