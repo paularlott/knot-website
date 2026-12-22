@@ -52,6 +52,7 @@ navSection: docs
 - Throttling a space's port forward from outside the space ignored `down` and the timeout
 - Throttling a port with no forward, from outside the space, reported success; it now fails and says why
 - With several port forwards to the same space, a direct connection could use another forward's throttle, so a throttled port ran at full speed or an unthrottled one was slowed {{< pro-badge >}}
+- Reading a personal secret in a space failed when 1Password took more than 5 seconds to answer {{< pro-badge >}}
 - Events and webhooks gave web addresses for a space's `tcp` and `shared` ports, which never worked; `space_urls` and `.space.urls` now list only `http` and `https` ports
 - Deleting or cancelling an AI response (`/v1/responses`) while it was queued or running didn't last, and the result came back when it finished. It now stops the work and stays deleted or cancelled, on every server in a cluster
 - Restarting a server marked the background AI responses it was working on as failed; it now starts them again when it comes back
