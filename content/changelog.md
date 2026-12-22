@@ -15,64 +15,40 @@ navSection: docs
 
 {{< changelog-item "breaking" >}}
 - **Remove `--terminal-webgl` from server start-up commands before upgrading**, or the server will not start; the config setting and environment variable can stay
-- **Upgrade every server in a cluster before using restricted spaces**
-- **Before upgrading, fix any custom field value over 1 MiB and any KVM devices entry in a form now refused** (such as `usb_002_003`, or upper-case names like `USB_1_1`): a template or space with one can't be saved again until it's fixed, and a restore skips it. You can also fix them after upgrading
-- **Scripts and API callers can no longer change a space's or pool's template**: it's fixed when the space or pool is created. `space.update()` no longer takes `template_name` and raises an error if it's passed, and an API update of a space or pool that sends another `template_id` gets 400 (send the existing one, or leave it out). A restore that would change it is refused too. Create a new space or pool to use another template; editing a template still changes it for all its spaces
+- **A space or pool keeps the template it was created with**: scripts, API calls and restores that try to change it are refused. Editing a template still updates its spaces
+- **Custom field values over 1 MiB, and KVM device names such as `usb_002_003` or `USB_1_1`, are now refused**: a template or space with one can't be saved or restored until it's fixed
+- **Clashing space names are repaired when the server first starts** (PostgreSQL, BadgerDB and Redis): if a user has both `App` and `app`, one becomes `App-1`, and an alternative name listed on two spaces stays with only one of them. The server log lists each change, and any space you need to rename yourself
 {{< /changelog-item >}}
 
 {{< changelog-item "added" >}}
-- **Restricted spaces**: a safe place for AI agents to work. A template's `restrictions:` block gives its spaces no network except the destinations it lists, and almost no use of knot from inside it; you work with the space from outside as usual ([docs](../docs/templates/restricted-spaces/))
-- Restricted spaces run on Docker, Podman and KVM on Linux servers, and Apple containers on macOS
-- Grant a restricted space buckets on the space form or with `knot space restrict --set-buckets`
-- A restricted space raises custom events only when its template sets `events: true`
-- `knot restrictions` and the web interface show what a space's template allows it
-- The spec wizard and configuration wizard cover restricted spaces
-- Whether a template is restricted is fixed when it's created: an edit, import or restore can change its `restrictions:` block but not add or remove it
-- **Default web port hosts**: `<user>--<space>` under the wildcard domain opens a space's default web port: the template's web port starred as the default, or its first; a space whose template declares no web ports uses its agent's first `--http-port`, or its first `--https-port` when it has no `--http-port` ([docs](/docs/spaces/web-server/#web-addresses))
-- The web interface, `knot space list`, MCP tools and events list the default web port first; the API gives each space's `default_http_port`, `default_url` and `http_urls`, and scripts get `knot.server.default_host_label()`
-- `knot.user.create()` takes `preferred_shell`, `timezone`, `roles` and `groups`; `knot.template.create()` and `update()` take `schedule`; `knot.space.create()` takes `stack_prefix`
-- **Per-user subdomains**: with `user_subdomains` set to `on`, or to the name of a group for its members only, spaces are also reached at `<space>.<user>` and `<space>--<port>.<user>` under the wildcard domain, and these addresses are shown first ([docs](/docs/configuration/#space-web-addresses))
-- The server warns at start when the tunnel domain is the wildcard domain, as tunnels then take precedence over spaces' default web port hosts
+- **Restricted spaces**: a safe place for AI agents to work, with no network except the destinations the template lists, and almost no use of knot from inside. For Docker, Podman and KVM on Linux, and Apple containers on macOS ([docs](../docs/templates/restricted-spaces/))
+- **Default web port hosts**: open a space's main web port at `<user>--<space>`, without the port. Star a port in the template to make it the default ([docs](/docs/spaces/web-server/#web-addresses))
+- **Per-user subdomains**: reach spaces at `<space>.<user>` under the wildcard domain, for everyone or for one group, with the `user_subdomains` setting ([docs](/docs/configuration/#space-web-addresses))
+- Scripts can set a user's shell, timezone, roles and groups when creating them, and a template's schedule
 {{< /changelog-item >}}
 
 {{< changelog-item "changed" >}}
+- Removing a Docker or Podman space's container also removes its anonymous volumes, such as an image's `VOLUME`; named volumes are kept
 - The web terminal uses WebGL whenever the browser supports it
 - Update to scriptling v0.46.2 and xterm.js 6
-- Removing a Docker or Podman space's container now also removes its anonymous volumes, such as an image's `VOLUME`; named volumes are kept
-- Saving a restricted Docker, Podman, Apple or Local Container template refuses volumes its spaces couldn't start with (over the agent at `/usr/local/bin/knot`, its socket or `/etc/resolv.conf`), and the editor's validation reports them
-- A KVM device written as a PCI address (`01:00.0`) is refused with a message naming the `pci_0000_01_00_0` form
 {{< /changelog-item >}}
 
 {{< changelog-item "fixed" >}}
-- Creating a stack from the web interface or with `knot stack create` didn't set the dependencies between its spaces
-- `knot stack create` didn't give spaces their component's startup script
-- `knot.stack.create()` failed on a component without custom fields, and didn't set the stack prefix templates read as `${{ .space.stack_prefix }}`
-- `knot.stack.create()` left the spaces it had created behind when a later step failed; it now deletes them
-- Stored AI responses (`/v1/responses`) could be read, continued, cancelled or deleted by any user allowed to use the web assistant who had the ID; they are now private to the user who created them
-- Throttling a space's port forward from outside the space ignored `down` and the timeout
-- Throttling a port with no forward, from outside the space, reported success; it now fails and says why
-- With several port forwards to the same space, a direct connection could use another forward's throttle, so a throttled port ran at full speed or an unthrottled one was slowed {{< pro-badge >}}
-- Reading a personal secret in a space failed when 1Password took more than 5 seconds to answer {{< pro-badge >}}
-- Events and webhooks gave web addresses for a space's `tcp` and `shared` ports, which never worked; `space_urls` and `.space.urls` now list only `http` and `https` ports
-- Deleting or cancelling an AI response (`/v1/responses`) while it was queued or running didn't last, and the result came back when it finished. It now stops the work and stays deleted or cancelled, on every server in a cluster
-- Restarting a server marked the background AI responses it was working on as failed; it now starts them again when it comes back
-- A server with unfinished AI responses from before a restart could crash each time it started
-- In a cluster, a server that restarted could run other servers' AI responses a second time
-- AI responses (`/v1/responses`) never included their token usage
-- `GET /api/users/whoami` always said the user had no password and no linked sign-in providers {{< pro-badge >}}
-- `knot.user.create()` was always refused, as it didn't send a shell and timezone
-- `knot.template.create()` with `schedule_enabled=True` was always refused, as it sent no schedule
-- `knot.template.get()` and `list()` left out a custom field's `language`
-- Scripts got `None` instead of an empty list or dict where the server had none, such as a template's `ports`, and the `get_space` and `create_space` MCP tools then listed no URLs
-- The `update_space` MCP tool cleared the custom fields it wasn't given
-- `knot.slash_command.list()`, and `knot.apiclient.get()` outside knot, didn't URL-encode query values
-- The `/api/users/{user_id}` API, and so `knot.user.get()`, `update()`, `delete()` and the quota and permission functions, refused a username with `Invalid user ID`; they now take a username as well as an ID
-- Updating a template with more than seven schedule days crashed the request; it is now refused
+- **Stored AI responses (`/v1/responses`) are private to the user who created them**; before, any user of the web assistant who had the ID could read or delete them
+- AI responses survive a server restart, stay deleted or cancelled, and report their token usage
+- Stacks created from the web interface or `knot stack create` get their dependencies and startup scripts, and `knot.stack.create()` cleans up if a step fails
+- Space and pool names work whatever their capital letters, on every database
+- With BadgerDB or Redis: changes to a space's alternative names take effect, deleting a space no longer breaks its owner's space list a few days later, and a transfer can't lose the space
+- With Redis, pools can be created
+- Throttling a port from outside the space ignored the download limit and timeout
+- A direct connection could use the throttle of another port forward {{< pro-badge >}}
+- Personal secrets no longer fail when 1Password takes more than 5 seconds to answer {{< pro-badge >}}
+- KVM spaces work with a server using a self-signed certificate, and for users named like an account in the image, such as `admin`
+- Events and webhooks list web addresses only for `http` and `https` ports
+- `knot.user.create()`, and `knot.template.create()` with a schedule, were always refused
+- The user API and `knot.user` functions take a username as well as an ID
+- The `update_space` MCP tool cleared custom fields it wasn't given
 - The API documentation page was blank
-- KVM spaces could not install the agent from a server using a self-signed certificate
-- KVM spaces owned by a user named like an account in the cloud image, such as `admin`, did not work
-- `knot.event.emit()` in a space gave only the HTTP status when an event was refused, not the reason
-- `knot.event.emit()` in a space sent the event through the server API without the space, unless the template set `KNOT_API_PORT`; it now goes through the space's agent, so the event carries the space
 {{< /changelog-item >}}
 
 ---
