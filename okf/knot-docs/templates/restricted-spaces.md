@@ -126,7 +126,7 @@ A request is from the space when it carries the space's own credential (the agen
 
 | What | Allowed |
 |---|---|
-| [`knot restrictions`](../spaces/restrictions.md#what-a-space-is-restricted-to) | For its own space |
+| [`knot restrictions`](../spaces/restrictions.md#what-a-space-is-restricted-to) and `knot.space.restrictions()` | For its own space |
 | `knot agent get-field` and `set-field` | Fields listed in `update_custom_fields` only |
 | `knot event` and `knot.event` | Only with `events: true` |
 | [File storage](../file-storage.md): listing buckets, reading and writing files, copy, move, snapshot, uploads, `knot file sync` | Only the [buckets the owner granted](#granting-buckets), each optionally read-only; none by default |

@@ -75,7 +75,7 @@ To see what a space is restricted to:
 knot restrictions
 ```
 
-It works inside any space, including a restricted one, and shows the same as `knot space restrictions <space>` from outside. For a space whose template restricts it, the template's part comes first:
+It works inside any space, including a restricted one, and shows the same as `knot space restrictions <space>` from outside. In a script, `knot.space.restrictions()` returns the same, and needs no name in the space itself. For a space whose template restricts it, the template's part comes first:
 
 ```text
 Space:       agent-box

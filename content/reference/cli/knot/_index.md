@@ -553,7 +553,7 @@ knot space port stop <space> <local-port>
 knot space port throttle <space> <local-port> [options]
 ```
 
-`throttle` applies network simulation to an existing forward: `--latency` (ms), `--jitter` (ms), `--bandwidth` (KB/s), `--timeout` (ms, kills the connection after this duration), `--down` (block all traffic), and `--reset` to clear all limits.
+`throttle` applies network simulation to an existing forward: `--latency` (ms), `--jitter` (ms), `--bandwidth` (KB/s), `--timeout` (ms, closes a connection the first time it carries data after this duration), `--down` (block all traffic), and `--reset` to clear all limits. It reaches only connections opened while the forward has a throttle ([how it works](/docs/spaces/space-space-port-forwarding/#how-it-works)), and fails if the port has no forward.
 
 ```shell
 knot space port throttle web 8080 --latency 200 --jitter 50 --bandwidth 1024

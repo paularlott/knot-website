@@ -46,9 +46,9 @@ If the field is missing or the wrong type, the default value is returned. The ac
 |----------|---------|-------------|
 | `knot.event.type()` | `str` | Event type string (e.g. `"space.started"`) |
 | `knot.event.id()` | `str` | UUIDv7 event identifier |
-| `knot.event.ts()` | `str` | HLC timestamp string |
-| `knot.event.space()` | `dict` | Source space dict (`id`, `name`, `urls`, `default_url`, the URL of its default web port) |
-| `knot.event.space_urls()` | `dict` | Source space URLs (`web`, `vscode`, `terminal`) |
+| `knot.event.ts()` | `str` | Event time, an RFC 3339 UTC string |
+| `knot.event.space()` | `dict` | Source space dict: `id`, `name`, `urls` (as `space_urls()` returns) and `default_url`, the URL of its default web port |
+| `knot.event.space_urls()` | `dict` | URL of each port the source space's template declares, keyed by port name; empty without a wildcard domain |
 | `knot.event.actor()` | `dict` | Actor dict (`id`, `username`, `kind`) |
 | `knot.event.custom()` | `dict` | Custom fields from the source space |
 

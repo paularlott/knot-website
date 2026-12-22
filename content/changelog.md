@@ -50,6 +50,10 @@ navSection: docs
 - `knot.stack.create()` left the spaces it had created behind when a later step failed; it now deletes them
 - Stored responses of the OpenAI-compatible Responses API (`/v1/responses`) could be read, deleted, cancelled or continued from by any user allowed to use the web assistant who had the ID; they are now private to the user who created them, and a deleted one gives 404
 - Throttling a port forward from outside the space, with `knot space port throttle`, `knot.space.port_throttle()` or the API, ignored `down` and the timeout
+- Throttling a port that has no forward, from outside the space, reported success; it now fails with the reason, and the API answers 500 instead of 200
+- Deleting or cancelling a response of the Responses API (`/v1/responses`) while it was queued or running didn't last: the finished result was saved over it, and a deleted response still queued was processed. It now stays deleted or cancelled, the work is stopped and no result is stored
+- `knot.space.restrictions()` without a name failed inside a restricted space; `knot.space.restrict()` there now gives the server's refusal rather than a failed lookup
+- `GET /api/users/whoami` always gave `has_password` as false and `external_auth_providers` as null; it now gives the real values. The providers stay null for scoped API tokens and for spaces with active restrictions {{< pro-badge >}}
 - `knot.user.create()` was always refused, as it didn't send a shell and timezone
 - `knot.template.create()` with `schedule_enabled=True` was always refused, as it sent no schedule
 - `knot.template.get()` and `list()` left out a custom field's `language`

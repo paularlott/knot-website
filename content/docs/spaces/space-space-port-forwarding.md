@@ -129,7 +129,7 @@ Apply latency, jitter, and bandwidth limits to simulate real-world network condi
 ### From Inside a Space
 
 ```shell
-knot port throttle <local-port> [--latency Nms] [--jitter Nms] [--bandwidth NKB/s] [--reset]
+knot port throttle <local-port> [--latency Nms] [--jitter Nms] [--bandwidth NKB/s] [--timeout Nms] [--down] [--reset]
 ```
 
 Examples:
@@ -140,7 +140,7 @@ knot port throttle 3306 --latency 200ms --jitter 50ms
 # Limit to 100 KB/s
 knot port throttle 3306 --bandwidth 100
 
-# Kill connections after 5 seconds
+# Close connections that carry data more than 5 seconds after opening
 knot port throttle 3306 --timeout 5000ms
 
 # Simulate slow, unstable connection
@@ -161,12 +161,15 @@ Or use the web UI {{< pro-badge >}}: open the space's port forwards panel, click
 ### How It Works
 
 - **Latency**: each direction gets the specified delay (e.g. 50ms each way = 100ms round trip)
-- **Jitter**: random variance added to or subtracted from the latency, uniform distribution
+- **Jitter**: random variance added to or subtracted from the latency, uniform distribution. It varies the latency, so on its own, without a latency, it does nothing
 - **Bandwidth**: proportional throttling per write, limiting throughput in both directions independently
-- **Timeout**: kills each connection after the specified number of milliseconds, simulating a connection drop
+- **Timeout**: closes a connection the first time it carries data, in either direction, more than the specified number of milliseconds after it opened, simulating a connection drop. An idle connection stays open until then
+- **Down** (`--down`): blocks all traffic; a connection closes when it next carries data. The forward itself stays
+- Each throttle command replaces the last one: a setting left out is cleared
+- The port must have a forward: throttling one that has none fails with `Port forward not found`
 - Settings are runtime-only: they do not persist across agent restarts and are not stored in the space record
 - Throttling applies to both relay and direct connections equally
-- Changes take effect immediately on existing connections (no need to recreate the forward)
+- A throttle reaches only connections opened while the forward has one. Those follow every later change, including `--reset`, from their next data. A connection opened while the forward had no throttle is never throttled, not even by `--down`: reconnect to apply it (no need to recreate the forward)
 
 `knot port list` shows active throttle settings:
 ```

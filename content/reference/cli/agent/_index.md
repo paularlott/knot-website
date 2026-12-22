@@ -240,7 +240,7 @@ knot port stop <local-port>
 
 ### Throttle a forward
 
-Apply network simulation to an existing forward; `--reset` clears all limits.
+Apply network simulation to an existing forward; `--reset` clears all limits. It reaches only connections opened while the forward has a throttle ([how it works](/docs/spaces/space-space-port-forwarding/#how-it-works)).
 
 ```shell
 knot port throttle <local-port> [--latency ms] [--jitter ms] [--bandwidth kb/s] [--timeout ms] [--down] [--reset]

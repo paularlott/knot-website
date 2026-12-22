@@ -77,9 +77,9 @@ Available only in scripts running as event sinks (server-side).
 |----------|-------------|
 | `type()` | Event type string |
 | `id()` | Event UUIDv7 id |
-| `ts()` | Event HLC timestamp string |
+| `ts()` | Event time, an RFC 3339 UTC string |
 | `space()` | Source space dict: `id`, `name`, `urls` and `default_url`, the URL of its default web port |
-| `space_urls()` | Source space URL dict, keyed by the template's port names |
+| `space_urls()` | URL of each port the source space's template declares, keyed by port name; empty without a wildcard domain |
 | `actor()` | Actor dict (id, username, kind) |
 | `custom()` | Custom fields dict |
 
