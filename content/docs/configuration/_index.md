@@ -193,15 +193,15 @@ Spaces' web ports are served under the wildcard domain, at `<user>--<space>--<po
 ```toml
 [server]
 wildcard_domain = "*.knot.example.com"
-user_subdomains = "group"
-user_subdomain_group = "web-developers"
+user_subdomains = "web-developers"   # a group; "on" for every user
 ```
 
 | Config | Flag | Environment | Default | Description |
 |---|---|---|---|---|
 | `server.wildcard_domain` | `--wildcard-domain` | `KNOT_WILDCARD_DOMAIN` | | The wildcard domain spaces' web ports are served under, such as `*.knot.example.com` |
-| `server.user_subdomains` | `--user-subdomains` | `KNOT_USER_SUBDOMAINS` | `off` | Per-user hosts: `off`, `on` for every user, or `group` for the members of `user_subdomain_group`. Membership is checked on each request, so adding or removing a user takes effect at once |
-| `server.user_subdomain_group` | `--user-subdomain-group` | `KNOT_USER_SUBDOMAIN_GROUP` | | The group whose members get per-user hosts when `user_subdomains` is `group`; the server won't start in `group` mode without it |
+| `server.user_subdomains` | `--user-subdomains` | `KNOT_USER_SUBDOMAINS` | `off` | Who gets per-user hosts: `off` for nobody, `on` for every user, or the name of a group for its members. Membership is checked on each request, so adding or removing a user takes effect at once |
+
+`on`, `off`, `true` and `false` are reserved words, in any case: `true` means `on`, and `false` or an empty value means `off`, so a group with one of those names can't be used here. Any other value is a group name, matched in any case. When no group has that name, the server logs a warning at start and nobody gets per-user hosts until the group exists; no restart is needed once it does.
 
 When per-user hosts apply to a space's owner, the web interface, API, MCP tools, scripts and events give the per-user addresses; the flat addresses keep working for everyone. A username containing a dot, or longer than 63 characters, gets no per-user hosts, and web VNC has none.
 

@@ -42,8 +42,7 @@ Key options (all can be set in the config file):
 | `--url` | The public URL of the server |
 | `--tunnel-server` | URL for tunnel clients to connect to |
 | `--wildcard-domain` | Wildcard domain used for proxying to spaces |
-| `--user-subdomains` | Per-user hosts `<space>.<user>.<wildcard domain>`: `off` (default), `on` or `group`; see [Space Web Addresses](../../knot-docs/configuration.md#space-web-addresses) |
-| `--user-subdomain-group` | The group whose members get per-user hosts when `--user-subdomains` is `group` |
+| `--user-subdomains` | Per-user hosts `<space>.<user>.<wildcard domain>`: `off` (default), `on` for every user, or the name of a group for its members; see [Space Web Addresses](../../knot-docs/configuration.md#space-web-addresses) |
 | `--download-path` | Path to serve download files from |
 | `--encrypt` | Encryption key for stored variables |
 | `--restricted-socket-dir` | Directory of the relay socket mounted into [restricted spaces](../../knot-docs/templates/restricted-spaces.md#server-configuration) (default `~/.knot/relay`); on macOS, restricted Apple containers publish their sockets in its `apple/` subdirectory |

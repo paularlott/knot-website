@@ -28,9 +28,10 @@ navSection: docs
 - `knot restrictions` and the web interface show what a space's template allows it
 - The spec wizard and configuration wizard cover restricted spaces
 - Whether a template is restricted is fixed when it's created: an edit, import or restore can change its `restrictions:` block but not add or remove it
-- **Default web port hosts**: `<user>--<space>` under the wildcard domain opens a space's default web port: the template's web port starred as the default, or its first; a space whose template declares no web ports uses its agent's first `--http-port` ([docs](/docs/spaces/web-server/#web-addresses))
+- **Default web port hosts**: `<user>--<space>` under the wildcard domain opens a space's default web port: the template's web port starred as the default, or its first; a space whose template declares no web ports uses its agent's first `--http-port`, or its first `--https-port` when it has no `--http-port` ([docs](/docs/spaces/web-server/#web-addresses))
 - The web interface, `knot space list`, MCP tools and events list the default web port first; the API gives each space's `default_http_port`, `default_url` and `http_urls`, and scripts get `knot.server.default_host_label()`
-- **Per-user subdomains**: with `user_subdomains` set to `on`, or `group` with `user_subdomain_group`, spaces are also reached at `<space>.<user>` and `<space>--<port>.<user>` under the wildcard domain, and these addresses are shown first ([docs](/docs/configuration/#space-web-addresses))
+- `knot.user.create()` takes `preferred_shell`, `timezone`, `roles` and `groups`; `knot.template.create()` and `update()` take `schedule`; `knot.space.create()` takes `stack_prefix`
+- **Per-user subdomains**: with `user_subdomains` set to `on`, or to the name of a group for its members only, spaces are also reached at `<space>.<user>` and `<space>--<port>.<user>` under the wildcard domain, and these addresses are shown first ([docs](/docs/configuration/#space-web-addresses))
 - The server warns at start when the tunnel domain is the wildcard domain, as tunnels then take precedence over spaces' default web port hosts
 {{< /changelog-item >}}
 
@@ -44,6 +45,16 @@ navSection: docs
 
 {{< changelog-item "fixed" >}}
 - Creating a stack from the web interface or with `knot stack create` didn't set the dependencies between its spaces
+- `knot stack create` didn't give spaces their component's startup script
+- `knot.stack.create()` failed on a component without custom fields, and didn't set the stack prefix templates read as `${{ .space.stack_prefix }}`
+- `knot.user.create()` was always refused, as it didn't send a shell and timezone
+- `knot.template.create()` with `schedule_enabled=True` was always refused, as it sent no schedule
+- `knot.template.get()` and `list()` left out a custom field's `language`
+- Scripts got `None` instead of an empty list or dict where the server had none, such as a template's `ports`, and the `get_space` and `create_space` MCP tools then listed no URLs
+- The `update_space` MCP tool cleared the custom fields it wasn't given
+- `knot.slash_command.list()`, and `knot.apiclient.get()` outside knot, didn't URL-encode query values
+- The `/api/users/{user_id}` API, and so `knot.user.get()`, `update()`, `delete()` and the quota and permission functions, refused a username with `Invalid user ID`; they now take a username as well as an ID
+- Updating a template with more than seven schedule days crashed the request; it is now refused
 - Starting a restricted space whose volumes are refused answers 400 instead of 500
 - The API documentation page was blank
 - KVM spaces could not install the agent from a server using a self-signed certificate

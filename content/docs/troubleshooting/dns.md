@@ -68,7 +68,8 @@ DNS refuses any name with more than 63 characters before the first dot, and `<us
 
 **Symptom**: `<user>--<space>.knot.example.com` opens, but `<space>.<user>.knot.example.com` doesn't.
 
-- Check the server's `user_subdomains` setting gives the user per-user hosts: `on`, or `group` with the user in `user_subdomain_group`. Otherwise the server answers 404
+- Check the server's `user_subdomains` setting gives the user per-user hosts: `on`, or the name of a group the user is in. Otherwise the server answers 404
+- Check the server's log for a warning at start that `user_subdomains` names a group that does not exist. Any value other than `on`, `off`, `true` and `false` is read as a group name, so a mistyped one gives nobody per-user hosts
 - Check DNS answers a name two labels deep: `dig web.alice.knot.example.com`. A wildcard record `*.knot.example.com` does, and so does knot's DNS server
 - A browser certificate error means the certificate covers `*.knot.example.com` but not `*.alice.knot.example.com`: wildcard certificates cover one label only
 

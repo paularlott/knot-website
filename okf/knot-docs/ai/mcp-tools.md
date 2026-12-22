@@ -49,7 +49,7 @@ To replace the built-in set entirely, point `server.mcp_tools_path` at a directo
 | `list_spaces` | List all spaces for the current user, including status and sharing details. | Native |
 | `get_space` | Retrieve detailed space information, including configuration and status, and its web URLs with the default web port's first. | Native |
 | `create_space` | Create a new development space, optionally with custom fields and start-on-create; returns its web URLs, the default web port's first. | Native |
-| `update_space` | Update properties of an existing space (name, description, shell, custom fields). | On-demand |
+| `update_space` | Update properties of an existing space (name, description, shell, custom fields). Custom fields not named keep their values. | On-demand |
 | `delete_space` | Permanently delete a space and all its data. | On-demand |
 | `start_space` | Start a space. | Native |
 | `stop_space` | Stop a space. | Native |
