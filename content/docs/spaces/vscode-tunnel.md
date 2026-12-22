@@ -35,6 +35,16 @@ The VSCode tunnel doesn't work in a [restricted space](/docs/templates/restricte
 
 ---
 
+## Who Can Use the Tunnel
+
+A VS Code tunnel belongs to the GitHub or Microsoft account that signed it in and doesn't pass through knot, so removing a share or transferring the space doesn't end that account's access. To end it, run this in the space, restart the space, then sign in again with your own account:
+
+```shell
+~/.local/bin/code tunnel user logout
+```
+
+---
+
 ## Persistence Across Restarts
 
 If the space template includes a volume for `/home/`, the following configurations will persist across space restarts:

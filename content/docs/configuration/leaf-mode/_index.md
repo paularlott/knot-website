@@ -78,6 +78,14 @@ Once the server is running, open the web interface of the local instance at `htt
 
 ---
 
+## What a Leaf Receives
+
+A leaf receives only what its user can see: global items allowed by zone and group, and the user's own. Restricted and local variables are never sent; protected ones are, as the leaf needs them to start spaces. Items are added and removed as the user's groups change.
+
+Update leaves together with their origin server.
+
+---
+
 ## Controlling Template Availability
 
 Templates can be configured to be available only on leaf nodes or excluded from leaf nodes using the reserved **`<leaf-node>`** zone name. For more information, see [Limit to Zones](../../templates/managing/#zones-and-access-control) in the Managing Templates documentation.

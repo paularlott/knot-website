@@ -144,7 +144,7 @@ The library provides constants for all permissions:
 ### MCP Servers
 | Constant | ID | Description |
 |----------|-----|-------------|
-| `MANAGE_MCP_SERVERS` | 41 | Register and configure MCP servers |
+| `MANAGE_MCP_SERVERS` | 41 | List, switch off and delete other users' MCP servers. Everyone manages their own. |
 
 ### Log Sinks 
 | Constant | ID | Description |

@@ -292,6 +292,8 @@ admin_name = "admin"
 
 Then, in knot, give each role and group the provider should assign an **Identity Provider Name**. The field is on the [role](/docs/access-control/roles/#role-configuration-options) and [group](/docs/access-control/groups/#group-configuration-options) forms once a provider has `sync_roles` on. The built-in Admin role can't be edited, so its name comes from `admin_name` instead.
 
+Changing a role's Identity Provider Name needs every permission the role has. Changing a group's needs **Manage Users**.
+
 Each time a user signs in through the provider, knot:
 
 1. Reads the claims listed in `claims` (default `roles` and `groups`) from the ID token and the userinfo response. A claim can be a string or an array of strings. A dotted name reaches into a nested object, such as Keycloak's `realm_access.roles`.
@@ -394,6 +396,8 @@ Each provider is defined as a `[[server.auth_providers]]` entry with the followi
 | `check_interval` | duration | No | How often knot checks with the provider that a web session's sign-in still stands, such as `1h`; at least `5m`. Unset, sign-ins aren't checked. See [Checking sign-ins with the provider](#checking-sign-ins-with-the-provider) |
 
 The `[server]` setting `oauth_server` (default `builtin`) can name a generic OIDC provider for MCP clients to sign in through. See [MCP clients signing in through the provider](#mcp-clients-signing-in-through-the-provider).
+
+Giving a role a name in `default_roles` needs every permission the role has, and giving a group a name in `default_groups` needs **Manage Users**. If two roles share a name in `default_roles`, new users get neither.
 
 ### Example: Multiple Providers with Auto-Provisioning
 

@@ -6,7 +6,7 @@ tags: [mcp, ai, api, scripting]
 weight: 95
 ---
 
-The `knot.mcp_server` library manages [remote MCP servers](/docs/ai/mcp-remote/): other MCP servers, reached over HTTP(S) or started as a stdio command, whose tools knot exposes to the user who added them under the server's namespace. Calling those tools is [`knot.mcp`](../mcp/)'s job; this library manages the server records. Creating, changing and deleting servers needs the **Manage MCP Servers** permission.
+The `knot.mcp_server` library manages [remote MCP servers](/docs/ai/mcp-remote/): other MCP servers, reached over HTTP(S) or started as a stdio command, whose tools knot exposes to the user who added them under the server's namespace. Calling those tools is [`knot.mcp`](../mcp/)'s job; this library manages the server records. Anyone can manage their own servers. Only an admin, or any user on a leaf node, can give one a command. Another user's servers need **Manage MCP Servers**, which can list, switch off and delete them but never shows their secrets.
 
 ---
 

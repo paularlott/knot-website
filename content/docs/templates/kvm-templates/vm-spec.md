@@ -148,7 +148,7 @@ A restricted guest's provisioning differs from a normal VM's:
 - No network configuration is written, and the agent's unit doesn't wait for the network.
 - The VM display and serial console work as for any VM: libvirt serves them on the host. `virsh domifaddr` has nothing to show.
 
-The cloud image needs cloud-init, the virtio vsock driver (`vmw_vsock_virtio_transport`), `blkid` and `mount`, and `unzip` or `python3`. With no NIC, systemd-networkd's wait for the network would hold up the first boot for its whole timeout (two minutes on Ubuntu); knot hands the guest's systemd a drop-in that ends the wait at once, which systemd 256 and later apply. With an older systemd, the agent connects about two minutes later on the first boot. The Ubuntu 26.04 cloud image has been tested.
+The cloud image needs cloud-init, the virtio vsock driver (`vmw_vsock_virtio_transport`), `blkid` and `mount`, and `unzip` or `python3`. With no NIC, systemd-networkd's wait for the network would hold up the first boot for its whole timeout (two minutes on Ubuntu); knot hands the guest's systemd a drop-in that ends the wait at once, which systemd 256 and later apply. With an older systemd, the agent connects about two minutes later on the first boot. The Ubuntu 26.04 and AlmaLinux 10 cloud images have been tested.
 
 ---
 
@@ -162,4 +162,4 @@ On first boot, cloud-init configures the VM from a seed knot generates:
 - `qemu-guest-agent` is installed in bridged mode so `virsh domifaddr --source agent` can see the static address. Installing it needs a package mirror the VM can reach.
 - Network configuration per the `network:` block (static in bridged mode; DHCP fallback in nat mode; none for a restricted VM).
 
-The seed's cloud-init instance-id derives from a hash of its own content, so any change — IP, service password, template environment — is re-applied on the VM's next boot, while an unchanged configuration boots fast.
+An unchanged space keeps its cloud-init instance-id, and so its SSH host keys, from one start to the next. After a change — IP, name, service password, or any edit to the template — the next start uses a new instance-id: cloud-init applies the change and the VM gets new SSH host keys.

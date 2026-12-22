@@ -75,7 +75,7 @@ If the owner has no private key set in their profile, the key file knot wrote is
 1. Use the following command to connect to a space (e.g., `phptest`), replacing `user` with your username:
 
    ```shell
-   ssh -o ProxyCommand='knot forward ssh %h' -o StrictHostKeyChecking=no user@phptest
+   ssh -o ProxyCommand='knot forward ssh %h' -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null user@phptest
    ```
 
 2. This will open an SSH session to the space, functioning like any other SSH connection.

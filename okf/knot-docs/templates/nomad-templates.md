@@ -157,6 +157,16 @@ Deleting a space will destroy its volumes and all data stored on them.
 
 To keep a space's files beyond the space, add a `sync` block to the volumes: jobs that sync folders of the space with [file storage](../file-storage.md) buckets, which a new space gets back. See [sync projects](../file-storage/using-files.md#sync-projects).
 
+#### Renaming Spaces and Users
+
+A space keeps its volumes and folders when it is renamed or transferred, or its owner's username or email changes. They keep their original names in the runtime. If another space later takes the old name, its volumes have its space ID added.
+
+knot refuses the change when it can't match the template's volumes to the new name or owner. If a space starts with volumes that may be from an earlier name but can't be matched, knot keeps them until the space is deleted, logs a warning naming them, and doesn't give them to other spaces.
+
+A volume or folder that several spaces use is deleted with the last of them.
+
+Don't use the username as the namespace of a volume if usernames may change: a volume can't move between namespaces, so knot refuses the username change.
+
 #### Example CSI Volume Definition
 
 Below is an example YAML configuration for defining CSI volumes:

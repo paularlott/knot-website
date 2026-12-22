@@ -34,6 +34,10 @@ Spaces can be transferred between users on the same Knot server. This feature al
 
 - Once the space is transferred, it will no longer be available to the original user.
 - Only **stopped spaces** can be transferred. If the space is running, the transfer option will not be available.
+- KVM spaces can't be transferred.
+- Transferring a space you don't own also needs **Manage Spaces**.
+- People the space is shared with keep their access.
+- A VS Code tunnel stays with the GitHub or Microsoft account that signed it in, so that account keeps its access until the new owner [signs it out](vscode-tunnel.md#who-can-use-the-tunnel).
 
 
 

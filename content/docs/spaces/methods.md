@@ -348,7 +348,7 @@ Each request runs on a fresh, isolated evaluator, so the server is concurrent by
 
 - `private` methods are visible only to the owning user. A private method can't list `groups`: registration fails, rather than ignoring them.
 - `shared` methods are visible to users with the **Use Space Methods Shared by Others** permission.
-- `groups` restricts a shared method to users in at least one listed group. Entries may be group **names** (e.g. `"Group 3b"`) or group **IDs** (UUIDs); both are accepted. Unknown names fail registration so a typo doesn't silently exclude every caller.
+- `groups` restricts a shared method to users in at least one listed group. Entries may be group **names** (e.g. `"Group 3b"`) or group **IDs** (UUIDs); both are accepted. Unknown or deleted groups fail registration so a typo doesn't silently exclude every caller.
 - An empty `groups` list means all authenticated users in the zone with permission to use shared methods.
 - The users who can call a shared method can also reach it with custom events, when the method subscribes to them with `events` (see [Custom events from other users](#custom-events-from-other-users)).
 

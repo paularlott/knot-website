@@ -10,6 +10,12 @@ The Knot server can be configured to use Redis / Valkey as the database storage.
 
 {{< tip >}}
 Redis / Valkey can be enabled alongside another storage system (e.g., MySQL or PostgreSQL). In such cases, Redis / Valkey is used exclusively for session data. PostgreSQL can store sessions itself, so it doesn't need Redis / Valkey; enabling it moves the sessions to Redis / Valkey.
+
+A Redis / Valkey used only for sessions must be the same database, with the same `key_prefix`, for every server in the zone.
+{{< /tip >}}
+
+{{< tip "warning" >}}
+With Redis / Valkey as the database storage, knot keeps no audit log of its own. To keep audit events, [send them to an external log service](/docs/configuration/logging/#data-access-auditing) with `server.audit.routing`.
 {{< /tip >}}
 
 ---

@@ -18,6 +18,10 @@ navSection: docs
 - **A space or pool keeps the template it was created with**: scripts, API calls and restores that try to change it are refused. Editing a template still updates its spaces
 - **Custom field values over 1 MiB, and KVM device names such as `usb_002_003` or `USB_1_1`, are now refused**: a template or space with one can't be saved or restored until it's fixed
 - **Clashing space names are repaired when the server first starts** (PostgreSQL, BadgerDB and Redis): if a user has both `App` and `app`, one becomes `App-1`, and an alternative name listed on two spaces stays with only one of them. The server log lists each change, and any space you need to rename yourself
+- **code-server opens on its own address**, `<user>--<space>--code.<wildcard domain>`, so it needs a [wildcard domain](/docs/configuration/#space-web-addresses). Settings the browser kept for the old address start fresh
+- **Behind a reverse proxy, set `server.url` to the address people use, or have the proxy pass `Host` or `X-Forwarded-Host`**, or changes, terminals and logs are refused
+- **Update leaf servers together with their origin server**
+- **You can only give roles whose permissions you hold**, unless you're an admin. Transferring someone else's space also needs Manage Spaces
 {{< /changelog-item >}}
 
 {{< changelog-item "added" >}}
@@ -28,13 +32,25 @@ navSection: docs
 {{< /changelog-item >}}
 
 {{< changelog-item "changed" >}}
+- Anyone can add their own HTTP MCP servers; one that runs a command needs an admin, or any user on a leaf node ([docs](/docs/ai/mcp-remote/))
 - Removing a Docker or Podman space's container also removes its anonymous volumes, such as an image's `VOLUME`; named volumes are kept
 - The web terminal uses WebGL whenever the browser supports it
-- Update to scriptling v0.46.2 and xterm.js 6
+- Update to scriptling v0.46.2, xterm.js 6 and a stricter YAML library: in a template, a comment straight after a quoted value (`'x'#note`) is now an error, so put a space before the `#`
 {{< /changelog-item >}}
 
 {{< changelog-item "fixed" >}}
 - **Stored AI responses (`/v1/responses`) are private to the user who created them**; before, any user of the web assistant who had the ID could read or delete them
+- **Renaming or transferring a space, or changing a username, no longer loses its volumes**
+- **Leaf servers were sent other users' private items**, such as webhooks with their secrets: change any webhook secret you want to be sure of
+- **A web page inside a space could act in knot as the person viewing it**, through code-server, a job's name or the AI chat
+- **Only a space's owner, or someone with Manage Spaces, can delete it**: people it's shared with could, and deleting a user or a stack could delete spaces others had shared with them
+- Removing someone from a shared space takes away their SSH keys and closes the connections they have open to it
+- Two groups can't have the same name
+- File storage uploads could be lost, or a bucket deleted with its previous owner. Run `knot admin file fsck --repair` once on each server to clear old leftovers
+- With BadgerDB or Redis, protected template variables could arrive unreadable on a cluster's other servers and on leaf servers: save each one again
+- Web ports, web VNC and code-server work for users with a dot in their username
+- With Redis as the database, signing in works on every server of a cluster
+- You can't unlink your only way to sign in, and single sign-on roles and groups can't be used to gain permissions {{< pro-badge >}}
 - AI responses survive a server restart, stay deleted or cancelled, and report their token usage
 - Stacks created from the web interface or `knot stack create` get their dependencies and startup scripts, and `knot.stack.create()` cleans up if a step fails
 - Space and pool names work whatever their capital letters, on every database
@@ -43,6 +59,8 @@ navSection: docs
 - Throttling a port from outside the space ignored the download limit and timeout
 - A direct connection could use the throttle of another port forward {{< pro-badge >}}
 - Personal secrets no longer fail when 1Password takes more than 5 seconds to answer {{< pro-badge >}}
+- The server could crash as a space connected to it
+- KVM spaces keep their SSH host keys when restarted, take a changed service password at the next start, and find the `knot` command on AlmaLinux and Rocky Linux
 - KVM spaces work with a server using a self-signed certificate, and for users named like an account in the image, such as `admin`
 - Events and webhooks list web addresses only for `http` and `https` ports
 - `knot.user.create()`, and `knot.template.create()` with a schedule, were always refused

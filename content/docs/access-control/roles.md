@@ -87,7 +87,7 @@ Roles grant the permissions below; when a user holds multiple roles, the permiss
 |---|---|
 | Use MCP Server | Connect to the knot MCP server. |
 | Use Web Assistant | Use the built-in web AI assistant. |
-| Manage MCP Servers | Register and configure MCP servers. |
+| Manage MCP Servers | List, switch off and delete other users' MCP servers. Everyone manages their own. |
 | Run AI Scripts | Let the AI assistant write and run scripts against the API as you. Scripts that make changes need your approval. Not part of the Admin role: give it through a role you create. See [MCP Tools](/docs/ai/mcp-tools/#ai-written-scripts). |
 
 ### Scripting

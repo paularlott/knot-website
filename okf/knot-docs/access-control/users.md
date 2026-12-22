@@ -30,7 +30,7 @@ To create a new user:
 ### User Details
 
 - **`Username`**:
-  The username to assign to the user: letters, digits, `-` and `.`, starting with a letter and ending with a letter or digit, at most 24 characters, without `--` or `..`. It can't be changed later. File storage buckets, space web addresses and tunnel addresses start with it, and DNS allows only 63 characters before the first dot, so it's kept short. Users made before the limit keep their usernames.
+  The username to assign to the user: letters, digits, `-` and `.`, starting with a letter and ending with a letter or digit, at most 24 characters, without `--` or `..`. It can't be changed later in the web interface. File storage buckets, space web addresses and tunnel addresses start with it (a username with a dot is changed in space web addresses), and DNS allows only 63 characters before the first dot, so it's kept short. Users made before the limit keep their usernames.
 
 - **`Email`**:
   The user's email address, which they will use to log in.
@@ -88,6 +88,8 @@ To create a new user:
 
 - **`Groups`**:
   The groups the user will belong to. Users can only access templates that are either ungrouped or belong to groups they are a member of. Groups can also define Compute and Storage Unit limits.
+
+  **Manage Users** includes choosing groups, so it opens anything restricted to a group: templates, scripts, stack definitions, skills, commands, methods and shared buckets.
 
 Once all fields are completed, click `Create User` to save the new user.
 

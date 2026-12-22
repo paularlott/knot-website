@@ -84,6 +84,16 @@ sync:
 
 ---
 
+## Renaming Spaces and Users
+
+A space keeps its volumes and folders when it is renamed or transferred, or its owner's username or email changes. They keep their original names in the runtime. If another space later takes the old name, its volumes have its space ID added.
+
+knot refuses the change when it can't match the template's volumes to the new name or owner. If a space starts with volumes that may be from an earlier name but can't be matched, knot keeps them until the space is deleted, logs a warning naming them, and doesn't give them to other spaces.
+
+A volume or folder that several spaces use is deleted with the last of them.
+
+---
+
 ## NFS Volumes
 
 The `local` driver's `nfs` type mounts an NFS export as a volume, so each space can have a [file storage bucket](/docs/file-storage/) mounted, served by [`knot nfs-server`](/docs/file-storage/nfs/). Docker or Podman mounts it when the space starts; nothing is needed in the image.

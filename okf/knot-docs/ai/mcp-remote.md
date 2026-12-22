@@ -82,6 +82,12 @@ talks to over stdin/stdout. stdio servers need no token.
 | `hidden` | Optional (default: `false`). When `true`, the server's tools are callable but not shown in tool listings — see [Hidden Tools](#hidden-tools). |
 | `notifications` | Optional (default: `false`). When `true`, Knot accepts `listChanged` notifications from this server and propagates them to its own clients, so tool changes on the remote are reflected automatically. stdio servers propagate automatically regardless. |
 
+### Your Own Servers
+
+Users can also add servers for themselves on the **MCP Servers** page. Anyone can add their own HTTP servers; one that runs a command needs an admin, or any user on a leaf node.
+
+A server's URL and token URL can't be a cloud provider's metadata address, such as `169.254.169.254`, except on a leaf node.
+
 ---
 
 ## How It Works

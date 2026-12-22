@@ -15,6 +15,8 @@ type: Guide
 
 Knot provides access to the web-based Code Server, offering a browser-accessible development environment similar to Visual Studio Code.
 
+code-server opens on its own address, `<user>--<space>--code.<wildcard domain>`, so the server needs a [wildcard domain](../configuration.md#space-web-addresses) and it isn't available without one. It signs in from your knot session and stops accepting requests when you sign out.
+
 ---
 
 ## Starting Code Server

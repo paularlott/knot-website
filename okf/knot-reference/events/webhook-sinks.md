@@ -27,6 +27,8 @@ Webhook sinks POST an HTTP request to a configured URL when a matching event fir
 | **Headers** | Custom HTTP headers appended to every request. |
 | **Body Template** | Go template rendered into the JSON request body. Leave empty to use the default template. |
 
+Webhooks can't be sent to a cloud provider's metadata address, such as `169.254.169.254`, except on a leaf node.
+
 ---
 
 ## Request Format

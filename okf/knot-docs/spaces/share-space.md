@@ -25,7 +25,7 @@ Spaces can be shared between users on the same Knot server, allowing users to ac
 
 - **Core**: A space can be shared with **one user at a time**.
 - **Pro**: A space can be shared with **multiple users** simultaneously.
-- The original owner and all shared users have equal access to the space.
+- Shared users can use the space, but only its owner, or a user with the **Manage Spaces** permission, can delete it. Stack actions (start, stop, restart and delete) leave out spaces shared with you.
 
 ---
 
@@ -51,6 +51,8 @@ Spaces can be shared between users on the same Knot server, allowing users to ac
 - Once cancelled:
   - The space will no longer be accessible to the removed user.
   - SSH keys belonging to the removed user will be removed from the space.
+  - Any connections the removed user has open to the space, such as SSH, terminals, VNC and logs, are closed. Web ports that are open to anyone with the URL, and anything they left running in the space, are not affected.
+  - A VS Code tunnel they signed in with their own GitHub or Microsoft account still gives them access: [sign it out](vscode-tunnel.md#who-can-use-the-tunnel).
 
 ---
 

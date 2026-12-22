@@ -41,10 +41,11 @@ Each web port is reached at its own host under the server's wildcard domain, her
 | `https://alice--myspace.knot.example.com` | The space's default web port |
 | `https://alice--myspace--8080.knot.example.com` | Port 8080 |
 | `https://alice--myspace--vnc.knot.example.com` | The web VNC desktop, signed in |
+| `https://alice--myspace--code.knot.example.com` | code-server, signed in |
 
 The default web port is the template's HTTP or HTTPS port marked as the default with its star in the template form, or its first HTTP or HTTPS port when none is marked. A space whose template declares no web ports, such as a manual space, uses the first `--http-port` its agent was started with, or the first `--https-port` when it has no `--http-port`. The Ports menu lists the default web port first and opens it at the address without a port; the numbered address for every port keeps working.
 
-A space's alt names and pools work the same way: `alice--myalias`, `alice--mypool--8080`. Names too long for DNS are shortened with a hash, as described in [DNS Troubleshooting](../troubleshooting/dns.md).
+A space's alt names and pools work the same way: `alice--myalias`, `alice--mypool--8080`. Names too long for DNS are shortened with a hash, as described in [DNS Troubleshooting](../troubleshooting/dns.md). A username with a dot can't be part of one DNS name, so its addresses use a form without one, ending in a hash: `john.smith` is `0-john-smith-f10b01a9`. The web interface, API and `knot.server.host_label` give the right address.
 
 ### Per-user subdomains
 
@@ -55,7 +56,7 @@ When the server's [`user_subdomains`](../configuration.md#space-web-addresses) s
 | `https://myspace.alice.knot.example.com` | The space's default web port |
 | `https://myspace--8080.alice.knot.example.com` | Port 8080 |
 
-The flat addresses above keep working. Web VNC is only on the flat address. A username containing a dot, or longer than 63 characters, has no subdomain of its own.
+The flat addresses above keep working. Web VNC and code-server are only on the flat address. A username containing a dot, or longer than 63 characters, has no subdomain of its own.
 
 ---
 

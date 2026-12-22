@@ -271,7 +271,7 @@ curl -X POST -H "Authorization: Bearer <token>" \
 - **`lease_max_extensions`**: Max extensions per lease — `-1` for unlimited (the default pairing with no-limit), `0` to forbid extending.
 - **`custom_fields`**: Custom field values given to every member, as `[{"name": "region", "value": "eu"}]`. Fields left out get the template default.
 
-`PUT /api/pools/{id_or_name}` takes the same `custom_fields` list to replace the pool's values (`[]` clears them); leave it out to keep them. A pool's template is fixed when it's created: send the pool's own `template_id` or leave it out, as another template gets 400. Create a new pool to use another template.
+`PUT /api/pools/{id_or_name}` takes the same `custom_fields` list to replace the pool's values (`[]` clears them); leave it out to keep them. A pool's template is fixed when it's created: send the pool's own `template_id` or leave it out, as another template gets 400. Create a new pool to use another template. A pool's name is fixed too: another name gets 400. `desired_count` must be at least 1.
 
 ---
 
