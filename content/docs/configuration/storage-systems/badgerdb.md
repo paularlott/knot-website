@@ -45,7 +45,9 @@ knot server --badgerdb-enabled --badgerdb-path /var/lib/knot/badger
 
 BadgerDB reserves space in advance, so a file listing shows over 600 MB even for a new database. Most of it is empty: `du -sh` shows what is really used. Backup and copy tools that don't handle sparse files write out the full size.
 
-Keep some disk space free. When the disk fills up, the server can crash, and it won't start until there is space again. Free some space, then start the server.
+Keep some disk space free: when the disk fills up, the server can crash. It logs a warning when free space falls below 1 GB (on a disk smaller than 10 GB, below 10% or 256 MB, whichever is more), and repeats it every hour until there is more space.
+
+With less than 128 MB free the server doesn't start, and the error names the directory. Free some space, then start it again. The same checks cover the disk that holds [file storage](/docs/file-storage/).
 
 ---
 

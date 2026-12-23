@@ -28,6 +28,7 @@ navSection: docs
 - **Default web port hosts**: open a space's main web port at `<user>--<space>`, without the port. Star a port in the template to make it the default ([docs](/docs/spaces/web-server/#web-addresses))
 - **Per-user subdomains**: reach spaces at `<space>.<user>` under the wildcard domain, for everyone or for one group, with the `user_subdomains` setting ([docs](/docs/configuration/#space-web-addresses))
 - Scripts can set a user's shell, timezone, roles and groups when creating them, and a template's schedule
+- The server log warns when the disk holding BadgerDB or file storage is nearly full, and a server without enough space to start says so ([docs](/docs/configuration/storage-systems/badgerdb/#disk-space))
 {{< /changelog-item >}}
 
 {{< changelog-item "changed" >}}
