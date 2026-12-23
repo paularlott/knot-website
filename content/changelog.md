@@ -14,64 +14,80 @@ navSection: docs
 {{< version "v0.49.0" >}}
 
 {{< changelog-item "breaking" >}}
-- **Remove `--terminal-webgl` from server start-up commands before upgrading**, or the server will not start; the config setting and environment variable can stay
-- **A space or pool keeps the template it was created with**: scripts, API calls and restores that try to change it are refused. Editing a template still updates its spaces
-- **Custom field values over 1 MiB, and KVM device names such as `usb_002_003` or `USB_1_1`, are now refused**: a template or space with one can't be saved or restored until it's fixed
-- **Clashing space names are repaired when the server first starts** (PostgreSQL, BadgerDB and Redis): if a user has both `App` and `app`, one becomes `App-1`, and an alternative name listed on two spaces stays with only one of them. The server log lists each change, and any space you need to rename yourself
-- **code-server opens on its own address**, `<user>--<space>--code.<wildcard domain>`, so it needs a [wildcard domain](/docs/configuration/#space-web-addresses). Settings the browser kept for the old address start fresh
-- **Behind a reverse proxy, set `server.url` to the address people use, or have the proxy pass `Host` or `X-Forwarded-Host`**, or changes, terminals and logs are refused
-- **You can only give roles whose permissions you hold**, unless you're an admin. Transferring someone else's space also needs Manage Spaces
+- **Remove `--terminal-webgl` from the command that starts the server**, or it won't start. The web terminal now uses WebGL whenever the browser supports it; the old config setting and environment variable can stay
+- **code-server now needs a [wildcard domain](/docs/configuration/#space-web-addresses)**: it opens at `<user>--<space>--code.<wildcard domain>`, and settings the browser kept for the old address start fresh
+- **Behind a reverse proxy, set `server.url` to the address people use**, or have the proxy pass `Host` or `X-Forwarded-Host`. Otherwise knot refuses changes, and terminals and logs won't open
+- **Some space names change when the server first starts** (PostgreSQL, BadgerDB and Redis): if a user has both `App` and `app`, one becomes `App-1`, and an alternative name on two spaces stays with only one. The server log lists each change, and any space you need to rename yourself
+- **Custom field values over 1 MiB and some KVM device names are refused**: the template or space can't be saved or restored until it's fixed. Write `usb_002_003` as `002.003`, and `USB_1_1` as `usb_1_1`
+- **A space or pool can't be moved to another template** by a script, the API or a restore. Editing its template still updates it
+- **You can only give roles whose permissions you hold**, unless you're an admin, and transferring someone else's space also needs Manage Spaces
+- **Once you've upgraded:**
+  - If you use file storage, run `knot admin file fsck --repair` once on each server to clear old leftovers
+  - If you have a cluster or leaf servers on BadgerDB or Redis, save each protected template variable again: they could arrive unreadable on the other servers
+  - If you have leaf servers, check them for users you don't recognise, and change any webhook secret you want to be sure of (see Security)
+{{< /changelog-item >}}
+
+{{< changelog-item "security" >}}
+- **A web page inside a space could act in knot as the person viewing it**, through code-server, a job's name or the AI chat
+- **Leaf servers were sent other users' private items**, such as webhooks with their secrets
+- **Anyone who could reach a new leaf server could create its first admin**, until it had synced with its origin server
+- **Stored AI responses (`/v1/responses`) could be read or deleted by other users** of the web assistant who had the ID
+- **People a space was shared with could delete it**; now only its owner, or someone with Manage Spaces, can. Deleting a user or a stack no longer deletes spaces others shared with them
+- Removing someone from a shared space now takes away their SSH keys and closes their open connections to it
+- Single sign-on roles and groups can no longer be used to gain permissions {{< pro-badge >}}
 {{< /changelog-item >}}
 
 {{< changelog-item "added" >}}
-- **Restricted spaces**: a safe place for AI agents to work, with no network except the destinations the template lists, and almost no use of knot from inside. For Docker, Podman and KVM on Linux, and Apple containers on macOS ([docs](../docs/templates/restricted-spaces/))
-- **Default web port hosts**: open a space's main web port at `<user>--<space>`, without the port. Star a port in the template to make it the default ([docs](/docs/spaces/web-server/#web-addresses))
+- **Restricted spaces**: a safe place for AI agents to work, with no network except the destinations the template lists, and almost no use of knot from inside. For Docker, Podman and KVM on Linux, and Apple containers on macOS ([docs](/docs/templates/restricted-spaces/))
+- **Shorter web addresses**: open a space's main web port at `<user>--<space>`, without the port number. Star a port in the template to make it the main one ([docs](/docs/spaces/web-server/#web-addresses))
 - **Per-user subdomains**: reach spaces at `<space>.<user>` under the wildcard domain, for everyone or for one group, with the `user_subdomains` setting ([docs](/docs/configuration/#space-web-addresses))
+- **Low disk space warnings**: the server log warns when the disk holding BadgerDB or file storage is nearly full, and a server without enough space to start says so ([docs](/docs/configuration/storage-systems/badgerdb/#disk-space))
 - Scripts can set a user's shell, timezone, roles and groups when creating them, and a template's schedule
-- The server log warns when the disk holding BadgerDB or file storage is nearly full, and a server without enough space to start says so ([docs](/docs/configuration/storage-systems/badgerdb/#disk-space))
 {{< /changelog-item >}}
 
 {{< changelog-item "changed" >}}
-- Anyone can add their own HTTP MCP servers; one that runs a command needs an admin, or any user on a leaf node ([docs](/docs/ai/mcp-remote/))
-- Removing a Docker or Podman space's container also removes its anonymous volumes, such as an image's `VOLUME`; named volumes are kept
+- Anyone can add their own HTTP MCP servers. One that runs a command needs an admin, or any user on a leaf node ([docs](/docs/ai/mcp-remote/))
 - BadgerDB uses less disk space, and no longer reserves more than 2 GB for its files
-- The web terminal uses WebGL whenever the browser supports it
-- Update to scriptling v0.46.2, xterm.js 6 and a stricter YAML library: in a template, a comment straight after a quoted value (`'x'#note`) is now an error, so put a space before the `#`
+- Removing a Docker or Podman space's container also removes its anonymous volumes, such as an image's `VOLUME`; named volumes are kept
+- Two groups can't have the same name
+- In a template, a comment straight after a quoted value (`'x'#note`) is now an error: put a space before the `#`
+- Update to scriptling v0.46.2 and xterm.js 6
 {{< /changelog-item >}}
 
 {{< changelog-item "fixed" >}}
-- **Stored AI responses (`/v1/responses`) are private to the user who created them**; before, any user of the web assistant who had the ID could read or delete them
+**Spaces**
 - **Renaming or transferring a space, or changing a username, no longer loses its volumes**
-- **Leaf servers were sent other users' private items**, such as webhooks with their secrets: change any webhook secret you want to be sure of
-- **A new leaf server accepted anyone's request to create its first admin until it had synced with its origin server.** Check the users on your leaf servers for any you don't recognise
-- **A web page inside a space could act in knot as the person viewing it**, through code-server, a job's name or the AI chat
-- **Only a space's owner, or someone with Manage Spaces, can delete it**: people it's shared with could, and deleting a user or a stack could delete spaces others had shared with them
-- Removing someone from a shared space takes away their SSH keys and closes the connections they have open to it
-- Two groups can't have the same name
-- File storage uploads could be lost, or a bucket deleted with its previous owner. Run `knot admin file fsck --repair` once on each server to clear old leftovers
-- With BadgerDB or Redis, protected template variables could arrive unreadable on a cluster's other servers and on leaf servers: save each one again
+- Fix an occasional server crash as a space connects
+- Space and pool names work whatever their capital letters
 - Web ports, web VNC and code-server work for users with a dot in their username
-- With Redis as the database, signing in works on every server of a cluster
-- You can't unlink your only way to sign in, and single sign-on roles and groups can't be used to gain permissions {{< pro-badge >}}
+- Stacks created from the web interface or `knot stack create` get their dependencies and startup scripts
+- Throttling a port from outside the space follows its download limit and timeout
+- A direct connection no longer uses another port forward's throttle {{< pro-badge >}}
+
+**KVM**
+- Spaces work with a server using a self-signed certificate, and for users named like an account in the image, such as `admin`
+- Spaces keep their SSH host keys when restarted, and take a changed service password at the next start
+- The `knot` command is found on AlmaLinux and Rocky Linux
+
+**Storage, databases and clusters**
+- **File storage no longer loses some uploads, or deletes a bucket along with its previous owner**
+- BadgerDB and Redis: changes to a space's alternative names take effect, a transfer can't lose the space, and deleting a space no longer breaks its owner's space list days later
+- Redis: signing in works on every server of a cluster, and pools can be created
+- Methods subscribed to events no longer miss some when a cluster's lead server changes
+
+**Accounts and secrets** {{< pro-badge >}}
+- You can't unlink your only way to sign in
+- Personal secrets no longer fail when 1Password takes more than 5 seconds to answer
+
+**AI, scripts and API**
 - AI responses survive a server restart, stay deleted or cancelled, and report their token usage
-- Stacks created from the web interface or `knot stack create` get their dependencies and startup scripts, and `knot.stack.create()` cleans up if a step fails
-- Space and pool names work whatever their capital letters, on every database
-- With BadgerDB or Redis: changes to a space's alternative names take effect, deleting a space no longer breaks its owner's space list a few days later, and a transfer can't lose the space
-- With Redis, pools can be created
-- Throttling a port from outside the space ignored the download limit and timeout
-- A direct connection could use the throttle of another port forward {{< pro-badge >}}
-- Personal secrets no longer fail when 1Password takes more than 5 seconds to answer {{< pro-badge >}}
-- The server could crash as a space connected to it
-- KVM spaces keep their SSH host keys when restarted, take a changed service password at the next start, and find the `knot` command on AlmaLinux and Rocky Linux
-- KVM spaces work with a server using a self-signed certificate, and for users named like an account in the image, such as `admin`
-- Events and webhooks list web addresses only for `http` and `https` ports
-- `knot.user.create()`, and `knot.template.create()` with a schedule, were always refused
+- The `update_space` MCP tool no longer clears custom fields it wasn't given
+- `knot.user.create()`, and `knot.template.create()` with a schedule, are no longer always refused, and `knot.stack.create()` cleans up if a step fails
 - The user API and `knot.user` functions take a username as well as an ID
-- The `update_space` MCP tool cleared custom fields it wasn't given
-- The API documentation page was blank
-- With the scriptling CLI's knot plugin, running commands in spaces, reading and writing their files, and searches containing a space or `&` failed
-- Plugin forms: filter forms with `auto_submit` had an Apply button instead of submitting by themselves, and `autocomplete` fields sent the option's text instead of its key
-- Methods subscribed to events could miss some when a cluster's lead server changed
+- The scriptling CLI's knot plugin can run commands in spaces, read and write their files, and search for text containing a space or `&`
+- Plugin forms: filter forms with `auto_submit` submit by themselves, and `autocomplete` fields send the option's key
+- Events and webhooks list web addresses only for `http` and `https` ports
+- The API documentation page is no longer blank
 {{< /changelog-item >}}
 
 ---
