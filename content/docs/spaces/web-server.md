@@ -49,7 +49,9 @@ When the server's [`user_subdomains`](/docs/configuration/#space-web-addresses) 
 | `https://myspace.alice.knot.example.com` | The space's default web port |
 | `https://myspace--8080.alice.knot.example.com` | Port 8080 |
 
-The flat addresses above keep working. Web VNC and code-server are only on the flat address. A username containing a dot, or longer than 63 characters, has no subdomain of its own.
+The server can put these under another domain with its [`user_domain`](/docs/configuration/#a-separate-domain-for-per-user-hosts) setting, such as `https://myspace.alice.example.com`; they are then not served under the wildcard domain.
+
+The flat addresses above keep working. Web VNC and code-server are only on the flat address. A username containing a dot, or longer than 63 characters, has no subdomain of its own, and nor does one that clashes with one of the server's own names under `user_domain`.
 
 ---
 

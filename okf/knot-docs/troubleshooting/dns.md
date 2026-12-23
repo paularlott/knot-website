@@ -78,6 +78,8 @@ DNS refuses any name with more than 63 characters before the first dot, and `<us
 
 - Check the server's `user_subdomains` setting gives the user per-user hosts: `on`, or the name of a group the user is in. Otherwise the server answers 404
 - Check the server's log for a warning at start that `user_subdomains` names a group that does not exist. Any value other than `on`, `off`, `true` and `false` is read as a group name, so a mistyped one gives nobody per-user hosts
+- Check whether the server sets [`user_domain`](../configuration.md#a-separate-domain-for-per-user-hosts). Per-user hosts are then only under that domain, `<space>.<user>.<user_domain>`: the same host under the wildcard domain answers 404, and DNS and certificates must cover `*.<user>.<user_domain>`. A reverse proxy must pass `Host` on unchanged
+- With `user_domain` set, a user whose `<user>.<user_domain>` is, or has under it, the server's own host, the tunnel server's host, the tunnel domain or the wildcard domain gets no per-user hosts
 - Check DNS answers a name two labels deep: `dig web.alice.knot.example.com`. A wildcard record `*.knot.example.com` does, and so does knot's DNS server
 - A browser certificate error means the certificate covers `*.knot.example.com` but not `*.alice.knot.example.com`: wildcard certificates cover one label only
 

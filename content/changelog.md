@@ -40,7 +40,7 @@ navSection: docs
 {{< changelog-item "added" >}}
 - **Restricted spaces**: a safe place for AI agents to work, with no network except the destinations the template lists, and almost no use of knot from inside. For Docker, Podman and KVM on Linux, and Apple containers on macOS ([docs](/docs/templates/restricted-spaces/))
 - **Shorter web addresses**: open a space's main web port at `<user>--<space>`, without the port number. Star a port in the template to make it the main one ([docs](/docs/spaces/web-server/#web-addresses))
-- **Per-user subdomains**: reach spaces at `<space>.<user>` under the wildcard domain, for everyone or for one group, with the `user_subdomains` setting ([docs](/docs/configuration/#space-web-addresses))
+- **Per-user subdomains**: reach spaces at `<space>.<user>` under the wildcard domain, or one of its own set with `user_domain`, for everyone or for one group, with the `user_subdomains` setting ([docs](/docs/configuration/#space-web-addresses))
 - **Low disk space warnings**: the server log warns when the disk holding BadgerDB or file storage is nearly full, and a server without enough space to start says so ([docs](/docs/configuration/storage-systems/badgerdb/#disk-space))
 - Scripts can set a user's shell, timezone, roles and groups when creating them, and a template's schedule
 {{< /changelog-item >}}

@@ -200,12 +200,35 @@ user_subdomains = "web-developers"   # a group; "on" for every user
 |---|---|---|---|---|
 | `server.wildcard_domain` | `--wildcard-domain` | `KNOT_WILDCARD_DOMAIN` | | The wildcard domain spaces' web ports are served under, such as `*.knot.example.com` |
 | `server.user_subdomains` | `--user-subdomains` | `KNOT_USER_SUBDOMAINS` | `off` | Who gets per-user hosts: `off` for nobody, `on` for every user, or the name of a group for its members. Membership is checked on each request, so adding or removing a user takes effect at once |
+| `server.user_domain` | `--user-domain` | `KNOT_USER_DOMAIN` | | The domain per-user hosts are under, such as `*.example.com`, when it isn't the wildcard domain; see [A separate domain for per-user hosts](#a-separate-domain-for-per-user-hosts) |
 
 `on`, `off`, `true` and `false` are reserved words, in any case: `true` means `on`, and `false` or an empty value means `off`, so a group with one of those names can't be used here. Any other value is a group name, matched in any case. When no group has that name, the server logs a warning at start and nobody gets per-user hosts until the group exists; no restart is needed once it does.
 
 When per-user hosts apply to a space's owner, the web interface, API, MCP tools, scripts and events give the per-user addresses; the flat addresses keep working for everyone. A username containing a dot, or longer than 63 characters, gets no per-user hosts and uses the flat addresses; web VNC and code-server have none.
 
 Per-user hosts are two labels deep, so DNS must answer them (a wildcard record `*.knot.example.com` does, and so does knot's own [DNS server](dns-server)), and a TLS certificate for `*.knot.example.com` doesn't cover them: each user needs one for `*.<user>.knot.example.com`, for example from a reverse proxy that issues certificates on demand.
+
+### A separate domain for per-user hosts
+
+Per-user hosts are under the wildcard domain unless `user_domain` names another:
+
+```toml
+[server]
+url = "https://knot.example.com"
+wildcard_domain = "*.knot.example.com"
+user_subdomains = "on"
+user_domain = "*.example.com"
+```
+
+Alice's space `cms` is then at `cms.alice.example.com`, and its port 8080 at `cms--8080.alice.example.com`. Per-user hosts are no longer served under the wildcard domain, so `cms.alice.knot.example.com` answers 404. The flat addresses, web VNC and code-server stay under the wildcard domain. If the addresses need a port, give it in `user_domain`, as `*.example.com:8443`.
+
+`user_domain` needs `wildcard_domain` and `user_subdomains` set too; without them it does nothing, and the server logs a warning at start.
+
+- **DNS** must answer `*.<user>.<user_domain>` for each user, here `*.alice.example.com`. A wildcard record for the whole of `user_domain` does this for every user, as long as there are no other records at or below `<user>.<user_domain>`. With knot's own [DNS server](dns-server), add the record to `server.dns.records`
+- **Certificates**: each user needs one for `*.<user>.<user_domain>`, here `*.alice.example.com`. knot's self-signed certificate doesn't cover these hosts
+- **A reverse proxy** should pass `Host` on unchanged. knot finds the space by it, and the web server in the space sees it
+- **Other names** under `user_domain` are left alone: knot only takes names with exactly two labels before it, so `uptime.example.com` never reaches a space
+- **knot's own names come first**: the host in `server.url`, the tunnel server's host, the tunnel domain and the wildcard domain. A user whose `<user>.<user_domain>` is one of these, or has one of them under it, gets no per-user hosts and uses the flat addresses. In the example that is a user called `knot`
 
 If the [tunnel domain](tunnel-server) is the same as the wildcard domain, the server logs a warning at start: a tunnel's host `<user>--<name>` has the same shape as a space's default web port host `<user>--<space>`, and the tunnel takes precedence.
 
@@ -271,7 +294,7 @@ knot refuses changes and websockets that come from another site's page. Set `ser
 ## Security Considerations
 
 - Always use HTTPS in production. With an `https://` `server.url`, knot's cookies take the `__Host-` prefix and are marked Secure, so a web server running in a space can't plant one for knot to read. This follows `server.url`, not the request, so it holds behind a load balancer that ends TLS, and every server in a zone agrees as long as they share the URL
-- Where you can, serve the wildcard domain from a separate domain to knot's own (for example `url = "https://knot.example.com"` with `wildcard_domain = "*.knot-spaces.example.net"`), so web servers in spaces can't set cookies for knot at all
+- Where you can, serve the wildcard domain from a separate domain to knot's own (for example `url = "https://knot.example.com"` with `wildcard_domain = "*.knot-spaces.example.net"`), so web servers in spaces can't set cookies for knot at all. The same goes for `user_domain`
 - Knot's own cookies are never passed on to web servers, code-server or tunnels in spaces. Web VNC and code-server, each on its own host, sign in with a one-time handoff from knot's host, and lose access when the knot session ends
 - Generate strong encryption keys
 - Enable 2FA for all users
