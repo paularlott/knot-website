@@ -6,7 +6,7 @@ tags: [configuration, templates]
 weight: 62
 ---
 
-The **template spec wizard** is a UI-driven builder for template specs (Nomad HCL or local container YAML). Instead of writing HCL/YAML by hand, administrators pick a base image from a catalog, set resources, mounts, env vars, and ports — knot writes the spec for them.
+The **template spec wizard** is a UI-driven builder for template specs (Nomad HCL, or container and KVM YAML). Instead of writing HCL/YAML by hand, administrators pick a base image from a catalog, set resources, mounts, env vars, and ports — knot writes the spec for them.
 
 The wizard is available from the template create/edit form via the wand icon next to the **Nomad Job (HCL)** / **Container Specification (YAML)** field. It only enables for specs it can safely round-trip (single-task Nomad jobs with a `docker` driver, or any well-formed container spec). Multi-task Nomad jobs and unparseable specs disable the wizard with an explanatory message.
 
@@ -21,6 +21,15 @@ The wizard doesn't replace hand-editing — it patches only the fields it contro
 ---
 
 {{< zoom-picture src="/docs/configuration/spec-wizard/images/spec-wizard.webp" caption="The Spec Wizard's Base Image Catalog" >}}
+
+## KVM Images
+
+For a KVM template, the wizard's **Image** field suggests the images in the server's [cloud image directory](../kvm/#cloud-images). Start typing to filter them, or use the button in the field to see them all. You can also type anything a spec accepts: another image name, a URL, a path or a template variable.
+
+- Only `.qcow2` and `.img` files directly in the directory are suggested, up to 500. An image in a subdirectory still works if you type its name, such as `debian/debian-13`.
+- A name is offered without `.qcow2`, unless the short name would find a different file.
+- The list comes from the server you're using, and other nodes may hold different images: put the image on every node that runs the template.
+- With no images to suggest, the field is a plain text box.
 
 ## Base Image Registry
 

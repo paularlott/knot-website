@@ -70,6 +70,8 @@ Templates whose `image:` is an `http://` or `https://` URL download the base int
 
 Drop cloud-init capable images in qcow2 format (matching the node's architecture) into `/var/lib/libvirt/images/knot/cloud-images`, or point `--kvm-cloud-image-path` at your library. A spec's bare `image:` name resolves there: the name is tried as given and, unless it ends in `.qcow2` or `.img`, with `.qcow2` appended, so `ubuntu-26.04` finds `ubuntu-26.04.qcow2`. Images must have cloud-init installed; stock cloud images from Ubuntu, Debian and Fedora all qualify.
 
+The [template spec wizard](spec-wizard.md#kvm-images) suggests the images in this directory as you fill in a KVM template's **Image** field. The suggestions come from the server you're using, and each node has its own directory: put the image on every node that runs the template.
+
 Ubuntu publishes its cloud images at [cloud-images.ubuntu.com](https://cloud-images.ubuntu.com/) as `<codename>-server-cloudimg-<arch>.img`; despite the extension, they are qcow2. For Ubuntu 26.04 (Resolute) on x86_64:
 
 ```sh

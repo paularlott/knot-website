@@ -42,6 +42,7 @@ navSection: docs
 - **Shorter web addresses**: open a space's main web port at `<user>--<space>`, without the port number. Star a port in the template to make it the main one ([docs](/docs/spaces/web-server/#web-addresses))
 - **Per-user subdomains**: reach spaces at `<space>.<user>` under the wildcard domain, or one of its own set with `user_domain`, for everyone or for one group, with the `user_subdomains` setting ([docs](/docs/configuration/#space-web-addresses))
 - **Low disk space warnings**: the server log warns when the disk holding BadgerDB or file storage is nearly full, and a server without enough space to start says so ([docs](/docs/configuration/storage-systems/badgerdb/#disk-space))
+- The template spec wizard suggests the images in the server's cloud image directory for KVM templates ([docs](/docs/configuration/spec-wizard/#kvm-images))
 - Scripts can set a user's shell, timezone, roles and groups when creating them, and a template's schedule
 {{< /changelog-item >}}
 
