@@ -93,6 +93,32 @@ Ubuntu and Debian name the architecture `amd64` or `arm64`; the others use `x86_
 
 When a VM starts, libvirt changes the ownership of its disks to the qemu user, and that includes the base image the space's disk is backed by. Expect the files in the cloud image library to end up owned by `libvirt-qemu` (Debian/Ubuntu) or `qemu` (Fedora) once a space has used them.
 
+### Updating a base image
+
+A space's disk holds only what has changed since the space was created; everything else is read from the base image.
+
+
+Don't edit, replace, move or delete a base image while any space uses it, even a stopped one, or that space's disk stops working.
+
+
+To move to a newer image:
+
+1. Save it under a new file name, such as `ubuntu-26.04-2.qcow2`. Downloading over the old file breaks the spaces that use it.
+2. Set the template's `image:` to the new name. New spaces use the new image, and existing spaces stay on the old one.
+3. Delete the old image once no space uses it.
+
+An image downloaded from a URL is kept in the cache and not downloaded again, even when a newer one is published at the same address. For a newer image, use a URL with a different file name, or save it to the cloud image library as above.
+
+To see which base image each space on the node uses:
+
+```sh
+for d in /var/lib/libvirt/images/knot/*/disk.qcow2; do
+  echo "$d: $(sudo qemu-img info -U "$d" | grep '^backing file:')"
+done
+```
+
+When you back up a space's `disk.qcow2`, back up its base image too: neither the space's files nor its system can be read without it.
+
 ---
 
 ## Networking

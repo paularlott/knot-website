@@ -59,6 +59,12 @@ A cloud-init capable image in qcow2 format, matching the node's architecture: kn
 
 The image must have cloud-init installed; a plain server image ignores the provisioning seed entirely.
 
+Changing `image` affects only new spaces.
+
+{{< tip "warning" >}}
+Spaces keep reading from the image after they're created, so don't replace or delete it while any use it; see [updating a base image](/docs/configuration/kvm/#updating-a-base-image).
+{{< /tip >}}
+
 ### `memory`
 VM memory, e.g. `2G`. Defaults to 512M when unset.
 
