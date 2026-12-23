@@ -33,6 +33,7 @@ navSection: docs
 {{< changelog-item "changed" >}}
 - Anyone can add their own HTTP MCP servers; one that runs a command needs an admin, or any user on a leaf node ([docs](/docs/ai/mcp-remote/))
 - Removing a Docker or Podman space's container also removes its anonymous volumes, such as an image's `VOLUME`; named volumes are kept
+- BadgerDB uses less disk space, and no longer reserves more than 2 GB for its files
 - The web terminal uses WebGL whenever the browser supports it
 - Update to scriptling v0.46.2, xterm.js 6 and a stricter YAML library: in a template, a comment straight after a quoted value (`'x'#note`) is now an error, so put a space before the `#`
 {{< /changelog-item >}}

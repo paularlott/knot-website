@@ -49,6 +49,14 @@ knot server --badgerdb-enabled --badgerdb-path /var/lib/knot/badger
 
 ---
 
+### Disk Space
+
+BadgerDB reserves space in advance, so a file listing shows over 600 MB even for a new database. Most of it is empty: `du -sh` shows what is really used. Backup and copy tools that don't handle sparse files write out the full size.
+
+Keep some disk space free. When the disk fills up, the server can crash, and it won't start until there is space again. Free some space, then start the server.
+
+---
+
 ### Sessions
 
 BadgerDB doesn't store sessions. Without Redis / Valkey, sessions are held in memory on each server, so restarting the server signs users out. To keep users signed in across restarts, use [PostgreSQL](postgres.md) or enable [Redis / Valkey](redis.md) alongside BadgerDB for sessions.
