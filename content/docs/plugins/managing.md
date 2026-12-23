@@ -25,7 +25,7 @@ The admin role passes every plugin permission check without explicit grants.
 
 | Action | Effect |
 |---|---|
-| **Install** | Drop the file or folder into the plugins path and restart the server |
+| **Install** | Drop the folder into the plugins path and restart the server |
 | **Update** | Replace the folder, restart |
 | **Uninstall** | Remove the folder, restart - data cleanup follows the folder, grants sit inert |
 | **Rename** | Uninstall + install: new identity, grants don't transfer |

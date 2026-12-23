@@ -255,6 +255,11 @@ knot refuses changes and websockets that come from another site's page. Set `ser
 | `server.mcp_tool_timeout` | `--mcp-tool-timeout` | `KNOT_MCP_TOOL_TIMEOUT` | `180` | Maximum time in seconds an MCP tool call may run |
 | `server.mcp_tools_path` | `--mcp-tools-path` | `KNOT_MCP_TOOLS_PATH` | | Directory of MCP tools to use instead of the tools built into the server |
 | `server.mcp.disable_builtin_tools` | `--mcp-disable-builtin-tools` | `KNOT_MCP_DISABLE_BUILTIN_TOOLS` | | Built-in MCP tool names to disable; see [MCP Tools](ai/mcp-tools.md) for the list |
+| `server.download_path` | `--download-path` | `KNOT_DOWNLOAD_PATH` | | Directory whose files are served under `/download/` |
+| `server.html_path` | `--html-path` | `KNOT_HTML_PATH` | | Directory of web files to serve instead of the ones built into the server |
+| `server.template_path` | `--template-path` | `KNOT_TEMPLATE_PATH` | | Directory of web page templates to use instead of the built-in ones |
+| `server.agent_path` | `--agent-path` | `KNOT_AGENT_PATH` | | Directory of agent archives to serve to spaces instead of the built-in ones |
+| `server.package_path` | `--package-path` | `KNOT_PACKAGE_PATH` | | Directory of Scriptling packages to serve instead of the built-in ones |
 
 ---
 

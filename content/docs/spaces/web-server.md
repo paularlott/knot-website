@@ -55,9 +55,9 @@ The flat addresses above keep working. Web VNC and code-server are only on the f
 
 ## Example: Caddy File Browser
 
-{{< zoom-picture src="/docs/quick-start/local-containers/images/space-web.webp" caption="The Caddy File Browser on Port 80" >}}
+{{< zoom-picture src="/docs/quick-start/local-containers/images/space-web.webp" caption="A PHP Page on Port 80" >}}
 
-If the space is running the Knot PHP image, clicking **port 80** will open the Caddy file browser.
+If the space is running the Knot PHP image, clicking **port 80** will open the Caddy file browser, or your own page once you add one, as shown here.
 
 Other container images may display different content depending on their configuration.
 

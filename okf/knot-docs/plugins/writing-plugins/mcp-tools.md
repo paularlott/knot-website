@@ -138,7 +138,7 @@ def export_report(request):
     return {"rows": []}
 ```
 
-The permission check is the plugin's own: a user without `plugin.metrics.export` gets the refusal, whoever's tool invoked it. `knot.plugin.call` reaches a plugin's **declared handlers** (pages, `[[tool.knot.handlers]]`, MCP tools) — never its raw library exports; those are import-only, and imports are trusted-plugin-to-trusted-plugin. `demo-scriptling` ships a self-gating library export, `gated_report()` in its `libs/calc.py`, which refuses users without `plugin.demo-scriptling.view_dashboard` (`demo-go`'s `demolib` is the Go twin): because a composing plugin imports it ungated, the export makes its own `knot.identity` check — the discipline the trust domain relies on for shared compute.
+The permission check is the plugin's own: a user without `plugin.metrics.export` gets the refusal, whoever's tool invoked it. `knot.plugin.call` reaches a plugin's **declared handlers** (`[[tool.knot.handlers]]`) — never its raw library exports; those are import-only, and imports are trusted-plugin-to-trusted-plugin. `demo-scriptling` ships a self-gating library export, `gated_report()` in its `libs/calc.py`, which refuses users without `plugin.demo-scriptling.view_dashboard` (`demo-go`'s `demolib` is the Go twin): because a composing plugin imports it ungated, the export makes its own `knot.identity` check — the discipline the trust domain relies on for shared compute.
 
 ## Client modules: plugins in user tools
 

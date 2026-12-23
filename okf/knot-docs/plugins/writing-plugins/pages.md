@@ -21,7 +21,7 @@ A `[[tool.knot.pages]]` entry serves a live page under `/plugins/<name><path>`. 
 def dashboard(request):
     return {"rows": [
         {"title": "Fleet status", "columns": [
-            {"id": "kpi", "type": "stats", "handler": "kpi", "refresh": 30},
+            {"id": "kpi", "type": "stat", "handler": "kpi", "refresh": 30},
         ]},
         {"columns": [
             {"id": "cpu", "type": "chart", "title": "CPU", "handler": "cpu_chart", "refresh": 10, "width": 3},
@@ -41,17 +41,19 @@ The document is always `{"rows": [...]}`. A row has an optional `title`, an opti
 - `title` - the column heading.
 - `handler` - the function that supplies this column's data. **Self-contained**: each call runs as the requesting user, called `handler(request)` with a fresh [`request` argument](scriptling.md#the-request-argument) and a clean module state — environments are pooled per plugin and bound to the requesting user per call, so nothing persists between requests. Compute what you need per call.
 - `refresh` - seconds (5-3600); the client re-fetches just this column.
-- `width` - 1 to 4 (default 4); the row is always full width, divided into N columns on wide screens and stacking on narrow ones.
+- `width` - 1 to 4 (default 4, or 1 for a `stat`); the row is always full width, divided into N columns on wide screens and stacking on narrow ones.
 - `permission` - a gate enforced by knot; a row left with no columns is never sent.
 
 ## Column handlers
 
 Each handler returns JSON for its type:
 
-- `stat` - a single KPI card `{label, value, unit?, delta?, accent?}`; a KPI row is a row of stat columns.
+- `stat` - a single KPI card `{label, value, unit?, delta?, down?, accent?}` (`down: true` shows the delta as a fall); a KPI row is a row of stat columns.
 - `chart` - `{chart_type: line|bar|doughnut|pie, labels, datasets: [{name, data, color?}], height?}`; drawn by knot's bundled chart.js.
 - `table` - `{columns: [{key, label, badge?}], rows: [...]}` plus optional `actions` (below).
 - `form` - see below.
+- `text` - `{text: "..."}`.
+- `bar` - `{label, value, max, unit?, color?}`, or a list of them for several bars.
 - `markdown` - `{markdown: "..."}`; GFM rendered server-side into knot's prose (trusted like html: plugins are admin-installed).
 - `html` - `{html: "..."}`; trusted inline markup - see [Raw HTML](html.md) for the `kp-*` helpers, theming, and the rule against Tailwind classes.
 

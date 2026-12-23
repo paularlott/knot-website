@@ -73,7 +73,7 @@ func main() {
 
 ## Handlers are Go functions taking `request`
 
-Every handler the manifest names is a registered function that takes the `request` dict knot passes to every handler - `{method, path, params, user}`. It returns the same shapes a scriptling handler returns (a page layout, a column payload, an action envelope). knot addresses them as `plugin.demolib.<fn>`.
+Every handler the manifest names is a registered function that takes the `request` dict knot passes to every handler - `{method, path, params, user, config}`. It returns the same shapes a scriptling handler returns (a page layout, a column payload, an action envelope). knot addresses them as `plugin.demolib.<fn>`.
 
 ```go
 // The page handler named by [[tool.knot.pages]].handler.

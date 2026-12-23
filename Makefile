@@ -43,12 +43,7 @@ release:
 	gh release create v$$V dist/knot-okf-bundles.zip \
 		-t "Release $$V" -n "Knot OKF knowledge bundles $$V, for use with https://github.com/paularlott/okf-server"
 
-## Sync the OpenAPI spec from the pro repo into static/api-reference/ (committed;
-## the site builds on Cloudflare, which cannot read sibling repos)
-api-spec:
-	cp ../knot-pro-src/internal/api/spec/knot-openapi.yaml static/api-reference/knot-openapi.yaml
-
-.PHONY: help okf bundle-pack okf-sync release api-spec
+.PHONY: help okf bundle-pack okf-sync release
 ## This help screen
 help:
 	@printf "Available targets:\n\n"

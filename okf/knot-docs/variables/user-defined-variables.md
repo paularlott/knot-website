@@ -58,7 +58,7 @@ To create a new variable:
 - **`Local Variable`**:
   If checked, the variable is only available on the Knot server where it was created.
 
-3. Once the form is completed, click `Create Variable`.
+3. Once the form is completed, click `Create`.
 
 ---
 

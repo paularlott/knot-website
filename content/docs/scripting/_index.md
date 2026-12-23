@@ -69,7 +69,7 @@ User scripts with the same name override (shadow) global scripts, allowing users
 knot script list
 
 # Show script details
-knot script show <script-name>
+knot script read --info <script-name>
 
 # Delete a script
 knot script delete <script-name>
@@ -203,7 +203,7 @@ See [Using knot.\* Libraries](using-libraries/#the-knot-plugin-recommended) for 
 | scriptling.ai.memory                 | ✗                   | ✓                   | ✗         | ✓        |
 | scriptling.mcp / scriptling.mcp.tool | ✓ ¹                 | ✓                   | ✗         | ✓        |
 | scriptling.toon                      | ✓                   | ✓                   | ✗         | ✓        |
-| scriptling.messaging (telegram / discord / slack) | ✓                   | ✓                   | ✗         | ✓        |
+| scriptling.messaging (telegram / discord / slack) | ✓ ¹                 | ✓                   | ✗         | ✓        |
 | scriptling.oauth                     | ✗                   | ✓                   | ✗         | ✓        |
 | scriptling.mercure                   | ✓ ¹                 | ✓                   | ✗         | ✓        |
 | scriptling.grep                      | ✗                   | ✓                   | ✗         | ✓        |
@@ -306,7 +306,7 @@ Set `always_confirm` when the user must be asked every time, with no **Always Al
 | `string`  | Text value       |
 | `number`  | Numeric value    |
 | `boolean` | True/false value |
-| `array`   | List of values   |
+| `array:string`, `array:number`, `array:boolean` | List of values of that type |
 
 ---
 

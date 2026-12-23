@@ -60,7 +60,7 @@ Enter the server URL, wildcard domain (auto-derived from the URL), who also gets
 Choose system nameservers or specify custom ones (for Consul SRV lookups, etc.). Optionally enable the built-in DNS server with A/AAAA/CNAME records to serve your wildcard domain locally.
 
 ### 5. Container Runtimes
-Configure Nomad, Docker, and Podman. Leave a field blank to skip that runtime.
+Configure Nomad, Docker, and Podman. Leave a field blank to skip that runtime. You can also set the relay options for [restricted spaces](/docs/templates/restricted-spaces/#server-configuration); the defaults suit most servers.
 
 ### 6. Tunnel Server
 Expose services running inside spaces to the public internet for testing — webhooks, preview URLs, external integrations. Disabled by default.

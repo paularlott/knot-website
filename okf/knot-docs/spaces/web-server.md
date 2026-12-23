@@ -64,7 +64,7 @@ The flat addresses above keep working. Web VNC and code-server are only on the f
 
 
 
-If the space is running the Knot PHP image, clicking **port 80** will open the Caddy file browser.
+If the space is running the Knot PHP image, clicking **port 80** will open the Caddy file browser, or your own page once you add one, as shown here.
 
 Other container images may display different content depending on their configuration.
 

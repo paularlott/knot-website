@@ -229,7 +229,7 @@ knot stack delete myproject -y
 
 Stack templates are visible on the **Stack Templates** page in the web interface. The page shows all available templates with their scope, status, space count, and zone restrictions. You can view template details including components, dependencies, and port forwards.
 
-Stack templates are managed exclusively through the CLI — the web interface is for viewing only.
+With permission to manage stack templates you can also create, edit and delete them on this page, and export one as TOML or JSON from its editor.
 
 ---
 

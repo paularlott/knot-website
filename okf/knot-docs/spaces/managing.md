@@ -36,13 +36,13 @@ This guide explains how to create, start, stop, update, edit, and delete spaces 
    - **`Terminal Shell`**: The shell to use for the terminal. By default, the user's profile shell is used.
    - **`Node`**: Where the space runs, when there is a choice; by default the least loaded node is picked.
    - **`User Startup Script`**: An optional script to run when the space starts, the user startup script is run after the system startup script. This field is unavailable for `Manual` templates. The script must be one defined under scripts and owned by the user creating the space.
-   - **`Depends On`**: (Optional) Select spaces that this space depends on. Dependent spaces will need to be started before this space starts.
+   - **`Space Dependencies`**: (Optional) Select spaces that this space depends on. Dependent spaces will need to be started before this space starts.
 
 
 
 
 
-3. Click `Create Space` to finalize the process.
+3. Click `Create` to finalize the process.
 
 
 Admins may see the `Create Space For` option, allowing them to create spaces on behalf of other users. Selecting this option will prompt for the user under whom the space will be created.

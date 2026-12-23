@@ -16,7 +16,7 @@ Script sinks run an existing scriptling script on the knot server when a matchin
 |-------|-------------|
 | **Script** | Search and select an existing script from your Scripts library. Only active scripts of type `script` are shown. |
 | **Timeout** | Reuses the server's `MCPToolTimeout` config. |
-| **User context** | The sink owner — `knot.space.*`, `knot.user.*` etc. act as this user. |
+| **User context** | The sink owner, or for a global sink the user the event belongs to — `knot.space.*`, `knot.user.*` etc. act as this user. |
 
 Scripts are authored on the existing [Scripts](/docs/scripting/) page and referenced from the sink by name. This keeps them reusable — one script can serve many sinks.
 
@@ -38,7 +38,7 @@ Read values from the event's payload data using typed accessors. These mirror th
 | `knot.event.get_list(name, default=[])` | Get a payload field as list |
 | `knot.event.get_dict(name, default={})` | Get a payload field as dict |
 
-If the field is missing or the wrong type, the default value is returned. The accessors read only from the payload — emitter keys can never collide with system metadata fields.
+If the field is missing, the default value is returned; `get_string`, `get_int` and `get_bool` also return it when the field is the wrong type, while `get_list` and `get_dict` return the field as it is. The accessors read only from the payload — emitter keys can never collide with system metadata fields.
 
 ### Metadata Functions
 
@@ -94,8 +94,8 @@ event_type = knot.event.type()
 
 if event_type == "space.stopped":
     # Clean up resources when a space stops
-    node = knot.event.get_string("node_id", "")
-    print(f"Space stopped on node {node}")
+    name = knot.event.get_string("space_name", "")
+    print(f"Space {name} stopped")
 
 elif event_type == "space.unhealthy":
     failures = knot.event.get_int("consecutive_failures", 0)

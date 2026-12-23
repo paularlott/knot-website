@@ -20,7 +20,6 @@ navSection: docs
 - **Clashing space names are repaired when the server first starts** (PostgreSQL, BadgerDB and Redis): if a user has both `App` and `app`, one becomes `App-1`, and an alternative name listed on two spaces stays with only one of them. The server log lists each change, and any space you need to rename yourself
 - **code-server opens on its own address**, `<user>--<space>--code.<wildcard domain>`, so it needs a [wildcard domain](/docs/configuration/#space-web-addresses). Settings the browser kept for the old address start fresh
 - **Behind a reverse proxy, set `server.url` to the address people use, or have the proxy pass `Host` or `X-Forwarded-Host`**, or changes, terminals and logs are refused
-- **Update leaf servers together with their origin server**
 - **You can only give roles whose permissions you hold**, unless you're an admin. Transferring someone else's space also needs Manage Spaces
 {{< /changelog-item >}}
 
@@ -42,6 +41,7 @@ navSection: docs
 - **Stored AI responses (`/v1/responses`) are private to the user who created them**; before, any user of the web assistant who had the ID could read or delete them
 - **Renaming or transferring a space, or changing a username, no longer loses its volumes**
 - **Leaf servers were sent other users' private items**, such as webhooks with their secrets: change any webhook secret you want to be sure of
+- **A new leaf server accepted anyone's request to create its first admin until it had synced with its origin server.** Check the users on your leaf servers for any you don't recognise
 - **A web page inside a space could act in knot as the person viewing it**, through code-server, a job's name or the AI chat
 - **Only a space's owner, or someone with Manage Spaces, can delete it**: people it's shared with could, and deleting a user or a stack could delete spaces others had shared with them
 - Removing someone from a shared space takes away their SSH keys and closes the connections they have open to it
@@ -67,6 +67,9 @@ navSection: docs
 - The user API and `knot.user` functions take a username as well as an ID
 - The `update_space` MCP tool cleared custom fields it wasn't given
 - The API documentation page was blank
+- With the scriptling CLI's knot plugin, running commands in spaces, reading and writing their files, and searches containing a space or `&` failed
+- Plugin forms: filter forms with `auto_submit` had an Apply button instead of submitting by themselves, and `autocomplete` fields sent the option's text instead of its key
+- Methods subscribed to events could miss some when a cluster's lead server changed
 {{< /changelog-item >}}
 
 ---

@@ -27,7 +27,7 @@ def widget_form(request):
     ], "submit": "Create widget"}
 ```
 
-The GET definition is `{fields: [...], submit?: "...", cancel?: "...", auto_submit?: true, confirm?: ...}` - `submit` defaults to `Apply`, `cancel` (which defaults to `Cancel`) adds a second button, and `auto_submit` turns the form into a filter (below).
+The GET definition is `{fields: [...], submit?: "...", cancel?: "...", auto_submit?: true, confirm?: ...}` - `submit` defaults to `Apply`, `cancel` adds a second button (a popup always has one, labelled `Cancel` by default), and `auto_submit` turns the form into a filter (below).
 
 `confirm` asks before the form POSTs, in knot's shared confirm dialog - the same contract as a [table action's confirm](../pages/#table-actions): a string is the message, or pass `{"title": ..., "message": ..., "label": ..., "danger": true}`, where `label` is the confirm button text (default: the submit button's text) and `danger` gives the delete look. Cancelling leaves the form and its values untouched. It works on form columns and form popups alike; `auto_submit` filter forms never ask.
 
@@ -55,7 +55,7 @@ Every field is `{type, name, label?, ...}` - `name` is the key in `request["para
 
 ### `autocomplete`
 
-Fixed `options` ship in the definition. With `dynamic_options: true` the client instead asks the form's own handler, GETting it with `_data=<field name>` before anything else, and that GET returns `{"options": [...]}` - fully dynamic, different per user and per load. Suggestions may be plain strings or `{key, text}` pairs, where the user picks by text and the form stores the key.
+Fixed `options` ship in the definition. With `dynamic_options: true` the client instead asks the form's own handler, GETting it with `_data=<field name>` before anything else, and that GET returns `{"options": [...]}` - fully dynamic, different per user and per load. Suggestions may be plain strings or `{key, text}` pairs, where the user picks by text and the form submits the key. `value` can be a key too, and shows as its option's text. Text that matches no option is submitted as typed.
 
 ## The envelope
 
@@ -66,7 +66,7 @@ The POST's return value drives everything the client does next:
 
 ### After a successful submit
 
-A plain form **resets to its initial values** - one entry can be added after another without retyping over the last. An `auto_submit: true` form is a filter: it has no submit button, fires on change, and **keeps its values**, folding them into the page's parameters so refreshed columns fetch with the new filters. A popup form closes cleanly on `ok`.
+A plain form **resets to its initial values** - one entry can be added after another without retyping over the last. An `auto_submit: true` form is a filter: it has no submit button, fires on change, and **keeps its values**, folding them into the page's parameters so refreshed columns fetch with the new filters. A choice submits straight away; text submits when the user leaves the field or presses Enter. `auto_submit` applies to form columns only: a popup always has its submit button. A popup form closes cleanly on `ok`.
 
 Popup forms are dirty-tracked like knot's own form dialogs: edits mark the form, and closing it (the close button or Esc) asks before discarding.
 

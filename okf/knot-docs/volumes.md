@@ -63,7 +63,7 @@ volumes:
 
 For detailed descriptions of the fields, refer to the Nomad [Volume Specification](https://developer.hashicorp.com/nomad/docs/other-specifications/volume).
 
-Once the name and definition are entered, click **`Create Volume`** to define the volume.
+Once the name and definition are entered, click **`Create`** to define the volume.
 
 ---
 
@@ -89,7 +89,7 @@ volumes:
 
 For detailed descriptions of the fields, refer to the Nomad [Host Volume Specification](https://developer.hashicorp.com/nomad/docs/other-specifications/volume/host).
 
-Once the name and definition are entered, click **`Create Volume`** to define the volume.
+Once the name and definition are entered, click **`Create`** to define the volume.
 
 ---
 

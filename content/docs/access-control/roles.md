@@ -30,7 +30,7 @@ To create a new role:
 
 - **`Permissions for Role`**: A list of available permissions that can be assigned to the role. Select the permissions that define the role's access.
 
-3. Click `Create Role` to save the new role in the system.
+3. Click `Create` to save the new role in the system.
 
 
 ---

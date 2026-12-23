@@ -30,7 +30,6 @@ The docs are also published as OKF knowledge bundles at `/okf/`. The bundles are
 | `make okf` | Regenerate the bundles in `okf/` (run after changing `content/`, then commit) |
 | `make bundle-pack` | Build `dist/knot-okf-bundles.zip` from the bundles |
 | `make release` | Regenerate and commit the bundles, push, then tag and publish a GitHub release with `knot-okf-bundles.zip`, versioned from `../knot` |
-| `make api-spec` | Copy the OpenAPI spec from `../knot-pro-src` into `static/api-reference/` |
 
 Run `make` on its own to list the targets.
 

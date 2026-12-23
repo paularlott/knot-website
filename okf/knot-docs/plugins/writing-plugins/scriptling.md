@@ -14,7 +14,7 @@ type: Guide
 ---
 # Writing Plugins in Scriptling
 
-The entry file (`main.py`, or the single `.py`) is a [Scriptling](https://scriptling.dev/) script: it carries the [metadata declarations](../writing-plugins.md) and defines the handler functions your pages call. Nothing in it runs at load - knot parses the declarations only, and the code below executes per-request when a page is opened.
+The entry file (`main.py`) is a [Scriptling](https://scriptling.dev/) script: it carries the [metadata declarations](../writing-plugins.md) and defines the handler functions your pages call. Nothing in it runs at load - knot parses the declarations only, and the code below executes per-request when a page is opened.
 
 `requires-scriptling` is checked against the **embedded scriptling runtime's version** - it bounds the language features the plugin's code may use, so `>=0.24` means scriptling 0.24 or newer regardless of the knot version wrapping it. A plugin asking for a newer runtime than the embedded one fails to load, with the requirement named on the admin Plugins page. Development builds (a scriptling replace directive) carry no embedded version and skip the check. For the host side, `[tool.knot]` takes an optional `requires_knot = ">=0.34"` - the knot version the plugin's use of the plugin system needs, checked against knot's own version at load.
 
@@ -42,7 +42,7 @@ def dashboard_report(request):
     # The layout: rows of columns, each column with its own data handler.
     return {"rows": [
         {"columns": [
-            {"id": "kpi", "type": "stats", "handler": "kpi", "refresh": 30},
+            {"id": "kpi", "type": "stat", "handler": "kpi", "refresh": 30},
         ]},
         {"columns": [
             {"id": "spaces", "type": "table", "title": "Spaces",
@@ -54,10 +54,8 @@ def dashboard_report(request):
 def kpi(request):
     import knot.space as space
 
-    params = request["params"]
     spaces = space.list()                  # runs as the requesting user
-    return [{"label": "Spaces", "value": len(spaces)},
-            {"label": "Range", "value": params.get("range", "24h")}]
+    return {"label": "Spaces", "value": len(spaces)}
 
 
 def spaces_table(request):

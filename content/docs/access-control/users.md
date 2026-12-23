@@ -84,7 +84,7 @@ To create a new user:
 
   **Manage Users** includes choosing groups, so it opens anything restricted to a group: templates, scripts, stack definitions, skills, commands, methods and shared buckets.
 
-Once all fields are completed, click `Create User` to save the new user.
+Once all fields are completed, click `Create` to save the new user.
 
 ---
 

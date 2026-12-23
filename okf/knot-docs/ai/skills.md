@@ -51,19 +51,19 @@ Skills can be created and managed through the web interface under the Skills sec
 
 ```bash
 # List skills
-knot skills list
+knot skill list
 
 # Create a skill
-knot skills create my-skill.md
+knot skill create my-skill.md
 
-# Get a skill
-knot skills get my-skill
+# Show a skill
+knot skill show my-skill
 
 # Update a skill
-knot skills update my-skill --file updated.md
+knot skill update my-skill updated.md
 
 # Delete a skill
-knot skills delete my-skill
+knot skill delete my-skill
 ```
 
 ### Via Scripts
@@ -134,7 +134,7 @@ skill.create(content, zones=["us-east-1", "eu-west-1"])
 Global skills can be restricted to specific user groups. Only users in those groups can access the skill.
 
 ```python
-skill.create(content, global=True, groups=["dev-team", "ops-team"])
+skill.create(content, is_global=True, groups=[dev_group_id, ops_group_id])
 ```
 
 ---

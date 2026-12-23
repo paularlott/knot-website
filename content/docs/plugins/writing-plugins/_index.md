@@ -61,6 +61,12 @@ Everything a plugin declares lives under `[tool.knot]`:
 # logo_light = "assets/logo-light.svg"               # themed pair, relative to the
 # logo_dark = "assets/logo-dark.svg"                 #   plugin folder, must exist
 #
+# icons = ["assets/view.svg"]                        # SVG assets for data-driven row action icons,
+#                                                    #   sanitized at load and addressable by path
+#
+# export = ["client.py"]                             # modules materialized in user tool environments
+#                                                    #   as plugin.<name>.<stem> (first also plugin.<name>)
+#
 # [[tool.knot.pages]]
 # path = "/dashboard"                                # served at /plugins/metrics/dashboard
 # handler = "dashboard_report"                       # function in this file, or "module.fn"
@@ -90,12 +96,6 @@ Everything a plugin declares lives under `[tool.knot]`:
 # label = "Environments"                             # shown in the template editor (defaults to handler)
 # handler = "field_environment"                      # serves custom field suggestions; see Fields
 #
-# icons = ["assets/view.svg"]                        # SVG assets for data-driven row action icons,
-#                                                    #   sanitized at load and addressable by path
-#
-# export = ["client.py"]                             # modules materialized in user tool environments
-#                                                    #   as plugin.<name>.<stem> (first also plugin.<name>)
-#
 # [[tool.knot.menus]]
 # label = "Grafana"                                  # required
 # url = "https://grafana.internal/d/spaces"          # required: "/", http:// or https://
@@ -106,7 +106,7 @@ Everything a plugin declares lives under `[tool.knot]`:
 
 ## Validation
 
-Unknown keys anywhere in `[tool.knot]` are load errors - a typo fails loudly, never silently. The same goes for: a permission reference that isn't declared, a menu or page without its required fields, a path that escapes the plugin's namespace, an icon asset that is missing, not an `.svg`, or unsafe to inline, or logos declared as a half pair. A plugin that fails validation is listed on the [admin plugins page](../managing/) with the reason and is simply unavailable - the server keeps running.
+Unknown keys anywhere in `[tool.knot]` are load errors - a typo fails loudly, never silently. The same goes for: a permission reference that isn't declared, a menu or page without its required fields, a path that escapes the plugin's namespace, or an icon asset that is missing, not an `.svg`, or unsafe to inline. A plugin that fails validation is listed on the [admin plugins page](../managing/) with the reason and is simply unavailable - the server keeps running.
 
 ## Plugin api generations
 

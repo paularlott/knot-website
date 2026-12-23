@@ -30,35 +30,35 @@ knot agent start --endpoint https://knot.example.com:3000 --space-id <space-id>
 
 Usually started automatically by the container entrypoint. Key options:
 
-| Flag | Default | Description |
-| ---- | ------- | ----------- |
-| `--endpoint` | | Server address to connect to |
-| `--space-id` | | ID of the space this agent provides |
-| `--config`, `-c` | `knot.toml` | Configuration file (global flag) |
-| `--ssh-port` | `22` | Port sshd runs on; `0` disables SSH |
-| `--code-server-port` | `49374` | Port for code-server; `0` disables |
-| `--disable-terminal` | `false` | Disable terminal access |
-| `--disable-space-io` | `false` | Disable command execution and file copy |
-| `--tcp-port` | | TCP ports to expose (repeatable) |
-| `--http-port` | | HTTP ports to expose via the web UI (repeatable) |
-| `--https-port` | | HTTPS ports to expose via the web UI (repeatable) |
-| `--vnc-http-port` | `0` | Port for VNC over HTTP |
-| `--methods-file` | | `.toml` or `.py` file registering JSON-RPC methods at startup |
-| `--plugin` | | Scriptling plugin executable to load into space scripts (repeatable) |
-| `--plugin-dir` | | Directory of Scriptling plugin executables to load into space scripts (repeatable) |
-| `--syslog-port` | `1514` | Syslog listen port; `0` disables |
-| `--api-port` | `12201` | API/log listen port; `0` disables |
-| `--update-authorized-keys` | `true` | Keep the user's SSH authorized_keys up to date |
-| `--vscode-tunnel` | `vscodetunnel` | Screen running the VS Code tunnel; blank disables |
-| `--use-tls` | `true` | Enable TLS |
-| `--cert-file` / `--key-file` | | PEM certificate and key |
-| `--tls-skip-verify` | `true` | Skip TLS verification when talking to the server |
-| `--registration-key` | | The space's registration key, required to register with the server (shown in the web UI next to the space ID) |
-| `--server-cert-fingerprint` | | SHA-256 fingerprint of the server's agent certificate public key, used to verify the TLS connection |
-| `--service-password` | | Password for the agent service |
-| `--peer-port`  | `12202` | Port for direct peer-to-peer connections; `0` disables |
-| `--peer-external-port`  | | External port peers should dial for direct connections; `0` if `--peer-port` is `0` |
-| `--dns-resolver` | | Run a resident DNS resolver on `127.0.0.1:53` forwarding queries to the server's DNS |
+| Flag | Config key | Environment | Default | Description |
+| ---- | ---------- | ----------- | ------- | ----------- |
+| `--endpoint` | `agent.endpoint` | `KNOT_AGENT_ENDPOINT` | | Server address to connect to |
+| `--space-id` | `agent.space_id` | `KNOT_SPACEID` | | ID of the space this agent provides |
+| `--config`, `-c` | | `KNOT_CONFIG` | `knot.toml` | Configuration file (global flag) |
+| `--ssh-port` | `agent.port.ssh` | `KNOT_SSH_PORT` | `22` | Port sshd runs on; `0` disables SSH |
+| `--code-server-port` | `agent.port.code_server` | `KNOT_CODE_SERVER_PORT` | `49374` | Port for code-server; `0` disables |
+| `--disable-terminal` | `agent.disable_terminal` | `KNOT_DISABLE_TERMINAL` | `false` | Disable terminal access |
+| `--disable-space-io` | `agent.disable_space_io` | `KNOT_DISABLE_SPACE_IO` | `false` | Disable command execution and file copy |
+| `--tcp-port` | `agent.port.tcp_port` | `KNOT_TCP_PORT` | | TCP ports to expose (repeatable) |
+| `--http-port` | `agent.port.http_port` | `KNOT_HTTP_PORT` | | HTTP ports to expose via the web UI (repeatable) |
+| `--https-port` | `agent.port.https_port` | `KNOT_HTTPS_PORT` | | HTTPS ports to expose via the web UI (repeatable) |
+| `--vnc-http-port` | `agent.port.vnc_http` | `KNOT_VNC_HTTP_PORT` | `0` | Port for VNC over HTTP |
+| `--methods-file` | `agent.methods_file` | `KNOT_METHODS_FILE` | | `.toml` or `.py` file registering JSON-RPC methods at startup |
+| `--plugin` | `agent.plugins` | `KNOT_PLUGIN` | | Scriptling plugin executable to load into space scripts (repeatable) |
+| `--plugin-dir` | `agent.plugin_dirs` | `KNOT_PLUGIN_DIR` | | Directory of Scriptling plugin executables to load into space scripts (repeatable) |
+| `--syslog-port` | `agent.syslog_port` | `KNOT_SYSLOG_PORT` | `1514` | Syslog listen port; `0` disables |
+| `--api-port` | `agent.api_port` | `KNOT_API_PORT` | `12201` | API/log listen port; `0` disables |
+| `--update-authorized-keys` | `agent.update_authorized_keys` | `KNOT_UPDATE_AUTHORIZED_KEYS` | `true` | Keep the user's SSH authorized_keys up to date |
+| `--vscode-tunnel` | `agent.vscode_tunnel` | `KNOT_VSCODE_TUNNEL` | `vscodetunnel` | Screen running the VS Code tunnel; blank disables |
+| `--use-tls` | `agent.tls.use_tls` | `KNOT_USE_TLS` | `true` | Enable TLS |
+| `--cert-file` / `--key-file` | `agent.tls.cert_file` / `agent.tls.key_file` | `KNOT_CERT_FILE` / `KNOT_KEY_FILE` | | PEM certificate and key |
+| `--tls-skip-verify` | `tls.skip_verify` | `KNOT_TLS_SKIP_VERIFY` | `true` | Skip TLS verification when talking to the server |
+| `--registration-key` | `agent.registration_key` | `KNOT_REGISTRATION_KEY` | | The space's registration key, required to register with the server (shown in the web UI next to the space ID) |
+| `--server-cert-fingerprint` | `agent.server_cert_fingerprint` | `KNOT_SERVER_CERT_FINGERPRINT` | | SHA-256 fingerprint of the server's agent certificate public key, used to verify the TLS connection |
+| `--service-password` | `agent.service_password` | `KNOT_SERVICE_PASSWORD` | | Password for the agent service |
+| `--peer-port`  | `agent.peer_port` | `KNOT_PEER_PORT` | `12202` | Port for direct peer-to-peer connections; `0` disables |
+| `--peer-external-port`  | `agent.peer_external_port` | `KNOT_PEER_EXTERNAL_PORT` | | External port peers should dial for direct connections; `0` if `--peer-port` is `0` |
+| `--dns-resolver` | `agent.dns.resolver` | `KNOT_AGENT_DNS` | | Run a resident DNS resolver on `127.0.0.1:53` forwarding queries to the server's DNS |
 
 In a [restricted space](../../knot-docs/templates/restricted-spaces.md), knot sets `KNOT_AGENT_DIAL` in the agent's environment: `unix:/run/knot/agent.sock` in a Docker or Podman container, `listen:/tmp/.knot-agent.sock` in an Apple container, `vsock:2:<port>` in a KVM virtual machine. The agent then reaches the server through that channel instead of the network, runs its egress proxy (HTTP and SOCKS5) on `127.0.0.1:3128` (the port knot sets in `KNOT_EGRESS_PROXY_PORT`), and runs a resolver on `127.0.0.1:53` that answers only local names, in place of `--dns-resolver`.
 
@@ -70,11 +70,13 @@ Block until the agent daemon is running and accepting commands, then exit. Used 
 knot agent wait-for-start [--timeout SECONDS]
 ```
 
+It waits up to 60 seconds by default, and exits with an error if the agent isn't ready by then. The timeout can also be set with `agent.wait_timeout` or `KNOT_WAIT_TIMEOUT`.
+
 ### Configuration file
 
 Every `knot agent start` option can be set in a TOML configuration file instead of on the command line. The agent looks for `knot.toml` in the current directory, then `$HOME/`, then `$HOME/.config/knot/`; point it at a specific file with `--config <path>` (or `KNOT_CONFIG`). Precedence is command-line flag → environment variable → config file → default, so a flag always wins over the file.
 
-Options live under an `[agent]` table, keyed as shown in the tables above (for example `--space-id` → `agent.space_id`, `--ssh-port` → `agent.port.ssh`). Because the container entrypoint usually invokes `knot agent start` with a fixed command, baking a config file into the image (or mounting one) is the cleanest way to configure an agent per template — including which Scriptling plugins it loads.
+Options live under an `[agent]` table, except `tls.skip_verify`, with the keys shown in the table above. Because the container entrypoint usually invokes `knot agent start` with a fixed command, baking a config file into the image (or mounting one) is the cleanest way to configure an agent per template — including which Scriptling plugins it loads.
 
 ```toml
 [agent]
@@ -273,6 +275,9 @@ knot tunnel stop <name>
 - `--daemon`: hand the tunnel to the knot agent and exit; the tunnel then lives for the life of the agent
 - `-s, --server` / `-t, --token` (or `KNOT_SERVER` / `KNOT_TOKEN`): target another knot server instead of the space's own, in foreground or daemon mode — the token must be valid on that server. `--tunnel-server` / `--tunnel-token` are accepted as synonyms, matching `knot space tunnel`
 - `-a, --alias`: use a `client.connection.<alias>` entry from the config file as the target server, in foreground or daemon mode (must be given explicitly — the `default` alias is not consulted implicitly inside a space). `--tunnel-alias` is accepted as a synonym
+- `--tls-skip-verify` (default `true`): skip TLS verification when talking to that server
+- `--port-tls-name`: for `https`, the TLS server name to present to the local port
+- `--port-tls-skip-verify` (default `true`): for `https`, accept a self-signed certificate on the local port
 
 ```shell
 knot tunnel http 8080 myapp
@@ -291,6 +296,16 @@ The [`knot file`](knot.md#knot-file) commands are built into the agent, so insid
 ```shell
 knot file copy configs:app/settings.toml ~/.config/app/settings.toml
 knot file copy -r ./build artifacts:builds/$(date +%F)/
+```
+
+---
+
+## `knot secret` 
+
+Read one of the space owner's own [personal secrets](../../knot-docs/variables/personal-secrets.md) from 1Password and write its value to stdout. `--no-newline` leaves out the newline after the value.
+
+```shell
+knot secret get <op://vault/item/field> [--no-newline]
 ```
 
 ---

@@ -121,7 +121,7 @@ Whitespace around entries is trimmed. No leading or middle wildcards in v1.
 
 - Events are zone-local — they stay in the zone the space runs in.
 - At-least-once delivery — consumers should dedup via the event UUID (`X-Knot-Event-Id` header for webhooks, `knot.event.id()` for scripts).
-- Per-sink delivery is in-order, one at a time.
+- Order is not guaranteed: deliveries to one sink can overlap, and a retried event can arrive after later ones.
 - Each sink has a bounded queue (100 events). When full, new matching events are dropped for that sink.
 - Dropped events are logged and an audit entry is written.
 - Three delivery attempts with 5s / 15s backoff on failure.

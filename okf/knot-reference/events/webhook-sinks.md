@@ -111,9 +111,9 @@ Who or what triggered the event. For a custom event raised through the API, that
 
 | Variable | Description |
 |----------|-------------|
-| `${{ .actor.id }}` | Actor ID (user ID, or empty for system) |
-| `${{ .actor.username }}` | Actor username |
-| `${{ .actor.kind }}` | `User`, `System`, or `MCP` |
+| `${{ .actor.id }}` | User ID of whoever raised the event, or of the space's owner for system events |
+| `${{ .actor.username }}` | Actor username, empty for system events |
+| `${{ .actor.kind }}` | `User` for custom events, `System` for system events |
 
 ### `.custom`
 
@@ -132,7 +132,7 @@ For example, if your template defines custom fields `GITHUB_REPO` and `DEPLOY_EN
 }
 ```
 
-Fields that are defined on the template but not set on the space render as empty strings. See [Custom Variables](../../knot-docs/variables/custom-variables.md) for how to define custom fields on templates.
+A field saved blank renders as an empty string; one the space has no value for renders as `<no value>`. See [Custom Variables](../../knot-docs/variables/custom-variables.md) for how to define custom fields on templates.
 
 ---
 

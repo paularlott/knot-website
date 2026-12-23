@@ -10,6 +10,8 @@ An `html` column renders exactly what its handler returns, raw. This is the one 
 
 ```python
 def col_clock(request):
+    import time
+
     now = time.now()
     return {"html": f"""
 <div class="kp-card kp-flex">

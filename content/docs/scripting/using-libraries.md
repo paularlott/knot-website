@@ -16,7 +16,7 @@ The `knot.*` namespace provides libraries for interacting with Knot from scripts
 | Context | Configuration | Authentication |
 |---------|---------------|----------------|
 | **Built-in** | None required | Automatic (context token) |
-| **Knot CLI** | None required | Uses `~/.knot/config` |
+| **`knot run-script`** | None required | Automatic (agent in the space) |
 | **Scriptling + knot plugin** | None required | Automatic (agent in a space, `knot connect` config on the desktop) |
 | **Scriptling in a space** | Packages via the agent | Automatic (agent `/connect`) |
 | **External Scriptling** | `knot.apiclient` required | Manual (env vars or explicit) |
@@ -38,6 +38,8 @@ for s in spaces:
 
 Serving (JSON-RPC, HTTP, MCP) and the interactive REPL run on the real Scriptling CLI in the space — see below.
 
+Server-side scripts (MCP tools and event sinks) can also read the server's secret providers {{< pro-badge >}}:
+
 ```python
 import scriptling.secret as secret
 
@@ -48,9 +50,9 @@ No configuration is needed — the library uses the execution context for authen
 
 ---
 
-## Knot CLI
+## knot run-script
 
-When running scripts locally with the Knot CLI, the `knot.*` libraries make API calls automatically using the token from `~/.knot/config`:
+Inside a space, `knot run-script` runs a local file or a stored script, and the `knot.*` libraries use the connection from the space's agent:
 
 ```bash
 knot run-script myscript.py

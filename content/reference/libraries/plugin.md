@@ -25,17 +25,17 @@ The `knot.plugin` library calls a plugin's **declared** handlers — the `[[tool
 | Function | Description |
 |----------|-------------|
 | `call(plugin, handler, params=None, method="GET")` | Call a plugin's declared handler as the requesting user. `params` (a dict) become the query string for `GET`, the default. Returns the handler's JSON answer converted to Scriptling values (normally a dict). |
-| `call(plugin, handler, params, method="POST")` | POST variant: `params` travel as a JSON body, for handlers that branch on `request.method`. `method` must be `GET` or `POST`. |
+| `call(plugin, handler, params, method="POST")` | POST variant: `params` travel as a JSON body, for handlers that branch on `request["method"]`. `method` must be `GET` or `POST`. |
 
 `params` and `method` may be passed positionally or by keyword; any other keyword argument raises an error.
 
-Errors raise: `permission denied` when the requesting user fails the declaration's gate, `not addressable` for a handler without a `[[tool.knot.handlers]]` declaration (or an unknown plugin), and the handler's own failure otherwise. The called handler runs with the full dispatch context — `params`, `request` and the `user` global — so it can self-check exactly as a page handler does.
+Errors raise: `permission denied` when the requesting user fails the declaration's gate, `not addressable` for a handler without a `[[tool.knot.handlers]]` declaration (or an unknown plugin), and the handler's own failure otherwise. The called handler gets the usual [`request` argument](/docs/plugins/writing-plugins/scriptling/#the-request-argument) and `knot.identity`, so it can self-check exactly as a page handler does.
 
 ```python
 import knot.plugin as kp
 
 result = kp.call("metrics", "export_all", {"range": "1h"})
-# Submit-style handler (branches on request.method):
+# Submit-style handler (branches on request["method"]):
 result = kp.call("metrics", "submit", {"range": "1h"}, method="POST")
 ```
 

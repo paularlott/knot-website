@@ -13,7 +13,7 @@ SSH access allows you to securely connect to your spaces for advanced management
 ## Adding Authorized SSH Keys
 
 1. Click your username in the top-right corner of the web interface and select **`My Profile`**.
-2. Paste your public SSH key into the **`SSH Authorized Keys`** field and click **`Update`**.
+2. Paste your public SSH key into the **`SSH Authorized Keys`** field and click **`Save`**.
    - You can add multiple public keys by placing each key on its own line.
    - All listed keys will be used for your SSH-enabled spaces, enabling passwordless authentication from any matching private key.
 3. Alternatively, automatically fetch your public keys from GitHub by entering your GitHub username in the **`GitHub Username`** field.
