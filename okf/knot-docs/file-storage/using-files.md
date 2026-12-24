@@ -332,14 +332,23 @@ knot file rm -r configs:.snapshots             # delete every snapshot in the bu
 
 ### Restoring
 
-Restoring puts the folder back exactly as it was: changed and deleted files come back, and files added since are removed. knot first takes a snapshot of the folder as it is now, so you can undo a restore by restoring that one. If someone changes a file while the restore is running, their version is left alone, and the result says how many were.
+Restoring a whole snapshot puts the folder back exactly as it was: changed and deleted files come back, and files added since are removed. knot first takes a snapshot of the folder as it is now, so you can undo a restore by restoring that one. If someone changes a file while the restore is running, their version is left alone, and the result says how many were.
 
 Anything that [syncs](#syncing-a-directory) the folder gets the restored files too. If its two-way sync is [holding files back](#safety) because the bucket was emptied, it uploads the ones the snapshot doesn't have shortly after the restore, and keeps its own version of any that differ beside the restored one.
 
-To get back only some files, copy them out of the snapshot:
+#### One file or folder
+
+To put back just a file or a folder, browse the snapshot on the Files page and use **Restore** on its row. It's copied back to where it came from:
+
+- Only what differs is copied, and files added since the snapshot stay.
+- You're asked first, and told how many files there now would be replaced. Unlike restoring a whole snapshot, those **aren't kept**: use **Take snapshot** on the folder's row first if you may want them.
+- A file someone changes while the restore is running is left alone, and you're told.
+
+From the command line, copy it out of the snapshot. This replaces what's there without asking:
 
 ```shell
-knot file copy configs:.snapshots/app/2026-12-24T020000Z-u3f9a1c/settings.toml configs:app/
+knot file copy configs:.snapshots/app/2026-12-24T020000Z-u3f9a1c/settings.toml configs:app/settings.toml
+knot file copy -r configs:.snapshots/app/2026-12-24T020000Z-u3f9a1c/themes/ configs:app/themes/
 ```
 
 ### Schedules
