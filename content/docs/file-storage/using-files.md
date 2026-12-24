@@ -102,7 +102,7 @@ knot file sync ./site configs:site --delete        # also remove files at the de
 knot file sync configs:site ./site -n              # dry run: show what would change
 ```
 
-Modification times and modes are kept in every direction, and a file whose mode alone changed, after a `chmod`, has just its mode updated, without its content being sent again. Folders are synced too, empty ones included, with their modes (see [Folders](#folders)). `--delete` removes files and folders at the destination that aren't in the source; a local folder is only removed once it is empty. Between buckets only the files whose content differs are copied, with no data transferred, and folders in the same bucket that overlap are refused. `sync` takes folders, not wildcards. A file renamed or copied locally isn't uploaded again when the bucket already has its content: it is copied on the server, or, if the old file was deleted within the last hour, its content is reused.
+Modification times and modes are kept in every direction, and a file whose mode alone changed, after a `chmod`, has just its mode updated, without its content being sent again. Folders are synced too, empty ones included, with their modes (see [Folders](#folders)). `--delete` removes files and folders at the destination that aren't in the source; a local folder is only removed once it is empty. Between buckets only the files whose content differs are copied, with no data transferred, and folders in the same bucket that overlap are refused. A [snapshot](#working-with-files)'s own manifest is left out, so syncing a folder from a snapshot restores just its files. `sync` takes folders, not wildcards. A file renamed or copied locally isn't uploaded again when the bucket already has its content: it is copied on the server, or, if the old file was deleted within the last hour, its content is reused.
 
 #### Keeping a directory in sync
 
@@ -184,7 +184,9 @@ A continual (`--watch`) or two-way sync also leaves out version control folders 
 
 #### Safety
 
-- **Mass deletions.** A pass that would delete more than half of a side's files (when that's more than 10), or everything because the other side came up empty — a directory not mounted, a share withdrawn — is refused, and a single sync then changes nothing. While watching, the deletions are held back with a warning and everything else carries on. Give `--allow-mass-delete` when you do mean it.
+- **Mass deletions.** A sync that would delete more than half of a side's files (when that's more than 10), or everything because the other side came up empty — a directory not mounted, a share withdrawn — is refused, and a single sync then changes nothing. Give `--allow-mass-delete` when you do mean it.
+
+  While watching, more than 10 deletions at once wait until they stop coming for 2 seconds, or for a minute at most, so a large deletion is judged as a whole. If it is refused, only the deletions are held back, with a warning, and everything else carries on. A refused deletion goes ahead if enough files are put back to bring it under the limit. A slow deletion, a few files at a time, goes through.
 - **Case.** Bucket names are case-sensitive. On a file system that ignores case (macOS and Windows by default) two bucket files whose names differ only in case can't both be stored, so the second is skipped with a warning rather than written over the first, and a local file spelled differently from the bucket's is treated as the same file.
 - `--dry-run` shows what a single pass would do; it can't be combined with `--watch`.
 
@@ -234,7 +236,41 @@ knot file sync-project stop foo          # stop it and forget it; what it synced
 
 Scripts in a space do the same with [`knot.files.sync`](/reference/libraries/files/#knotfilessync), giving the project as a dict or as TOML.
 
-**Stopping.** Before a space is stopped, restarted or deleted, the server has its agent send the local changes its projects have not sent yet, waiting up to 30 seconds, so an edit saved just before is kept. A project stopped with `stop`, or `run` interrupted with Ctrl+C, sends them too, for up to 5 seconds. If the space's agent or the server goes down, the changes stay where they were made and are sent when both are back; a space whose container is gone loses only what changed in it while its agent was down.
+**Stopping.** Before a space is stopped, restarted or deleted, the server has its agent send the local changes its projects have not sent yet, waiting up to 30 seconds, so an edit saved just before is kept. The space stops when that time is up, whether or not everything was sent. A project stopped with `stop`, or `run` interrupted with Ctrl+C, sends them too, for up to 5 seconds. If the space's agent or the server goes down, the changes stay where they were made and are sent when both are back, as long as the space's container is still there.
+
+#### Keep unsent changes on a volume
+
+A container space's own files go when it stops, so with sync alone the bucket holds the only lasting copy, and a change that hasn't reached it is lost.
+
+{{< tip "warning" >}}
+**Sync alone can lose recent changes.** Put the synced folder on a persistent volume as well if losing them matters.
+{{< /tip >}}
+
+With sync alone, a container space loses:
+
+- changes that couldn't be sent within 30 seconds of a stop, restart or delete, for example because the space couldn't reach the server
+- changes not yet sent when the container or the agent crashes, or when knot restarts a space it has lost contact with
+- changes made while the server was down, if it comes back as a new major or minor version, as knot then restarts the space without sending them first
+- files the sync [leaves out](#what-is-left-out), which are never in the bucket, `.git` included unless you set `no_default_excludes`
+
+With a persistent volume the files are still there at the next start, and the sync sends what the bucket is missing. Put the home directory on the volume, not just the synced folder: the sync keeps its record of what both sides last agreed on in `~/.config/knot/sync`. Without that record, files deleted from the bucket while the space was stopped come back, and files that differ are kept both ways.
+
+```yaml
+# Volumes
+volumes:
+  ${{ .space.id }}-home:
+sync:
+  - local: ~/src
+    remote: code:projects/${{ .space.name }}/
+```
+
+```yaml
+# Container specification
+volumes:
+  - ${{ .space.id }}-home:/home
+```
+
+A volume isn't a backup: a deletion still reaches the bucket, and deleting the space deletes its volumes. KVM spaces keep their disk when they stop, so they need no volume for this.
 
 One job failing, its snapshot's source missing for example, leaves the rest running; a watching job that stops is started again, waiting longer each time up to a minute. A project syncing a directory another project syncs, or one inside it, is refused. The agent keeps the projects it was given in `~/.knot/sync-projects`, and syncs as the space's processes do, with the space owner's access.
 

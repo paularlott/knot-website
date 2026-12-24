@@ -155,7 +155,7 @@ Templates can define one or more volumes or managed host paths. These storage re
 Deleting a space will destroy its volumes and all data stored on them.
 
 
-To keep a space's files beyond the space, add a `sync` block to the volumes: jobs that sync folders of the space with [file storage](../file-storage.md) buckets, which a new space gets back. See [sync projects](../file-storage/using-files.md#sync-projects).
+To keep a space's files beyond the space, add a `sync` block to the volumes: jobs that sync folders of the space with [file storage](../file-storage.md) buckets, which a new space gets back. See [sync projects](../file-storage/using-files.md#sync-projects). With sync alone, changes that haven't reached the bucket are lost when the space stops: [use a volume as well](../file-storage/using-files.md#keep-unsent-changes-on-a-volume) if that matters.
 
 #### Renaming Spaces and Users
 

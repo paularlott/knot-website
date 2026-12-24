@@ -79,7 +79,7 @@ volumes:
 
 ### **sync**
 
-A template's volumes can hold a `sync` block: a list of sync jobs that every space made from the template runs, keeping folders of the space in step with [file storage](../../file-storage.md) buckets, so a space can be deleted and made again with its files back. See [sync projects](../../file-storage/using-files.md#sync-projects).
+A template's volumes can hold a `sync` block: a list of sync jobs that every space made from the template runs, keeping folders of the space in step with [file storage](../../file-storage.md) buckets, so a space can be deleted and made again with its files back. See [sync projects](../../file-storage/using-files.md#sync-projects). With sync alone, changes that haven't reached the bucket are lost when the space stops: [use a volume as well](../../file-storage/using-files.md#keep-unsent-changes-on-a-volume) if that matters.
 
 ```yaml
 volumes:
