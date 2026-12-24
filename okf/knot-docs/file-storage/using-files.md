@@ -24,12 +24,13 @@ type: Guide
 - **Upload files** or **Upload folder**, or drag files and folders onto the list; progress is shown per file.
 - **Download** any file, or **View**/**Edit** text files up to 1 MB in place. The editor highlights the language it recognises from the file name, including Markdown, YAML, TOML, JSON, PHP, Python, shell, JavaScript, HTML, CSS, XML, INI, SQL, Go, Dockerfile and HCL, and a **Language** picker changes it. Ctrl+S or ⌘S saves. Saving is refused if someone else changed the file since you opened it, so no change is silently lost.
 - **New file** creates a text file, with `/` in the name for folders.
+- **Take snapshot** keeps the folder, or the whole bucket, as it is now, so you can go back to it: see [Snapshots](#snapshots).
 - **Rename or move** a file, or a folder with everything in it: the dialog takes the new path in the bucket, so changing just the name renames it and adding folders (`archive/2026/report.txt`) moves it, creating the folders if they don't exist. Or drag a row onto a folder, or onto a part of the path above the list, to move it there. Moves happen on the server without transferring any content, and are refused rather than replacing an existing file. Files can't be moved between buckets here; use [`knot file mv`](#working-with-files).
 - **Delete** files, or a folder and everything in it.
 
 
 
-As the owner with **Share Buckets**, **Share** lists who has access, changes each grant between read only and read & write, removes grants and adds users, groups or all users. As the owner with **Transfer Buckets**, **Transfer** gives the bucket to another user and shows the name it will have. File storage managers can share and transfer any bucket and tick **Show all buckets** to see every bucket. Users with read-only access see only View and Download.
+As the owner with **Share Buckets**, **Share** lists who has access, changes each grant between read only and read & write, removes grants and adds users, groups or all users. As the owner with **Transfer Buckets**, **Transfer** gives the bucket to another user and shows the name it will have. File storage managers can share and transfer any bucket and tick **Show all buckets** to see every bucket. Users with read-only access can view and download files, and list and browse snapshots.
 
 The page is keyboard and screen reader friendly and uses nothing from outside the knot server.
 
@@ -62,7 +63,7 @@ knot file move configs:app/old.toml configs:app/new.toml # rename (alias: mv)
 knot file mv configs:app/new.toml configs:archive/       # move into a folder, keeping the name
 knot file mv configs:app configs:app-2026                # a folder, with everything in it
 
-knot file snapshot configs:app/ backups:app/2026-11-06/ # a folder as it is at one moment
+knot file snapshot configs:app/                # keep the folder as it is now, to go back to
 
 knot file cat configs:app/a.toml configs:app/b.toml   # several files to stdout, one after another
 
@@ -85,9 +86,9 @@ knot file usage                                # usage against your quota
 
 `move` (`mv`) renames or moves files and folders, with the same `bucket:path` arguments. A destination ending in `/`, or naming an existing folder, takes the sources into it and keeps their names; otherwise it is the new name, which needs a single source. Several sources and quoted wildcards (`'configs:logs/*.log'`) work as with `copy`, and a folder moves with everything below it. Within a bucket the move happens on the server and transfers no content, however large the files. Between buckets the files are copied on the server and then removed from the source, and you need write access to both. A move that would replace an existing file is refused before anything changes, unless `--overwrite` (`-f`) is given.
 
-`snapshot` copies a folder and everything below it to a new folder, in the same bucket or another, as the folder was at one moment: every file is read at once on the server, so however much is being written to the folder, the copy never holds some files older or newer than the rest, as a `copy -r` made a file at a time can. `bucket:` is the whole bucket. Like a copy between buckets it transfers no content, and the destination bucket's owner is charged for every file. The new folder must not exist; its files appear over a moment, and the snapshot is complete once its manifest, `.knot-snapshot.json`, which records where and when it was taken, is there. A snapshot that fails part way takes away what it wrote. It holds what the server holds, so writes still being saved over [NFS](nfs.md) or by a `sync` are not in it until they reach the server.
+`snapshot` takes a snapshot of a folder, or of a whole bucket, to go back to later: see [Snapshots](#snapshots).
 
-`rm` takes several paths and wildcards the same way: `knot file rm 'configs:logs/*.tmp' configs:old.txt`. A folder, or `bucket:`, needs `-r`, which deletes every file below it (the bucket itself stays; see `knot file bucket delete`). A path that matches nothing deletes nothing.
+`rm` takes several paths and wildcards the same way: `knot file rm 'configs:logs/*.tmp' configs:old.txt`. A folder, or `bucket:`, needs `-r`, which deletes every file below it (the bucket itself stays, and so do its [snapshots](#snapshots); see `knot file bucket delete`). A path that matches nothing deletes nothing.
 
 Uploads record the file's modification time and mode (its permission bits) and downloads restore them, so a script copied up and back stays executable. A file stored before modes were kept has none, and is downloaded readable by others (0644), or keeps the mode of the file it replaces. Modes are stored as rclone stores them with `--metadata`, so a file shows the same mode through the knot command, the [NFS server](nfs.md) and [S3](s3.md) . On Windows, which has no such modes, none are recorded or restored.
 
@@ -109,7 +110,7 @@ knot file sync ./site configs:site --delete        # also remove files at the de
 knot file sync configs:site ./site -n              # dry run: show what would change
 ```
 
-Modification times and modes are kept in every direction, and a file whose mode alone changed, after a `chmod`, has just its mode updated, without its content being sent again. Folders are synced too, empty ones included, with their modes (see [Folders](#folders)). `--delete` removes files and folders at the destination that aren't in the source; a local folder is only removed once it is empty. Between buckets only the files whose content differs are copied, with no data transferred, and folders in the same bucket that overlap are refused. A [snapshot](#working-with-files)'s own manifest is left out, so syncing a folder from a snapshot restores just its files. `sync` takes folders, not wildcards. A file renamed or copied locally isn't uploaded again when the bucket already has its content: it is copied on the server, or, if the old file was deleted within the last hour, its content is reused.
+Modification times and modes are kept in every direction, and a file whose mode alone changed, after a `chmod`, has just its mode updated, without its content being sent again. Folders are synced too, empty ones included, with their modes (see [Folders](#folders)). `--delete` removes files and folders at the destination that aren't in the source; a local folder is only removed once it is empty. Between buckets only the files whose content differs are copied, with no data transferred, and folders in the same bucket that overlap are refused. A [snapshot](#snapshots)'s own manifest is left out, so syncing a folder from a snapshot restores just its files. `sync` takes folders, not wildcards. A file renamed or copied locally isn't uploaded again when the bucket already has its content: it is copied on the server, or, if the old file was deleted within the last hour, its content is reused.
 
 #### Keeping a directory in sync
 
@@ -191,7 +192,7 @@ A continual (`--watch`) or two-way sync also leaves out version control folders 
 
 #### Safety
 
-- **Deletions.** With `--delete`, every deletion is passed on, however many files go. Take a [snapshot](#working-with-files) first if you may want them back.
+- **Deletions.** With `--delete`, every deletion is passed on, however many files go. Take a [snapshot](#snapshots) first, or have them taken [on a schedule](#schedules), if you may want them back.
 - **An empty side.** A sync that starts with one side empty — a disk not mounted, a mistyped folder — refuses to delete the other side's files, and a single sync then changes nothing. Give `--allow-mass-delete` when you do mean it. While watching, those deletions are held back with a warning until the files return, and everything else carries on. The same happens if the directory is unmounted or replaced while the sync runs, but not if you empty it yourself.
 - **Case.** Bucket names are case-sensitive. On a file system that ignores case (macOS and Windows by default) two bucket files whose names differ only in case can't both be stored, so the second is skipped with a warning rather than written over the first, and a local file spelled differently from the bucket's is treated as the same file.
 - `--dry-run` shows what a single pass would do; it can't be combined with `--watch`.
@@ -223,7 +224,7 @@ allow_mass_delete = false
 
 Each `[[sync]]` table is a job: `local` is the directory (`~` is the home directory of whoever runs it), `remote` the bucket folder. A job is a `knot file sync` of the two: `two-way` as `--two-way`, `download` from the bucket folder and `upload` to it, with `watch` and `delete` on unless set `false`. `exclude` adds to the project's patterns. As with `sync`, watched and two-way jobs also leave out the [default exclusions](#what-is-left-out), version control folders such as `.git` and editor scratch files; `no_default_excludes = true`, for the whole project or one job, syncs everything the `exclude` patterns don't leave out, so a space's repository, history and branches included, comes back with it. `exclude_from` reads more patterns from a file in the directory, such as `.gitignore`, when the job starts, or from the bucket folder when the file has not come down yet; patterns starting `!`, which put files back, are skipped with a warning, and anchored ones (`/build`) match at any depth.
 
-**Starting from a snapshot.** A job with `snapshot` makes its bucket folder a [snapshot](#working-with-files) of that folder when the bucket folder does not exist yet, so each new project starts as a copy of a starter, made on the server without transferring anything. When the folder exists it is synced as it is, so the starter is never copied over work. A folder still being made by a snapshot, by another space starting at the same moment, is waited for until its manifest is there; the manifest itself is never synced into the directory. Snapshots are of a folder, so a job with `snapshot` syncs a folder, not a whole bucket.
+**Starting from a snapshot.** A job with `snapshot` makes its bucket folder a [copy, as at one moment](#copying-a-folder-at-one-moment), of that folder when the bucket folder does not exist yet, so each new project starts as a copy of a starter, made on the server without transferring anything. When the folder exists it is synced as it is, so the starter is never copied over work. A folder still being made by a snapshot, by another space starting at the same moment, is waited for until its manifest is there; the manifest itself is never synced into the directory. Snapshots are of a folder, so a job with `snapshot` syncs a folder, not a whole bucket.
 
 **Running a project.** On the desktop, or anywhere, `run` runs a project until Ctrl+C; jobs that don't watch run once, and it ends once they all have:
 
@@ -292,3 +293,91 @@ sync:
 ```
 
 The agent runs it as the project `template`, which runs for as long as the space does and cannot be stopped from inside it. A space deleted and made again with the same name finds its folder and gets its code back. Spaces made from a template whose spaces may not use file storage report the job as failed, saying why, in `knot file sync-project status`. The block is checked when the template is saved; values made from variables are checked when the space's agent starts.
+
+---
+
+## Snapshots
+
+A snapshot keeps a folder, or a whole bucket, as it was at one moment. However much is being written at the time, it never holds some files older or newer than the rest. Take one before a risky change, or let knot take them on a schedule, and put the folder back if something goes wrong.
+
+
+**Snapshots aren't a backup.** They're kept in the bucket itself, so deleting the bucket deletes them, and losing the server's disk loses them too. See [Backups](operations.md#backups).
+
+
+### From the Files page
+
+- **Take a snapshot** of a bucket from its row, or of a folder from its row or while you're in it.
+- **Snapshots** lists them, newest first: what each is of, when and how it was taken, how many files it holds and their size. From there you can browse one, restore it or delete it.
+- **Schedules**, in the same place, has knot take them for you.
+
+
+
+### From the command line
+
+```shell
+knot file snapshot configs:app/                # a folder
+knot file snapshot configs:                    # the whole bucket
+knot file snapshot list configs:               # every snapshot in the bucket (alias: ls)
+knot file snapshot list configs:app            # those of app/ and the folders in it
+knot file snapshot restore configs:app/2026-12-24T020000Z-u3f9a1c
+knot file snapshot delete configs:app/2026-12-24T020000Z-u3f9a1c   # alias: rm
+
+knot file rm -r configs:.snapshots/app         # delete every snapshot of app/ and the folders in it
+knot file rm -r configs:.snapshots             # delete every snapshot in the bucket
+```
+
+`list` gives each snapshot as `restore` and `delete` take it. `list --json` is for scripts, which can also use the [`knot.files` library](../../knot-reference/libraries/files.md#snapshots), schedules included.
+
+### Restoring
+
+Restoring puts the folder back exactly as it was: changed and deleted files come back, and files added since are removed. knot first takes a snapshot of the folder as it is now, so you can undo a restore by restoring that one. If someone changes a file while the restore is running, their version is left alone, and the result says how many were.
+
+Anything that [syncs](#syncing-a-directory) the folder gets the restored files too. If its sync is [holding deletions back](#safety), copy off any files newer than the snapshot before you restore: files the snapshot doesn't have can be deleted when the sync next starts.
+
+To get back only some files, copy them out of the snapshot:
+
+```shell
+knot file copy configs:.snapshots/app/2026-12-24T020000Z-u3f9a1c/settings.toml configs:app/
+```
+
+### Schedules
+
+A schedule takes a snapshot of one folder, or of the whole bucket, and keeps the newest ones:
+
+| Setting | Choices |
+|---------|---------|
+| How often | Hourly, on the hour. Daily, at 00:00 UTC (the default). Weekly, on Monday at 00:00 UTC |
+| How many to keep | 1 to 168, 7 by default |
+
+- Only scheduled snapshots of that folder are deleted to stay within the number kept. Those people take, and those a restore takes first, stay until someone deletes them.
+- A run is skipped when nothing has changed since the folder's newest snapshot.
+- If the server was down when snapshots were due, it takes one when it's back, not one for each it missed.
+- A bucket can have up to 10 schedules. Removing one keeps the snapshots it took.
+
+### Who can do what
+
+| Action | Who |
+|--------|-----|
+| List, browse and copy files out | Anyone who can read the bucket |
+| Take and restore | Anyone who can write to the bucket |
+| Delete, and set schedules | The bucket's owner and file storage managers |
+
+### Where they're kept
+
+Snapshots are in the bucket's `.snapshots` folder, under the path of the folder they're of: `.snapshots/app/2026-12-24T020000Z-u3f9a1c/`. The name is the time in UTC, with a few characters at the end to keep it unique.
+
+- **It's read-only**, from the Files page, the commands, [NFS](nfs.md) and [S3](s3.md)  alike. You can read files and copy them out, but only change it by taking or deleting a snapshot. A snapshot is deleted whole, never file by file.
+- **It goes when its last snapshot does**, and comes back with the next one, so a schedule brings it back.
+- **Every snapshot counts in full** towards the bucket owner's [quota](operations.md#quotas), even though the server's disk holds content that hasn't changed only once.
+- **A snapshot of the whole bucket leaves out `.snapshots`**, as do syncing, copying or emptying a whole bucket. A sync also leaves out a local folder of that name at the top of the directory. You can sync from a snapshot, but not to one.
+- **It holds what the server holds**: writes still being saved over NFS, or by a sync, aren't in it until they reach the server.
+
+### Copying a folder at one moment
+
+Give `snapshot` a new folder as well to copy a folder there instead, in the same bucket or another:
+
+```shell
+knot file snapshot configs:app/ backups:app/2026-11-06/
+```
+
+This is an ordinary folder that you look after yourself. It isn't listed with the bucket's snapshots, and you can change and delete it. Like a copy between buckets it transfers no content, and the destination bucket's owner is charged for every file. The new folder must not exist. Its files appear over a moment, and it's complete once its manifest, `.knot-snapshot.json`, which records where and when it was taken, is there. If it fails part way, it takes away what it wrote.

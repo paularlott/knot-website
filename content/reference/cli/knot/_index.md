@@ -446,7 +446,10 @@ Work with [file storage](/docs/file-storage/) buckets. A bucket's files are writ
 knot file ls [bucket:[path]] [-r] [--all] [--json]
 knot file copy [-r] <source>... <destination>
 knot file mv [-f|--overwrite] <source>... <destination>
-knot file snapshot <bucket:folder> <bucket:new-folder>
+knot file snapshot <bucket:[path]> [bucket:new-folder]
+knot file snapshot list <bucket:[path]> [--json]
+knot file snapshot restore <bucket:id>
+knot file snapshot delete <bucket:id>
 knot file cat <bucket:path>...
 knot file rm [-r] <bucket:path>...
 knot file sync <source> <destination> [--delete] [-n|--dry-run] [-w|--watch] [--two-way]
@@ -468,10 +471,11 @@ knot file bucket unshare <name> (--user NAME | --group NAME | --all)
 knot file bucket transfer <name> <user> [--force]
 ```
 
-`ls` is also `list`, `copy` is also `cp`, `mv` is also `move` and `rm` is also `delete`.
+`ls` is also `list`, `copy` is also `cp`, `mv` is also `move` and `rm` is also `delete`. `snapshot list` is also `snapshot ls`, and `snapshot delete` is also `snapshot rm`.
 
 - `copy` goes from the sources to the last argument, in the direction the paths imply: local to bucket, bucket to local, or bucket to bucket (on the server, moving no data). `-r` copies directories and bucket folders; their contents go into the destination folder. Several sources, a folder or a wildcard need a destination folder: a bucket path ending in `/` (or `bucket:`), or a local directory. A wildcard (`*`, `?`, `[...]`, and `**` for any number of folders) in a bucket path is quoted: `'bucket:logs/*.log'`. `-` is stdin as the source or stdout as the destination. Files at the destination are replaced. See [Working with Files](/docs/file-storage/using-files/#working-with-files) for the full rules.
 - `mv` renames or moves files and folders: into a destination folder (ending in `/`) keeping the names, or to a new name for a single source. Within a bucket it happens on the server and moves no data; between buckets it copies on the server and then removes the source. It refuses to replace an existing file unless `-f`/`--overwrite` is given.
+- `snapshot` keeps a folder, or the whole bucket (`bucket:`), as it is at one moment, in the bucket's read-only `.snapshots` folder. `snapshot list` shows those of a folder and the folders in it, newest first. `snapshot restore` puts the folder back exactly as it was, after taking a snapshot of it as it is now. `rm -r bucket:.snapshots` deletes every snapshot in the bucket, and `rm -r bucket:.snapshots/path` those of a folder and the folders in it; `rm -r bucket:` leaves them. Only the bucket's owner and file storage managers can delete snapshots. Given a new folder too, `snapshot` copies the folder there instead. See [Snapshots](/docs/file-storage/using-files/#snapshots).
 - Modification times and modes (permission bits) are recorded on upload and restored on download, and kept when copying between buckets. A file with no mode recorded downloads as 0644, or keeps the mode of the file it replaces. Modes are not recorded or restored on Windows.
 - `sync` makes the destination match the source, either side being a local directory or a bucket folder, so it uploads, downloads or copies between buckets as the paths imply. It transfers only files whose size or SHA-256 differ, keeping modification times and modes, and updates just the mode of a file whose mode alone differs. The checksums of local files are kept between runs in the user's configuration directory, or in `--hash-file`; `--delete` removes destination files missing from the source, `-n`/`--dry-run` shows the changes without making them. `-x`/`--exclude` leaves out paths matching a pattern such as `node_modules/` or `*.log` (a trailing `/` matches folders only; repeatable).
 - `sync -w`/`--watch` keeps running and makes each change as it happens, until interrupted. `--two-way` syncs a local directory and a bucket folder both ways: a file changed on both sides since they last matched is kept both ways, the local copy renamed `name.conflict-<host>-<time>`, and deletions pass to the other side only with `--delete` (without it a deleted file is put back from the other side). The state the two sides last agreed on is kept between runs in the user's configuration directory, or in `--state-file` (two-way only). `--watch` and `--two-way` work between a local directory and a bucket folder, not two bucket folders, and `--dry-run` can't be combined with `--watch`.

@@ -129,7 +129,7 @@ A request is from the space when it carries the space's own credential (the agen
 | [`knot restrictions`](../spaces/restrictions.md#what-a-space-is-restricted-to) and `knot.space.restrictions()` | For its own space |
 | `knot agent get-field` and `set-field` | Fields listed in `update_custom_fields` only |
 | `knot event` and `knot.event` | Only with `events: true` |
-| [File storage](../file-storage.md): listing buckets, reading and writing files, copy, move, snapshot, uploads, `knot file sync` | Only the [buckets the owner granted](#granting-buckets), each optionally read-only; none by default |
+| [File storage](../file-storage.md): listing buckets, reading and writing files, copy, move, uploads, `knot file sync`, and listing, taking and restoring [snapshots](../file-storage/using-files.md#snapshots) | Only the [buckets the owner granted](#granting-buckets), each optionally read-only; none by default. Not deleting snapshots or setting schedules |
 | Another space's web port | Only through a [port forward set up from outside](#port-forwards), to exactly that space and port |
 | `/health` and `/api/ping` | Yes |
 

@@ -42,6 +42,7 @@ navSection: docs
 - **Restricted spaces**: a safe place for AI agents to work, with no network except the destinations the template lists, and almost no use of knot from inside. For Docker, Podman and KVM on Linux, and Apple containers on macOS ([docs](/docs/templates/restricted-spaces/))
 - **Shorter web addresses**: open a space's main web port at `<user>--<space>`, without the port number. Star a port in the template to make it the main one ([docs](/docs/spaces/web-server/#web-addresses))
 - **Per-user subdomains**: reach spaces at `<space>.<user>` under the wildcard domain, or one of its own set with `user_domain`, for everyone or for one group, with the `user_subdomains` setting ([docs](/docs/configuration/#space-web-addresses))
+- **Snapshots for file storage**: take a snapshot of a bucket or folder on the Files page, put it back later, or have them taken on a schedule. `knot file snapshot` and scripts can too ([docs](/docs/file-storage/using-files/#snapshots)) {{< experimental-badge >}}
 - **Low disk space warnings**: the server log warns when the disk holding BadgerDB or file storage is nearly full, and a server without enough space to start says so ([docs](/docs/configuration/storage-systems/badgerdb/#disk-space))
 - The template spec wizard suggests the images in the server's cloud image directory for KVM templates ([docs](/docs/configuration/spec-wizard/#kvm-images))
 - Scripts can set a user's shell, timezone, roles and groups when creating them, and a template's schedule
