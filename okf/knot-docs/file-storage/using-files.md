@@ -309,7 +309,7 @@ A snapshot keeps a folder, or a whole bucket, as it was at one moment. However m
 ### From the Files page
 
 - **Take snapshot**, on the row of a bucket or folder, takes one of it.
-- **Snapshots**, on the same row, lists them, newest first: what each is of, when and how it was taken, how many files it holds and their size. From there you can browse one, restore it or delete it.
+- **Snapshots**, on the same row, lists them, newest first: what each is of, when and how it was taken, how many files it holds and their size. From there you can browse one, restore it or delete it. You can also restore one from its row in the bucket's `.snapshots` folder.
 - **Schedules**, in the same place, has knot take them for you.
 
 
