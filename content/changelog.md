@@ -33,6 +33,7 @@ navSection: docs
 - **Anyone who could reach a new leaf server could create its first admin**, until it had synced with its origin server
 - **Stored AI responses (`/v1/responses`) could be read or deleted by other users** of the web assistant who had the ID
 - **People a space was shared with could delete it**; now only its owner, or someone with Manage Spaces, can. Deleting a user or a stack no longer deletes spaces others shared with them
+- API tokens limited to some scopes could still follow every live event (`/api/events`). Now only those with the Files scope can, and they get file storage changes only
 - Removing someone from a shared space now takes away their SSH keys and closes their open connections to it
 - Single sign-on roles and groups can no longer be used to gain permissions {{< pro-badge >}}
 {{< /changelog-item >}}
@@ -72,6 +73,7 @@ navSection: docs
 
 **Storage, databases and clusters**
 - **File storage no longer loses some uploads, or deletes a bucket along with its previous owner**
+- `knot file sync --watch` run inside a space gets changes within a second or so, not up to 15 seconds later
 - BadgerDB and Redis: changes to a space's alternative names take effect, a transfer can't lose the space, and deleting a space no longer breaks its owner's space list days later
 - Redis: signing in works on every server of a cluster, and pools can be created
 - Methods subscribed to events no longer miss some when a cluster's lead server changes

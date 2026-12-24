@@ -58,7 +58,7 @@ Create an API token for the current user.
 
 **Parameters:**
 - `name` (string): Name identifying the token
-- `scopes` (list, optional): Narrows the token to endpoint groups — `"methods"` (`/api/methods*`), `"mcp"` (`/mcp`) and `"tunnels"` (`/tunnel/*` and `/api/tunnels*`: create, list and delete tunnels only), `"files"` (`/api/files*`, and on Knot Pro the S3 endpoint with the token as the secret key) and `"backup"` (`/api/backup*` and `/api/restore*` only, for a token left in a backup job). Every scoped token can also read its own identity at `/api/users/whoami`. Empty or omitted means full access.
+- `scopes` (list, optional): Narrows the token to endpoint groups — `"methods"` (`/api/methods*`), `"mcp"` (`/mcp`) and `"tunnels"` (`/tunnel/*` and `/api/tunnels*`: create, list and delete tunnels only), `"files"` (`/api/files*`, file storage changes from `/api/events`, and on Knot Pro the S3 endpoint with the token as the secret key) and `"backup"` (`/api/backup*` and `/api/restore*` only, for a token left in a backup job). Every scoped token can also read its own identity at `/api/users/whoami`. Empty or omitted means full access.
 
 **Returns:** `string` - The new token's value (the bearer key) — pass it to clients, e.g. [`space.tunnel_start(..., token=...)`](space.md#tunnel_startspace-protocol-port-name-server-token) or a pipeline's `knot tunnel --token`.
 
