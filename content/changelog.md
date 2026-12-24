@@ -50,6 +50,7 @@ navSection: docs
 {{< changelog-item "changed" >}}
 - Anyone can add their own HTTP MCP servers. One that runs a command needs an admin, or any user on a leaf node ([docs](/docs/ai/mcp-remote/))
 - BadgerDB uses less disk space, and no longer reserves more than 2 GB for its files
+- `knot file sync --delete` passes on every deletion, even when most of the files go. It still refuses when one side starts out empty, such as a disk that isn't mounted ([docs](/docs/file-storage/using-files/#safety))
 - Removing a Docker or Podman space's container also removes its anonymous volumes, such as an image's `VOLUME`; named volumes are kept
 - Two groups can't have the same name
 - In a template, a comment straight after a quoted value (`'x'#note`) is now an error: put a space before the `#`
@@ -74,8 +75,7 @@ navSection: docs
 **Storage, databases and clusters**
 - **File storage no longer loses some uploads, or deletes a bucket along with its previous owner**
 - `knot file sync --watch` run inside a space gets changes within a second or so, not up to 15 seconds later
-- **`knot file sync` between two buckets follows `--exclude`, and refuses to delete most of the destination**. Before, `--delete` removed files you had excluded ([docs](/docs/file-storage/using-files/#safety))
-- `knot file sync --watch` checks a large deletion as a whole, rather than stopping part way through it
+- **`knot file sync` between two buckets follows `--exclude`**. Before, excluded files were copied, and `--delete` removed them
 - BadgerDB and Redis: changes to a space's alternative names take effect, a transfer can't lose the space, and deleting a space no longer breaks its owner's space list days later
 - Redis: signing in works on every server of a cluster, and pools can be created
 - Methods subscribed to events no longer miss some when a cluster's lead server changes

@@ -191,9 +191,8 @@ A continual (`--watch`) or two-way sync also leaves out version control folders 
 
 #### Safety
 
-- **Mass deletions.** A sync that would delete more than half of a side's files (when that's more than 10), or everything because the other side came up empty — a directory not mounted, a share withdrawn — is refused, and a single sync then changes nothing. Give `--allow-mass-delete` when you do mean it.
-
-  While watching, more than 10 deletions at once wait until they stop coming for 2 seconds, or for a minute at most, so a large deletion is judged as a whole. If it is refused, only the deletions are held back, with a warning, and everything else carries on. A refused deletion goes ahead if enough files are put back to bring it under the limit. A slow deletion, a few files at a time, goes through.
+- **Deletions.** With `--delete`, every deletion is passed on, however many files go. Take a [snapshot](#working-with-files) first if you may want them back.
+- **An empty side.** A sync that starts with one side empty — a disk not mounted, a mistyped folder — refuses to delete the other side's files, and a single sync then changes nothing. Give `--allow-mass-delete` when you do mean it. While watching, those deletions are held back with a warning until the files return, and everything else carries on. The same happens if the directory is unmounted or replaced while the sync runs, but not if you empty it yourself.
 - **Case.** Bucket names are case-sensitive. On a file system that ignores case (macOS and Windows by default) two bucket files whose names differ only in case can't both be stored, so the second is skipped with a warning rather than written over the first, and a local file spelled differently from the bucket's is treated as the same file.
 - `--dry-run` shows what a single pass would do; it can't be combined with `--watch`.
 
