@@ -193,8 +193,9 @@ A continual (`--watch`) or two-way sync also leaves out version control folders 
 #### Safety
 
 - **Deletions.** With `--delete`, every deletion is passed on, however many files go. Take a [snapshot](#snapshots) first, or have them taken [on a schedule](#schedules), if you may want them back.
-- **An empty side.** A sync that starts with one side empty — a disk not mounted, a mistyped folder — refuses to delete the other side's files, and a single sync then changes nothing. Give `--allow-mass-delete` when you do mean it. While watching, those deletions are held back with a warning until the files return, and everything else carries on. The same happens if the directory is unmounted or replaced while the sync runs, but not if you empty it yourself.
-- **An emptied bucket.** A two-way sync that starts and finds its bucket folder empty keeps your local files, neither deleting nor uploading them, however often it restarts. Once someone puts files back, by restoring a snapshot for example, and nothing there has changed for 30 seconds, it uploads the local files the bucket still lacks. This doesn't cover a bucket emptied while the sync is running, or one that already has some files back when the sync starts: those deletions are passed on.
+- **An empty side.** A sync that starts with one side empty — a disk not mounted, a mistyped folder, an emptied bucket — refuses to delete the other side's files, and a single sync then changes nothing. Give `--allow-mass-delete` when you do mean it. While watching, those deletions are held back with a warning, and everything else carries on. The same happens if the directory is unmounted or replaced while the sync runs, but not if you empty it yourself.
+- **Putting files back.** After that, a two-way sync remembers the files it kept, however often it restarts. Once someone puts files back in the empty side, by restoring a snapshot for example, and nothing there has changed for 30 seconds, it copies across the ones still missing. If a file comes back with different content, both versions are kept: the one put back has the name, and the other is beside it as `name.conflict-<host>-<time>.ext`.
+- **What that doesn't cover.** Files are still deleted if a side is emptied while the sync is running, or was already partly refilled when the sync starts.
 - **Case.** Bucket names are case-sensitive. On a file system that ignores case (macOS and Windows by default) two bucket files whose names differ only in case can't both be stored, so the second is skipped with a warning rather than written over the first, and a local file spelled differently from the bucket's is treated as the same file.
 - `--dry-run` shows what a single pass would do; it can't be combined with `--watch`.
 
@@ -333,7 +334,7 @@ knot file rm -r configs:.snapshots             # delete every snapshot in the bu
 
 Restoring puts the folder back exactly as it was: changed and deleted files come back, and files added since are removed. knot first takes a snapshot of the folder as it is now, so you can undo a restore by restoring that one. If someone changes a file while the restore is running, their version is left alone, and the result says how many were.
 
-Anything that [syncs](#syncing-a-directory) the folder gets the restored files too. If its two-way sync is [holding files back](#safety) because the bucket was emptied, it uploads the ones the snapshot doesn't have shortly after the restore. A file the snapshot does have goes back to the snapshot's version, so copy off any newer edits you want to keep first.
+Anything that [syncs](#syncing-a-directory) the folder gets the restored files too. If its two-way sync is [holding files back](#safety) because the bucket was emptied, it uploads the ones the snapshot doesn't have shortly after the restore, and keeps its own version of any that differ beside the restored one.
 
 To get back only some files, copy them out of the snapshot:
 
