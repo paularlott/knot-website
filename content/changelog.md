@@ -67,7 +67,7 @@ navSection: docs
 **Spaces**
 - **Renaming or transferring a space, or changing a username, no longer loses its volumes**
 - **Spaces that were running when a server restarts start again by themselves**, with their files kept. Podman and KVM spaces used to stay down ([docs](/docs/spaces/managing/#after-a-server-restart))
-- Deleting a running space also deletes its volumes. Before, they were left behind
+- Deleting a user also deletes the volumes of any of their spaces that are running. Before, they were left behind
 - Fix an occasional server crash as a space connects
 - An SSH private key you put in a space yourself is no longer replaced or deleted
 - Space and pool names work whatever their capital letters
