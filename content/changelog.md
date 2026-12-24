@@ -55,7 +55,7 @@ navSection: docs
 - Removing a Docker or Podman space's container also removes its anonymous volumes, such as an image's `VOLUME`; named volumes are kept
 - Two groups can't have the same name
 - In a template, a comment straight after a quoted value (`'x'#note`) is now an error: put a space before the `#`
-- Update to scriptling v0.46.2 and xterm.js 6
+- Update to scriptling v0.46.2, xterm.js 6 and go-nfs v0.1.1
 {{< /changelog-item >}}
 
 {{< changelog-item "fixed" >}}
@@ -75,6 +75,9 @@ navSection: docs
 
 **Storage, databases and clusters**
 - **File storage no longer loses some uploads, or deletes a bucket along with its previous owner**
+- **Two-way `knot file sync` waits while its folder's disk isn't mounted**, so old files no longer replace newer ones in the bucket when the disk is back ([docs](/docs/file-storage/using-files/#safety))
+- Sync starts again within seconds of the server coming back, usually, not up to a minute later
+- NFS: a faulty or greedy client can no longer make `knot nfs-server` use large amounts of memory, and macOS `._` files no longer show for a moment in listings
 - `knot file sync --watch` run inside a space gets changes within a second or so, not up to 15 seconds later
 - **`knot file sync` between two buckets follows `--exclude`**. Before, excluded files were copied, and `--delete` removed them
 - BadgerDB and Redis: changes to a space's alternative names take effect, a transfer can't lose the space, and deleting a space no longer breaks its owner's space list days later

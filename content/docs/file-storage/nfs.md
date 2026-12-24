@@ -195,9 +195,16 @@ Changes made elsewhere, through the web interface, `knot file`, S3 or another `k
 | Ports | one (`port`) | the same port for mounting (`mountport`) |
 | Locks (`flock`, `fcntl`) | yes, between clients of the same `knot nfs-server` | only within one client (`nolock`) |
 | Mount a single bucket or folder | yes, by path | yes, by path |
-| macOS | preferred | supported |
+| macOS | recommended | supported, but see below |
+| Hard links | no | no |
 
-Use NFSv4 unless a client only speaks NFSv3. On Linux, an `flock` on an NFS mount is taken as an `fcntl` lock on the whole file, so an exclusive one needs the file open for writing.
+Use NFSv4 unless a client only speaks NFSv3.
+
+{{< tip "warning" >}}
+On a Mac, use NFSv4 for files that others change while you read them. When a file is replaced by a longer one just as it's being read, macOS's own NFSv3 client can hand a program a few zero bytes in the middle of it, once. The stored file is right, and the next read is too. NFSv4, and Linux with either version, don't do this.
+{{< /tip >}}
+
+On Linux, an `flock` on an NFS mount is taken as an `fcntl` lock on the whole file, so an exclusive one needs the file open for writing.
 
 ---
 
