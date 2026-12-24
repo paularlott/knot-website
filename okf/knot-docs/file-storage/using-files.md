@@ -24,7 +24,7 @@ type: Guide
 - **Upload files** or **Upload folder**, or drag files and folders onto the list; progress is shown per file.
 - **Download** any file, or **View**/**Edit** text files up to 1 MB in place. The editor highlights the language it recognises from the file name, including Markdown, YAML, TOML, JSON, PHP, Python, shell, JavaScript, HTML, CSS, XML, INI, SQL, Go, Dockerfile and HCL, and a **Language** picker changes it. Ctrl+S or ⌘S saves. Saving is refused if someone else changed the file since you opened it, so no change is silently lost.
 - **New file** creates a text file, with `/` in the name for folders.
-- **Take snapshot** keeps the folder, or the whole bucket, as it is now, so you can go back to it: see [Snapshots](#snapshots).
+- **Take snapshot**, on a folder's row or on a bucket's row in the list of buckets, keeps it as it is now, so you can go back to it. **Snapshots**, beside it, lists the ones taken: see [Snapshots](#snapshots).
 - **Rename or move** a file, or a folder with everything in it: the dialog takes the new path in the bucket, so changing just the name renames it and adding folders (`archive/2026/report.txt`) moves it, creating the folders if they don't exist. Or drag a row onto a folder, or onto a part of the path above the list, to move it there. Moves happen on the server without transferring any content, and are refused rather than replacing an existing file. Files can't be moved between buckets here; use [`knot file mv`](#working-with-files).
 - **Delete** files, or a folder and everything in it.
 
@@ -194,6 +194,7 @@ A continual (`--watch`) or two-way sync also leaves out version control folders 
 
 - **Deletions.** With `--delete`, every deletion is passed on, however many files go. Take a [snapshot](#snapshots) first, or have them taken [on a schedule](#schedules), if you may want them back.
 - **An empty side.** A sync that starts with one side empty — a disk not mounted, a mistyped folder — refuses to delete the other side's files, and a single sync then changes nothing. Give `--allow-mass-delete` when you do mean it. While watching, those deletions are held back with a warning until the files return, and everything else carries on. The same happens if the directory is unmounted or replaced while the sync runs, but not if you empty it yourself.
+- **An emptied bucket.** A two-way sync that starts and finds its bucket folder empty keeps your local files, neither deleting nor uploading them, however often it restarts. Once someone puts files back, by restoring a snapshot for example, and nothing there has changed for 30 seconds, it uploads the local files the bucket still lacks. This doesn't cover a bucket emptied while the sync is running, or one that already has some files back when the sync starts: those deletions are passed on.
 - **Case.** Bucket names are case-sensitive. On a file system that ignores case (macOS and Windows by default) two bucket files whose names differ only in case can't both be stored, so the second is skipped with a warning rather than written over the first, and a local file spelled differently from the bucket's is treated as the same file.
 - `--dry-run` shows what a single pass would do; it can't be combined with `--watch`.
 
@@ -306,8 +307,8 @@ A snapshot keeps a folder, or a whole bucket, as it was at one moment. However m
 
 ### From the Files page
 
-- **Take a snapshot** of a bucket from its row, or of a folder from its row or while you're in it.
-- **Snapshots** lists them, newest first: what each is of, when and how it was taken, how many files it holds and their size. From there you can browse one, restore it or delete it.
+- **Take snapshot**, on the row of a bucket or folder, takes one of it.
+- **Snapshots**, on the same row, lists them, newest first: what each is of, when and how it was taken, how many files it holds and their size. From there you can browse one, restore it or delete it.
 - **Schedules**, in the same place, has knot take them for you.
 
 
@@ -332,7 +333,7 @@ knot file rm -r configs:.snapshots             # delete every snapshot in the bu
 
 Restoring puts the folder back exactly as it was: changed and deleted files come back, and files added since are removed. knot first takes a snapshot of the folder as it is now, so you can undo a restore by restoring that one. If someone changes a file while the restore is running, their version is left alone, and the result says how many were.
 
-Anything that [syncs](#syncing-a-directory) the folder gets the restored files too. If its sync is [holding deletions back](#safety), copy off any files newer than the snapshot before you restore: files the snapshot doesn't have can be deleted when the sync next starts.
+Anything that [syncs](#syncing-a-directory) the folder gets the restored files too. If its two-way sync is [holding files back](#safety) because the bucket was emptied, it uploads the ones the snapshot doesn't have shortly after the restore. A file the snapshot does have goes back to the snapshot's version, so copy off any newer edits you want to keep first.
 
 To get back only some files, copy them out of the snapshot:
 
