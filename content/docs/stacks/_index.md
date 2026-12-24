@@ -39,7 +39,7 @@ Create spaces from a template. Spaces are named with a prefix and grouped under 
 Start all spaces in dependency order. Spaces that depend on others wait for their dependencies to be running first.
 
 **Stop**
-Stop all spaces in reverse dependency order. Dependent spaces are stopped before the spaces they depend on.
+Stop all spaces in a stack, all at the same time.
 
 **Delete**
 Delete all spaces in the stack. Each space and its data are permanently removed.

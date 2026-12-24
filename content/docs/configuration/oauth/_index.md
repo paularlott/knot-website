@@ -459,7 +459,7 @@ When OAuth providers are configured:
 - **Sign-in buttons** for each enabled provider appear on the Knot login page alongside the standard email/password form.
 - On first login via OAuth, Knot either matches the user by email address or creates a new account (if `auto_create_users` is enabled). It matches by email only when the provider says the email is verified, the provider's `link_by_email` isn't off, and the account isn't already linked to a different identity at the same provider. Otherwise the user signs in with their password and links the provider from their profile.
 - Signing in through a provider trusts the provider's own sign-in, including its multi-factor authentication, and skips Knot's password and TOTP. So Knot never matches by email an account that has TOTP set up or is an administrator: the owner signs in with their password and TOTP and links the provider from their profile, after which the provider signs them in.
-- Users can **link** and **unlink** OAuth providers from their profile settings.
+- Users can **link** and **unlink** OAuth providers from their profile settings. You can't unlink your only way to sign in: add a password, a passkey or another provider first.
 - Users created via OAuth are prompted to set a password, unless the provider has [`require_sso`](#requiring-single-sign-on) on.
 - Knot keeps only the provider identity it signs a user in as, never the provider's access or refresh tokens, and doesn't ask for offline access, unless the provider has [`check_interval`](#checking-sign-ins-with-the-provider) set. A sign-in on one server of a zone signs the user in on all of them, through Knot's own session.
 

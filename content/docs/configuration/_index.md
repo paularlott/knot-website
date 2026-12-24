@@ -142,7 +142,7 @@ Detect failed-login bursts, credential spraying and event sink failures over the
 listen = "0.0.0.0:3000"
 listen_agent = "0.0.0.0:3010"
 agent_endpoint = "192.168.1.100:3010"
-url = "http://knot.local:3000"
+url = "https://knot.local:3000"
 wildcard_domain = "*.knot.local:3000"
 encrypt = "<generate with: knot genkey>"
 
@@ -236,7 +236,7 @@ If the [tunnel domain](tunnel-server) is the same as the wildcard domain, the se
 
 ## Server TLS
 
-By default the server serves HTTPS. With no certificate configured it generates a self-signed certificate at startup covering the host in `server.url` and `localhost`; point it at your own certificate for production:
+By default the server serves HTTPS. With no certificate configured it generates a self-signed certificate at startup covering the host in `server.url`, the wildcard domain, the tunnel server's host, `localhost` and `127.0.0.1`; point it at your own certificate for production:
 
 ```toml
 [server.tls]
@@ -256,6 +256,8 @@ When the server runs in desktop mode with the default `http://127.0.0.1:3000` UR
 ### Behind a Reverse Proxy
 
 knot refuses changes and websockets that come from another site's page. Set `server.url` to the address people use, or have the proxy pass `Host` or `X-Forwarded-Host`; otherwise terminals and logs won't open.
+
+With a wildcard domain set, the proxy must pass `Host` on unchanged: knot uses it to find its own pages and spaces.
 
 ---
 

@@ -79,7 +79,7 @@ A bucket's name follows its owner's username. If an administrator changes a user
 knot file bucket create configs
 knot file bucket list
 knot file bucket info configs
-knot file bucket delete configs            # must be empty
+knot file bucket delete configs            # must be empty, with no snapshots
 knot file bucket delete configs --force    # deletes its files too
 ```
 

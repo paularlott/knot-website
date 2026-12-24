@@ -149,4 +149,6 @@ restrictions:
 
 Entries are `host:port`, `*.domain:port` or an IP literal with a port; see [allow entries](/docs/templates/restricted-spaces/#allow-entries). A restricted spec can't set `network`, `ports`, `dns` or `add_host`, and an Apple container can't have a volume at `/tmp`. Restricted spaces run with Docker and Podman on a Linux server with the runtime on a local unix socket, and Apple containers on a macOS server.
 
+Put a space before a `#` comment: `'x' #note`, not `'x'#note`, which is an error.
+
 A key the specification doesn't have is an error (`unknown field "<name>"`), and the template can't be saved.

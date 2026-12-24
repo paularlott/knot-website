@@ -88,7 +88,7 @@ A stack is a deployed instance — a group of spaces that share a stack name, ty
 | `list_stacks` | List stack instances by grouping spaces with the same stack name. | On-demand |
 | `create_stack` | Instantiate a stack from a stack definition: creates the spaces, wires up dependencies, and applies port forwards. | On-demand |
 | `start_stack` | Start all spaces in a stack in dependency order. | On-demand |
-| `stop_stack` | Stop all spaces in a stack in reverse dependency order. | On-demand |
+| `stop_stack` | Stop all spaces in a stack, all at the same time. | On-demand |
 | `restart_stack` | Restart all spaces in a stack. | On-demand |
 | `delete_stack` | Delete all spaces in a stack. Running spaces must be stopped first; the server checks every space before deleting any, so the call is all-or-nothing. | On-demand |
 
@@ -119,7 +119,7 @@ Operations that execute inside a running space. `list_scripts` is the discovery 
 |------|-------------|------------|
 | `list_scripts` | List active scripts available to run via `run_space_script`. Filters to the current zone and the caller's groups. | On-demand |
 | `run_command` | Execute a command in a running space. Returns its `output`, `success` and `exit_code`, plus `error` when it fails; a failed command's output is returned too. Each of `arguments` reaches the command unchanged. | Native |
-| `run_space_script` | Execute a named script stored in knot in a running space. Called `run_script` before this release. | Native |
+| `run_space_script` | Execute a named script stored in knot in a running space. Called `run_script` before v0.45.0. | Native |
 
 ---
 

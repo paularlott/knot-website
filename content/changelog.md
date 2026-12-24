@@ -14,15 +14,17 @@ navSection: docs
 {{< version "v0.49.0" >}}
 
 {{< changelog-item "breaking" >}}
+- **Don't run `knot admin file fsck --repair` before you upgrade.** In versions 0.37.0 to 0.48.3 it can delete good files of 16 KB to 64 KB, for good on a single server ([what to do if you already have](/docs/file-storage/operations/#checking-and-repairing))
 - **Remove `--terminal-webgl` from the command that starts the server**, or it won't start. The web terminal now uses WebGL whenever the browser supports it; the old config setting and environment variable can stay
 - **code-server now needs a [wildcard domain](/docs/configuration/#space-web-addresses)**: it opens at `<user>--<space>--code.<wildcard domain>`, and settings the browser kept for the old address start fresh
-- **Behind a reverse proxy, set `server.url` to the address people use**, or have the proxy pass `Host` or `X-Forwarded-Host`. Otherwise knot refuses changes, and terminals and logs won't open
+- **Behind a reverse proxy, set `server.url` to the address people use**, or have the proxy pass `Host` or `X-Forwarded-Host`. Otherwise terminals and logs won't open, and over plain HTTP changes are refused too. If you use a wildcard domain, the proxy must pass `Host`
 - **Some space names change when the server first starts** (PostgreSQL, BadgerDB and Redis): if a user has both `App` and `app`, one becomes `App-1`, and an alternative name on two spaces stays with only one. The server log lists each change, and any space you need to rename yourself
 - **Custom field values over 1 MiB and some KVM device names are refused**: the template or space can't be saved or restored until it's fixed. Write `usb_002_003` as `002.003`, and `USB_1_1` as `usb_1_1`
 - **A space or pool can't be moved to another template** by a script, the API or a restore. Editing its template still updates it
 - **You can only give roles whose permissions you hold**, unless you're an admin, and transferring someone else's space also needs Manage Spaces
 - **Once you've upgraded:**
-  - If you use file storage, run `knot admin file fsck --repair` once on each server to clear old leftovers
+  - If you use file storage, run `knot admin file fsck --repair` once on each server to clear old leftovers. It's safe from this version on
+  - Replace your API tokens if anyone else can read your audit log or its backups (see Security)
   - If you have a cluster or leaf servers on BadgerDB or Redis, save each protected template variable again: they could arrive unreadable on the other servers
   - If you have leaf servers, check them for users you don't recognise, and change any webhook secret you want to be sure of (see Security)
 {{< /changelog-item >}}
@@ -31,9 +33,12 @@ navSection: docs
 - **A web page inside a space could act in knot as the person viewing it**, through code-server, a job's name or the AI chat
 - **Leaf servers were sent other users' private items**, such as webhooks with their secrets
 - **Anyone who could reach a new leaf server could create its first admin**, until it had synced with its origin server
+- **The audit log held API tokens in full** when they were created or changed, so anyone who could read it could use them
+- **Someone who could manage users could give out permissions they didn't have**, or take over the account of someone with more
 - **Stored AI responses (`/v1/responses`) could be read or deleted by other users** of the web assistant who had the ID
 - **People a space was shared with could delete it**; now only its owner, or someone with Manage Spaces, can. Deleting a user or a stack no longer deletes spaces others shared with them
 - API tokens limited to some scopes could still follow every live event (`/api/events`). Now only those with the Files scope can, and they get file storage changes only
+- Webhooks and people's own MCP servers can no longer reach a cloud provider's metadata service, which can hand out credentials
 - Removing someone from a shared space now takes away their SSH keys and closes their open connections to it
 - Single sign-on roles and groups can no longer be used to gain permissions {{< pro-badge >}}
 {{< /changelog-item >}}
@@ -61,7 +66,10 @@ navSection: docs
 {{< changelog-item "fixed" >}}
 **Spaces**
 - **Renaming or transferring a space, or changing a username, no longer loses its volumes**
+- **Spaces that were running when a server restarts start again by themselves**, with their files kept. Podman and KVM spaces used to stay down ([docs](/docs/spaces/managing/#after-a-server-restart))
+- Deleting a running space also deletes its volumes. Before, they were left behind
 - Fix an occasional server crash as a space connects
+- An SSH private key you put in a space yourself is no longer replaced or deleted
 - Space and pool names work whatever their capital letters
 - Web ports, web VNC and code-server work for users with a dot in their username
 - Stacks created from the web interface or `knot stack create` get their dependencies and startup scripts
@@ -72,13 +80,15 @@ navSection: docs
 - Spaces work with a server using a self-signed certificate, and for users named like an account in the image, such as `admin`
 - Spaces keep their SSH host keys when restarted, and take a changed service password at the next start
 - The `knot` command is found on AlmaLinux and Rocky Linux
+- Saving a template without changing it no longer marks its spaces as needing an update
 
 **Storage, databases and clusters**
 - **File storage no longer loses some uploads, or deletes a bucket along with its previous owner**
-- **Two-way `knot file sync` waits while its folder's disk isn't mounted**, so old files no longer replace newer ones in the bucket when the disk is back ([docs](/docs/file-storage/using-files/#safety))
-- Sync starts again within seconds of the server coming back, usually, not up to a minute later
-- NFS: a faulty or greedy client can no longer make `knot nfs-server` use large amounts of memory, and macOS `._` files no longer show for a moment in listings
-- `knot file sync --watch` run inside a space gets changes within a second or so, not up to 15 seconds later
+- **`knot admin file fsck --repair` no longer deletes good files**, and keeps a damaged one until there's a good copy to replace it
+- `knot admin backup` names the files it couldn't back up, and gets a good copy from another server when this one's is corrupt
+- **Two-way `knot file sync` waits when its folder's disk isn't mounted**, so old files on it no longer replace newer ones in the bucket ([docs](/docs/file-storage/using-files/#safety))
+- A faulty NFS client can no longer make `knot nfs-server` use gigabytes of memory
+- Sync picks up changes within a second or so inside a space, not up to 15, and usually starts again within seconds of the server coming back
 - **`knot file sync` between two buckets follows `--exclude`**. Before, excluded files were copied, and `--delete` removed them
 - BadgerDB and Redis: changes to a space's alternative names take effect, a transfer can't lose the space, and deleting a space no longer breaks its owner's space list days later
 - Redis: signing in works on every server of a cluster, and pools can be created
@@ -92,7 +102,7 @@ navSection: docs
 - AI responses survive a server restart, stay deleted or cancelled, and report their token usage
 - The `update_space` MCP tool no longer clears custom fields it wasn't given
 - `knot.user.create()`, and `knot.template.create()` with a schedule, are no longer always refused, and `knot.stack.create()` cleans up if a step fails
-- The user API and `knot.user` functions take a username as well as an ID
+- The user API and `knot.user` functions take a username as well as an ID, except for linking users
 - The scriptling CLI's knot plugin can run commands in spaces, read and write their files, and search for text containing a space or `&`
 - Plugin forms: filter forms with `auto_submit` submit by themselves, and `autocomplete` fields send the option's key
 - Events and webhooks list web addresses only for `http` and `https` ports
@@ -271,7 +281,7 @@ navSection: docs
 
 {{< changelog-item "changed" >}}
 - **Breaking:** refuse to register a `private` method that lists `groups`, which were ignored; a method that lists `groups` without a `scope` is now `shared` ([docs](../docs/spaces/methods/#visibility))
-- **Breaking:** store file modes in the octal form rclone uses. After upgrading, run `knot admin file fsck --repair` once, on one server, to rewrite the modes stored before ([docs](../docs/file-storage/operations/))
+- **Breaking:** store file modes in the octal form rclone uses. After upgrading, run `knot admin file fsck --repair` once, on one server, to rewrite the modes stored before ([docs](../docs/file-storage/operations/)). **Upgrade to 0.49.0 or later before you do**: until then `--repair` can delete good files ([details](../docs/file-storage/operations/#checking-and-repairing))
 - Make the caller of `POST /api/spaces/{id}/emit-event` the event's actor, not the space owner ([docs](../reference/events/webhook-sinks/#actor))
 - Speed up authenticated API requests, and document parallel checkout for faster git over NFS ([docs](../docs/file-storage/nfs/#speed))
 - Limit usernames of new users to 24 characters, so spaces' web addresses and tunnel addresses fit in DNS; existing usernames are kept ([docs](../docs/access-control/users/))

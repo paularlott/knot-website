@@ -38,6 +38,8 @@ restrictions:                       # instead of network: above
     - <custom field name>
 ```
 
+Put a space before a `#` comment: `'x' #note`, not `'x'#note`, which is an error.
+
 A KVM template's volumes hold no volumes, but may hold a `sync` block, which the VM's agent runs to keep folders in step with [file storage](/docs/file-storage/) buckets; see [sync projects](/docs/file-storage/using-files/#sync-projects).
 
 ---
@@ -55,7 +57,7 @@ A cloud-init capable image in qcow2 format, matching the node's architecture: kn
 
 - **Bare name** (`ubuntu-26.04`): resolved against the node's cloud image directory (`--kvm-cloud-image-path`, default `<images path>/cloud-images`). The name is tried as given, then, unless it ends in `.qcow2` or `.img`, with `.qcow2` appended: `ubuntu-26.04` finds `ubuntu-26.04.qcow2`. Stock Ubuntu/Debian/Fedora cloud images work as-is; see [cloud images](/docs/configuration/kvm/#cloud-images) for where to download them.
 - **URL** (`https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-amd64.img`, `http://` works too): downloaded into the node's base-image cache on first use and reused from then on, so only the first space of that image pays the download. The file name is taken from the last path segment of the URL (query strings are stripped); the cache directory is `--kvm-base-image-path`, which defaults to following the images path (`<images path>/base/`). Downloads are not checksum-verified, so pull from sources you trust. The node must be able to reach the URL (DNS and egress), and the download counts against the first boot's startup time.
-- **Path** — a file on the node. Absolute (`/var/lib/libvirt/images/base.qcow2`) or home-relative (`~/images/base.qcow2`).
+- **Path** — a file on the node, as an absolute path (`/var/lib/libvirt/images/base.qcow2`).
 
 The image must have cloud-init installed; a plain server image ignores the provisioning seed entirely.
 

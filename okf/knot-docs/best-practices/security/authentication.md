@@ -82,7 +82,7 @@ In Knot Pro  username and password authentication can be disabled entirely, requ
 disable_password_auth = true
 ```
 
-With password auth disabled, a user unlinking one of their own OAuth providers must have at least two providers linked — otherwise they would lock themselves out.
+Users can't unlink a provider that is their only way to sign in. They need another linked provider, a passkey, or a password (when password sign-in is on) first.
 
 ---
 

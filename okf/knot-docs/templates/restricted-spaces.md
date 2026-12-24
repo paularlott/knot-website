@@ -257,7 +257,7 @@ To move to restricted spaces, or away from them, create a new template with or w
 
 A restricted space's agent reaches every server in its zone through the relay of the server that started it, so the space can be used through any of them. While that server is down the space is unreachable; when it comes back, the agent reconnects to all of them.
 
-Every server in the zone must have the same [`encrypt` key](../configuration/cluster-mode.md), and every server must be upgraded before restricted spaces are used: a server running an older version is never given one, and choosing it gives `node <name> runs an older knot version without restricted spaces, which would start the space with a network; upgrade all nodes before using restricted spaces`.
+Every server in the zone must have the same [`encrypt` key](../configuration/cluster-mode.md), and every server must be upgraded before restricted spaces are used: a server running an older version is never given one, and choosing it gives `node <name> cannot run restricted <platform> spaces`.
 
 ---
 
@@ -282,7 +282,7 @@ vsock_port = 3011
 
 ## Auditing
 
-Every connection a restricted space asks its egress proxy for, allowed or denied, is recorded in the [audit log](../configuration/logging.md#data-access-auditing) as a **Space Egress** event, with the space, destination, outcome and reason. Repeats within a minute are summarised in one event with a `count`.
+Every connection a restricted space asks its egress proxy for, allowed or denied, is recorded in the [audit log](../configuration/logging.md#data-access-auditing) as a **Space Egress** event, with the space, destination, outcome and reason. Repeats within a minute are summarised in one event with a `count`. Past 50 different destinations in a minute, the rest are only counted, in one event.
 
 Connections to the knot server itself, its URL, are served in process and deliberately not recorded as Space Egress: that is the knot API, not network access, and what a request does is audited where it is done.
 
@@ -330,7 +330,6 @@ Fix them before upgrading, or after it by editing the template or space.
 | `this space is restricted: custom field "<name>" is not one it may update` | Add the field to `update_custom_fields`, or set it from outside |
 | `this space is restricted: its template does not give it personal secrets` | Set `user_secrets: true` if the space should have them |
 | `this space is restricted: events are not enabled for it (events: true in its template's restrictions)` | Set `events: true` if the space should raise events |
-| `a space's bucket list is set from outside it; from inside it can only be narrowed` | Run `knot space restrict --set-buckets` outside the space |
 | `only the space's owner can set its bucket list` | Ask the space's owner to grant the buckets |
 | HTTP `403`, `refused by knot: not on the template's network allow list` | Add the host and port to `network.allow` |
 | `refused by knot: destination not allowed` | The name resolves only to internal addresses; list the address as an IP literal if it should be reachable |

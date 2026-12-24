@@ -17,7 +17,7 @@ If a space exposes a web-based VNC server, such as [KasmVNC](https://github.com/
 2. Locate the running space with the **`Desktop`** button.
 3. Click the **`Desktop`** button to open a new browser tab displaying the graphical desktop.
 
-The connection is proxied through the Knot server, so no VNC ports need to be exposed publicly.
+The connection is proxied through the Knot server, so no VNC ports need to be exposed publicly. It needs a [wildcard domain](/docs/configuration/#space-web-addresses): the desktop opens at `<user>--<space>--vnc.<wildcard domain>`.
 
 ---
 

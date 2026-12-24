@@ -75,6 +75,8 @@ The roles below are examples of how permissions can be combined — Knot only sh
 - Manage Groups
 - Manage Roles
 
+People with this role can only give out permissions they hold, so also give them the roles they need to assign, or leave that to an admin.
+
 **Admin Role** (built in)
 - Every permission except Backup Server
 

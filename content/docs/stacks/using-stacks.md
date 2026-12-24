@@ -75,7 +75,7 @@ knot stack start myproject
 
 ## Stopping a Stack
 
-Stop all spaces in a stack. Spaces are stopped in reverse dependency order — dependent spaces are stopped first.
+Stop all spaces in a stack, all at the same time.
 
 ```bash
 knot stack stop myproject

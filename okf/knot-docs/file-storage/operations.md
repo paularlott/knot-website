@@ -72,6 +72,10 @@ See [Backup and Restore](../best-practices/backup-restore.md).
 
 ## Checking and Repairing
 
+
+**Don't use `--repair` on versions 0.37.0 to 0.48.3.** They report sound files of 16 KB to 64 KB as corrupt, and `--repair` deletes their content: for good on a single server, and in a cluster until it's fetched back from another server. Upgrade first. If you've already run it and files can't be read, upgrade, then restore them with `--repair --from-backup`.
+
+
 `knot admin file fsck` checks a running server's file storage for damage and can repair it:
 
 ```shell
@@ -83,12 +87,14 @@ knot admin file fsck --repair --from-backup /backups/knot ...                   
 
 The token belongs to a user with the **Manage File Storage** permission, and `--from-backup` also needs **Backup Server** (a scoped token needs the **Files** scope, and **Backup** too for `--from-backup`). Choose the server with `--server` and `--token`, or `--alias`, as for other commands. It finds:
 
-- file content that is missing from the server, or the wrong size or (with `--deep`) checksum, such as after a disk failure or a restore of part of the storage directory;
+- file content that is missing from the server, or is damaged (a plain check notices content of the wrong size, `--deep` any change to it), such as after a disk failure or a restore of part of the storage directory;
 - reference counts, the queue of content to fetch, the index of deleted files and bucket statistics that disagree with the file records;
 - content files and records that nothing uses, and buckets whose owner was deleted;
 - file modes in the decimal form knot wrote before 0.42, which are no longer read.
 
-With `--repair`, missing or damaged content is fetched from the other servers in the cluster, counts, indexes and statistics are rebuilt from the file records, buckets of deleted users are removed, and modes are rewritten in the octal form knot and rclone read, changing nothing else about the files. If no server holds some content, `--from-backup` restores it from a [backup](../best-practices/backup-restore.md) folder, checked against its checksum. A check never removes a file record, so a file whose content nothing holds is reported and stays listed, with reads failing, until you restore its content or delete it. Deleting such a file, or its bucket, always works. The command exits with an error while problems remain, so it can run from cron.
+With `--repair`, missing or damaged content is fetched from the other servers in the cluster, counts, indexes and statistics are rebuilt from the file records, buckets of deleted users are removed, and modes are rewritten in the octal form knot and rclone read, changing nothing else about the files. If no server holds some content, `--from-backup` restores it from a [backup](../best-practices/backup-restore.md) folder, checked against its checksum. Content is reported as corrupt only after it has been read and its checksum found wrong, and it is never removed: it stays as it is, still readable, until a good copy from another server or a backup replaces it, or the file is written again. In a cluster that happens by itself once a server with a good copy can be reached.
+
+A check never removes a file record, so a file whose content nothing holds is reported and stays listed, with reads failing, until you restore its content or delete it. Deleting such a file, or its bucket, always works. The command exits with an error while problems remain, so it can run from cron.
 
 A server notices lost content only when a file is read or when fsck runs, so run it on each server after a disk problem. After upgrading to 0.42, and after restoring a backup made before 0.42, run `fsck --repair` once, on one server, to rewrite file modes: the rewritten records reach the rest of the cluster. Until then a file with an old mode shows no mode (0666 over NFS), and a link set up over NFS shows as a folder. A leaf server keeps its own storage, so run it there too. Writes pause briefly while counts are rebuilt, and only if they were wrong.
 

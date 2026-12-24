@@ -35,10 +35,10 @@ To create a new template:
   - **Manual templates**: Require the Knot agent to be started manually on the remote server.
   - **Local Container**: Runs on whichever container runtime the node uses; pick Docker, Podman, or Apple from the same control to tie the template to one runtime.
 
-- **`Nomad Job (HCL)`** or **`Container Specification (YAML)`**:
+- **`Nomad Job (HCL)`**, **`Container Specification (YAML)`** or **`Virtual Machine Specification (YAML)`**:
   Provide the job description in either Nomad HCL or YAML format, depending on the selected platform. This field is not shown for `Manual` templates.
 
-  Next to the label is a wand icon that opens the **template spec wizard** — a UI-driven builder that picks a base image from the [catalog](/docs/configuration/spec-wizard/), sets memory/CPU, ports, environment variables, and bind mounts, then writes the spec for you. The wizard only enables for specs it can safely round-trip (single-task Nomad `docker` jobs, or any well-formed container spec); multi-task Nomad jobs disable the wizard with an explanatory tooltip.
+  Next to the label is a **Wizard** button that opens the **template spec wizard** — a UI-driven builder that picks a base image from the [catalog](/docs/configuration/spec-wizard/), sets memory/CPU, ports, environment variables, and bind mounts, then writes the spec for you. For a spec it can't safely edit, such as a multi-task Nomad job, it says why and won't apply changes.
 
 ---
 
@@ -122,7 +122,7 @@ To create a new template:
   - **Autocomplete**: a searchable box whose suggestions come from a [plugin field handler](../../plugins/writing-plugins/fields/) (offered only when a plugin provides one); the value must be one of the suggested options.
   - **Select**: a dropdown whose options come from a plugin field handler or a manual list on the field; the value must be one of the options.
 
-  All values are stored as strings. On the space form, text typed into an autocomplete box matches an option's value or label case-insensitively; if nothing matches, it is tried again with leading and trailing decoration (such as `#` or `[]`) removed, so a pasted `#1234` or `[1234]` finds the `1234` option. The API itself only accepts the exact option values.
+  All values are stored as strings, of at most 1 MiB each. On the space form, text typed into an autocomplete box matches an option's value or label case-insensitively; if nothing matches, it is tried again with leading and trailing decoration (such as `#` or `[]`) removed, so a pasted `#1234` or `[1234]` finds the `1234` option. The API itself only accepts the exact option values.
 
   Every field can also carry a **Default value** (set in the same wrench-icon dialog). The default is pre-filled when a space is created and applied when an API/CLI request omits the field. Clearing the pre-filled value keeps the field empty — a deliberately blank field never falls back to the default.
 

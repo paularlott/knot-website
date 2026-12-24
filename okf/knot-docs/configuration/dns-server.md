@@ -19,7 +19,7 @@ The built-in DNS server provides name resolution for knot domains and can forwar
 Enabling it (`server.dns.enabled`) serves the wildcard domain to two audiences from one authoritative source:
 
 - **External clients** (your laptop, a browser, another host) — e.g. point macOS `/etc/resolver/internal` at it.
-- **Inside every space** — each space's in-container agent runs a resolver on `127.0.0.1:53` that forwards `*.<wildcard>` queries here and the rest to your upstream nameservers, so processes inside the space resolve `<space>.<wildcard-domain>` with no per-container configuration.
+- **Inside every space** — each space's in-container agent runs a resolver on `127.0.0.1:53` that forwards `*.<wildcard>` queries here and the rest to your upstream nameservers, so processes inside the space resolve `<user>--<space>.<wildcard-domain>` with no per-container configuration.
 
 See [In-Space Resolution](#in-space-resolution-agent-dns) below for the space-side details.
 

@@ -486,12 +486,12 @@ notes.search -> notes_search
 
 By default, an API token inherits the full authenticated surface of the user it belongs to — every endpoint the user can reach, the token can reach. For machine-to-machine access (e.g. handing a token to an external consumer that only needs to call methods or use MCP), tokens can be **scoped** to limit which endpoint groups they can reach.
 
-Scopes are set at token-creation time in the web UI (API Tokens → New Token) or via the API (`POST /api/tokens` with a `scopes` array). An empty or absent `scopes` field means unrestricted (full access). The available scopes are:
+Scopes are set at token-creation time in the web UI (API Tokens → New Token) or via the API (`POST /api/tokens` with a `scopes` array). An empty or absent `scopes` field means unrestricted (full access). The scopes for methods and MCP are below; [API tokens](../api-tokens.md#scoping-a-token) lists the rest:
 
 - `methods` — discover and call space methods (`GET /api/methods`, `POST /api/methods/call`)
 - `mcp` — use the MCP server (`POST /mcp`)
 
-A scoped token can combine multiple scopes. For example, a token with `scopes: ["methods", "mcp"]` can reach both the methods REST endpoints and the MCP endpoint. A token with `scopes: ["methods"]` can reach methods REST only — it will get `403 Forbidden` on every other endpoint, including `/mcp` and `/api/spaces`.
+A scoped token can combine multiple scopes. For example, a token with `scopes: ["methods", "mcp"]` can reach both the methods REST endpoints and the MCP endpoint. A token with `scopes: ["methods"]` can reach methods REST only — it will get `403 Forbidden` on every other endpoint except `/api/users/whoami`, including `/mcp` and `/api/spaces`.
 
 Scope enforcement is global: the check runs inside the server's authentication middleware and applies to every API route. Tokens without scopes (including all pre-existing tokens) are unaffected. Session cookies and agent tokens bypass the check entirely.
 

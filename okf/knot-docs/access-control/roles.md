@@ -36,7 +36,7 @@ To create a new role:
 
 - **`Identity Provider Name`**  *(optional)*: The name single sign-on gives this role. Users get the role while their sign-in claims hold this name and lose it when they don't. Leave it empty to assign the role in knot. The field only appears when an OIDC provider has `sync_roles` on. See [Roles and groups from the provider](../configuration/oauth.md#roles-and-groups-from-the-provider).
 
-- **`Permissions for Role`**: A list of available permissions that can be assigned to the role. Select the permissions that define the role's access.
+- **`Permissions for Role`**: A list of available permissions that can be assigned to the role. Select the permissions that define the role's access. Unless you're an admin, you can only add permissions you hold.
 
 3. Click `Create` to save the new role in the system.
 

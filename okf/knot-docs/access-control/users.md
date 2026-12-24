@@ -91,6 +91,8 @@ To create a new user:
 
   **Manage Users** includes choosing groups, so it opens anything restricted to a group: templates, scripts, stack definitions, skills, commands, methods and shared buckets.
 
+You can only give roles whose permissions you hold, and only an admin can give the Admin role. If a user has permissions you don't, you can't delete them or change their username, email, password, TOTP secret, SSH public key, GitHub username, roles or active state.
+
 Once all fields are completed, click `Create` to save the new user.
 
 ---

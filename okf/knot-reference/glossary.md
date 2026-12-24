@@ -34,7 +34,7 @@ Record of actions performed in knot, including user authentication, space creati
 ## B
 
 **Backup**
-Copy of a running server's data, taken through the API with `knot admin backup` into a folder: users and their tokens, templates, spaces, configuration, audit logs and, with file storage, every bucket and file. Running it again into the same folder refreshes it, copying only new file content. The records can be encrypted; file content is stored as it is. See [Backup and Restore](../knot-docs/best-practices/backup-restore.md).
+Copy of a running server's data, taken through the API with `knot admin backup` into a folder: users and their tokens, templates, spaces, configuration, audit logs and, with file storage, every bucket and file. Running it again into the same folder refreshes it, copying only new file content. With a key, the records and the file content are both encrypted. See [Backup and Restore](../knot-docs/best-practices/backup-restore.md).
 
 **Backup Server**
 Permission to back up the server and restore into it. It is not part of the Admin role, so administrators need it granted separately.

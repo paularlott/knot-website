@@ -24,7 +24,7 @@ To create a new group:
 
 #### Group Configuration Options
 
-- **`Name`**: The name of the group, used to identify it within the system.
+- **`Name`**: The name of the group, used to identify it within the system. Each group needs its own name; capital letters don't make a difference.
 
 - **`Identity Provider Name`** {{< pro-badge >}} *(optional)*: The name single sign-on gives this group. Users join the group while their sign-in claims hold this name and leave it when they don't. Leave it empty to assign the group in knot. The field only appears when an OIDC provider has `sync_roles` on. See [Roles and groups from the provider](/docs/configuration/oauth/#roles-and-groups-from-the-provider).
 

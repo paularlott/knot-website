@@ -69,11 +69,11 @@ The backup goes into a folder, which must be new, empty or hold an earlier backu
 
 The records are JSON lines, streamed from the server and written as they arrive, so a backup of any size needs little memory. File content is stored once however many files share it. A folder without a `manifest.json` is an unfinished backup. The end of each stream carries a count, so a stream cut short, even through a proxy, fails the backup instead of being kept.
 
-**Run it again into the same folder to refresh the backup**: it is a sync, not a fresh copy. The records, which are small, are streamed afresh and replace the old ones only when the whole backup has been taken, so a refresh that fails leaves the previous backup as it was; file content, which is most of the data, is copied only if the folder doesn't already hold it, so a nightly backup of a large file store copies just what changed. Add `--prune` to remove content from the folder that no file refers to any more, so the folder mirrors the server; without it, content for deleted files stays, which keeps older files recoverable.
+**Run it again into the same folder to refresh the backup**: it is a sync, not a fresh copy. The records, which are small, are streamed afresh and replace the old ones only when the whole backup has been taken, so a refresh that fails leaves the previous backup as it was; file content, which is most of the data, is copied only if the folder doesn't already hold it, so a nightly backup of a large file store copies just what changed. Add `--prune` to remove content from the folder that no file refers to any more, so the folder mirrors the server; without it, content for deleted files stays, which keeps older files recoverable. Nothing is pruned with `--limit-user`, or if some files couldn't be backed up.
 
 Backups survive a poor connection. A stream that breaks is retried with a growing pause, and a file whose transfer broke carries on from the byte it reached, so a large file isn't started again. A partial copy is also kept when the command is stopped, and running it again into the same folder carries on from what is there. Content is checked against its SHA-256 before it is kept.
 
-The records are taken as they are when the backup starts and content is copied afterwards. A file replaced during the backup may no longer have its old content, which is reported, and the command exits with an error although everything else is saved.
+The records are taken as they are when the backup starts and content is copied afterwards. A file replaced during the backup may no longer have its old content. If this server's copy of a file is damaged, a good one is fetched from another server in the cluster. Files that still can't be backed up are named with the reason (the first 10), and the command exits with an error although everything else is saved.
 
 By default everything is backed up (`--all`, `-a`, which is on unless you select something). Passing any of the selection flags backs up only the items selected:
 
@@ -171,6 +171,8 @@ knot admin file restore /backups/knot-20261007 alice--docs:reports/q3.pdf
 knot admin file restore -r /backups/knot-20261007 alice--docs:reports/
 ```
 
+Restoring a whole bucket, `bucket:/`, leaves out its snapshots, which are read-only on the server. Rebuilding a server with `knot admin restore` brings them back too. To get files out of a snapshot in the backup, name it, `bucket:.snapshots/<id>/`, and give an ordinary folder with `--to`.
+
 - Buckets are named in full, `<username>--<name>`, as they were when the backup was taken. `ls` works on the folder alone, with no server.
 - Files go back to the bucket they came from, found by its id, so it works even after the owner was renamed. The bucket must still exist.
 - **Nothing is replaced without your say-so.** A file that already exists is skipped and reported; add `--overwrite` to replace it. `--dry-run` (`-n`) shows what would be restored and changes nothing.
@@ -240,7 +242,7 @@ Alert on a non-zero exit status.
 | `holds an unfinished backup` | The backup was stopped or failed part way. Run it again into the same folder to finish it. |
 | `holds no complete backup: it has no manifest.json` | The backup didn't finish, or the folder isn't a backup: a backup file from before v0.37.0 can't be restored. Run the backup again into the same folder. |
 | `is not empty and holds no backup` | `backup` needs a new or empty folder, or one that holds an earlier backup. |
-| `the backup is complete except for the content of N files` | Those files were replaced or deleted during the backup, or no server holds their content; run `knot admin file fsck` on the server, then back up again. |
+| `the backup is complete except for the content of N files` | Those files were replaced or deleted during the backup, or no server holds a good copy of them. Run `knot admin file fsck --repair` on the server, then back up again. |
 | `the backup lists N records, M were read` | A record file is damaged or was truncated. |
 | `No permission to restore the server` (403) | Restore always needs a token whose user holds the Backup Server permission, on a new server too. Use the first user's token, or give the user the Backup User role. |
 | `The server has no users: create the first user, then use its token` | Create the new server's first user in the web UI and restore with its token. |

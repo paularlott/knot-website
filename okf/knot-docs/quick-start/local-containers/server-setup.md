@@ -30,7 +30,7 @@ knot genkey
 This will generate a stub configuration file. You'll need to edit the file as follows:
 
 - **`server.agent_endpoint`**: Update this to the host IP and the port from `listen_agent`. For this tutorial, the host IP is `192.168.1.100`, so `agent_endpoint` should be `192.168.1.100:3010`.
-- **`server.url`**: Update this to `https://knot.internal:3000` for the tutorial i.e. use http rather than https.
+- **`server.url`**: Update this to `https://knot.internal:3000` for the tutorial i.e. use https rather than http.
 - **`server.wildcard_domain`**: Update this to `*.knot.internal:3000` for the tutorial.
 - **`server.encrypt`**: Replace this with the output of the `knot genkey` command above.
 - **`server.badgerdb.enabled`**: Set this to `true` to use BadgerDB for data storage.
@@ -191,7 +191,7 @@ Depending on your network setup, you may be able to point the domain names (`kno
   ```toml
   [server.dns]
     enabled = true
-    listen = "0.0.0.0:3053"
+    listen = "0.0.0.0:53"
     records = ["A|knot.internal|127.0.0.1", "A|*.knot.internal|127.0.0.1"]
   ```
 

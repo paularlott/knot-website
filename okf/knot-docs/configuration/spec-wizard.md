@@ -16,7 +16,7 @@ type: Overview
 
 The **template spec wizard** is a UI-driven builder for template specs (Nomad HCL, or container and KVM YAML). Instead of writing HCL/YAML by hand, administrators pick a base image from a catalog, set resources, mounts, env vars, and ports — knot writes the spec for them.
 
-The wizard is available from the template create/edit form via the wand icon next to the **Nomad Job (HCL)** / **Container Specification (YAML)** field. It only enables for specs it can safely round-trip (single-task Nomad jobs with a `docker` driver, or any well-formed container spec). Multi-task Nomad jobs and unparseable specs disable the wizard with an explanatory message.
+The wizard is available from the template create/edit form with the **Wizard** button next to the spec's label. It can edit single-task Nomad jobs that use the `docker` driver, and container and KVM specs. For a spec it can't safely edit it still opens, but says why and won't apply changes.
 
 
 The **Name** field in the wizard (labelled **Job Name** for Nomad, **Container Name** for containers) is separate from **Hostname**. Name maps to the Nomad job's label (`job "<name>" { ... }`) or `container_name`; Hostname maps to the `hostname` field. Templates commonly set both to the same convention, e.g. `${{ .user.username }}-${{ .space.name }}` for Name and `${{ .space.name }}` for Hostname — but they're independent fields.
@@ -261,7 +261,7 @@ For Docker, Podman, Apple, Local Container and KVM templates, the wizard's **Res
 
 ### When the wizard refuses
 
-The wand icon disables itself rather than risk rewriting a spec it doesn't fully understand:
+The wizard won't apply changes to a spec it doesn't fully understand:
 
 | Situation | Why |
 |-----------|-----|
@@ -272,6 +272,7 @@ The wand icon disables itself rather than risk rewriting a spec it doesn't fully
 | Container YAML with multiple documents (`---`) | Only the first document could be patched. |
 | Container YAML using anchors or aliases (`&base`, `*base`, `<<:`) | Re-emitting expands them and changes the file's meaning. |
 | Nomad group volume where the label differs from `source` | The wizard can't round-trip the label→source mapping. |
+| A `restrictions` block it can't read | It can't show the settings safely. |
 
 
 Knot template directives like `${{ if .X }}` / `${{ end }}` that appear as standalone lines between HCL blocks are handled automatically — they're commented out before the HCL reaches Nomad's parser, so the wizard can parse the surrounding job. If commenting out the directives produces broken HCL (e.g. an `${{ else }}` that makes both branches visible with duplicate fields), the parse fails and the wizard shows the error.

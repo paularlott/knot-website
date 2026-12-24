@@ -132,7 +132,7 @@ A space's credential acts as its owner, so without limits it could step around i
 - read its owner's details, the list of spaces and templates, and scripts
 - start, stop and restart other spaces and stacks
 
-Everything else is refused: making API tokens, running commands or scripts in other spaces or changing them, calling methods, changing the owner's account or skills, the MCP endpoint, pools, and managing buckets (creating, sharing, transferring or deleting them). A restricted space also no longer gets its owner's SSH private key or service password.
+Everything else is refused: making API tokens, running commands or scripts in other spaces or changing them, calling methods, changing the owner's account or skills, the MCP endpoint, pools, and managing buckets (creating, sharing, transferring or deleting them). The API also no longer gives the space its owner's SSH private key or service password. Any already in the space stay there, and knot still installs your SSH private key in it. To keep the key out, use a [restricted template](/docs/templates/restricted-spaces/) with `ssh_key` off.
 
 Restrictions limit what the space's own credential can do. If you put a personal API token in the space, for example in a `knot.toml`, anything that reads it can use your full access, so don't for code you don't trust.
 

@@ -39,6 +39,10 @@ A map of local volume names to create. When a space or volume is started, Knot i
 
 For template volume definitions you can define multiple entries. For standalone volumes the definition must contain exactly one volume.
 
+
+When knot removes a Docker or Podman space's container, it also removes any volumes the image made for itself (its `VOLUME` paths). To keep that data, mount a named volume at that path.
+
+
 ### **paths**
 
 A list of host directories to create before a local-container space starts and remove when the space is deleted. Use paths when the container should bind mount a host directory instead of using a runtime-managed named volume.

@@ -17,7 +17,7 @@ This guide explains how to create, start, stop, update, edit, and delete spaces 
 
 {{< zoom-picture src="/docs/quick-start/local-containers/images/template-picker.webp" caption="Select a Template" >}}
 2. The form starts with just what a new space needs:
-   - **`Name`**: The name of the space. A name based on the template's is filled in, numbered if you already have a space by that name; change it as you like.
+   - **`Name`**: The name of the space. A name based on the template's is filled in, numbered if you already have a space by that name; change it as you like. Capital letters don't make a name different: you can't have both `App` and `app`.
    - **`Custom Fields`**: The fields the template requires (marked with an asterisk) and any optional ones it chooses to show. The template's other optional fields are behind a toggle in the same section, shown as **Show 2 more fields**; opening it adds them below the toggle.
    - **`IP Address`**: For bridged KVM templates, the virtual machine's static IP.
    - **`Start Space on Create`**: If checked, the space will start automatically after creation.
@@ -96,6 +96,20 @@ The history shows the last hour per minute, or the last 7 days. CPU and memory a
 {{< tip "warning" >}}
 Stopping a space will result in the loss of all data in memory that is not stored on a persistent volume. However, volumes used by the space will not be deleted.
 {{< /tip >}}
+
+---
+
+## After a Server Restart
+
+When the machine a server runs on restarts, knot starts the spaces that were running there again, with the files in them kept. It covers Docker, Podman and KVM spaces. Those you had stopped stay stopped.
+
+In a cluster, the server first waits up to two minutes for another one to answer, in case a space was stopped or deleted there meanwhile. If none answers, it starts its spaces anyway, and applies such changes once one does.
+
+{{< tip "warning" >}}
+Stop a space from knot, not with `podman stop`, `docker stop` or by shutting down its VM. knot can't tell those from a restart of the machine, so it starts the space again the next time knot itself starts.
+{{< /tip >}}
+
+Apple container spaces aren't started again: start them yourself.
 
 ---
 

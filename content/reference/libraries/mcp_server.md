@@ -54,13 +54,15 @@ List remote MCP servers, sorted by namespace.
 - `disabled_tools` (list): Tool names switched off
 - `remote_search` (bool): Whether tool_search queries are forwarded to the server
 
+Another user's servers come without `args` and `env`, and with only the scheme and host of `url`.
+
 ---
 
 ### get(namespace_or_id)
 
 Get a remote MCP server. Token values are never returned.
 
-**Returns:** `dict` - The fields `list()` returns, plus `auth_type` (`""`, `"bearer"` or `"oauth2"`), `has_token`, `oauth_client_id`, `oauth_token_url` and `has_oauth_tokens`.
+**Returns:** `dict` - The fields `list()` returns, plus `auth_type` (`""`, `"bearer"` or `"oauth2"`), `has_token`, `oauth_client_id`, `oauth_token_url` and `has_oauth_tokens`. Another user's server comes without its `args`, `env`, token and OAuth details, and with only the scheme and host of `url`.
 
 ---
 
@@ -83,7 +85,7 @@ Add a remote MCP server for the current user. Give `url` for an HTTP(S) server, 
 
 ### update(namespace_or_id, namespace=None, url=None, command=None, args=None, env=None, auth_type=None, token=None, oauth_client_id=None, oauth_token_url=None, oauth_access_token=None, oauth_refresh_token=None, enabled=None, tool_visibility=None, remote_search=None)
 
-Update a remote MCP server. Only the arguments given change — `namespace` renames it — and stored tokens are kept unless new ones are given.
+Update a remote MCP server. Only the arguments given change — `namespace` renames it — and stored tokens are kept unless new ones are given. On another user's server you can only set `enabled=False`.
 
 **Returns:** `bool` - `True` on success
 
@@ -97,7 +99,7 @@ Update a remote MCP server. Only the arguments given change — `namespace` rena
 
 ### tools(namespace_or_id)
 
-Connect to the server now and list its tools.
+Connect to the server now and list its tools. Only for your own servers.
 
 **Returns:** `list` of dicts with `name` (without the namespace prefix), `description`, `enabled` and `is_app` (an MCP Apps tool, with a linked `ui://` resource). Raises with the reason when the server cannot be reached.
 
@@ -105,13 +107,15 @@ Connect to the server now and list its tools.
 
 ### set_tool_enabled(namespace_or_id, tool_name, enabled)
 
-Switch one of the server's tools on or off; a tool switched off is not offered.
+Switch one of the server's tools on or off; a tool switched off is not offered. Only for your own servers.
 
 **Returns:** `bool` - `True` on success
 
 ---
 
 ### protocol_version(namespace_or_id)
+
+Only for your own servers.
 
 **Returns:** `string` - The MCP protocol version negotiated with the server, e.g. `"2025-06-18"`; empty when it cannot be reached.
 
