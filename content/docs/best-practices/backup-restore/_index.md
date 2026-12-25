@@ -150,7 +150,9 @@ knot admin restore /backups/knot-20261007 --server https://new.example.com --tok
 - Protected template variables are encrypted with the server's `server.encrypt` key, so the new server needs the same key as the old one to read them.
 - The restore ends with a summary and a non-zero exit status if any record or content could not be restored.
 
-For a cluster, restore into the first server, then start the others and let them join: they take everything from it.
+For a cluster, restore into the first server, then start the others and let them join: they take everything from it. If only some of its servers were lost, there is no need to restore: see [Replacing a Lost Server](/docs/configuration/cluster-mode/replacing-a-server/).
+
+The new server ends up with two roles called **Backup User**, its own and the restored one. Once the temporary user is deleted, you can delete whichever nobody has.
 
 ---
 
@@ -173,7 +175,7 @@ Restoring a whole bucket, `bucket:/`, leaves out its snapshots, which are read-o
 - Files go back to the bucket they came from, found by its id, so it works even after the owner was renamed. The bucket must still exist.
 - **Nothing is replaced without your say-so.** A file that already exists is skipped and reported; add `--overwrite` to replace it. `--dry-run` (`-n`) shows what would be restored and changes nothing.
 - `--to bucket:folder/` restores into another bucket or folder instead, for example to look at the files first.
-- The files are written as the user the command connects as, who needs the **Manage File Storage** permission to write into other users' buckets. Content type and modification time are kept, and the owner's quota is charged.
+- The files are written as the user the command connects as, who needs the **Manage File Storage** permission to write into other users' buckets. Content type, modification time, mode and custom metadata are kept, and the owner's quota is charged.
 
 Damaged or lost content on a server, as opposed to deleted files, is repaired with [`knot admin file fsck`](/docs/file-storage/operations/#checking-and-repairing), which fetches it from the cluster and, with `--from-backup`, from a backup folder.
 

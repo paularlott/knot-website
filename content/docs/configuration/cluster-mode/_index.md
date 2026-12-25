@@ -98,7 +98,7 @@ Each option can also be set with a command line flag or environment variable, su
 
 Servers in the same zone can share one `server.url`, for example behind a load balancer, for high availability or scale. Each zone must have its own URL: `https://knot.example.com` can cover every server in one zone, but a second zone needs another, such as `https://knot2.example.com`.
 
-A space runs on one server, and that server starts, stops, restarts and deletes it, so a request that reaches another is passed on. While that server is offline, the space can't be started, unless it is [moved to another](../node-selection/). Servers with the same `server.url` call each other directly for this, so each must be able to reach the others' web port as well as the cluster port. Certificates aren't verified on these calls.
+A space runs on one server, and that server starts, stops, restarts and deletes it, so a request that reaches another is passed on. While that server is offline, the space can't be started, unless it is [moved to another](replacing-a-server/#moving-its-spaces). Servers with the same `server.url` call each other directly for this, so each must be able to reach the others' web port as well as the cluster port. Certificates aren't verified on these calls.
 
 The address used is the host of `advertise_addr` with the port of `server.listen`, or `advertise_addr` itself when the cluster uses `https`. Set `server.cluster.direct_url` (`--cluster-direct-url` / `KNOT_CLUSTER_DIRECT_URL`) on a server when that address doesn't reach its web port:
 

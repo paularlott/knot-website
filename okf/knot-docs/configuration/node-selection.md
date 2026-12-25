@@ -24,7 +24,7 @@ When multiple servers are available in a zone, you can choose where a space is d
 - **Automatic Selection** (default): Knot selects the best available server
 - **Manual Selection**: You choose a specific server when creating the space
 
-If a local-container space has not been started yet, you can still edit it and change the assigned server before the first start. After a space has been started, reassignment is only available for stopped spaces whose template explicitly allows node migration.
+If a local-container space has not been started yet, you can still edit it and change the assigned server before the first start. After a space has been started, reassignment is only available for stopped spaces whose template explicitly allows node migration, unless its server is offline or gone: then any space can be [moved to another server](cluster-mode/replacing-a-server.md#moving-its-spaces).
 
 If only one server in the zone can run the space, that server is automatically selected.
 

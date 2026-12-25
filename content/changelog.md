@@ -69,6 +69,7 @@ navSection: docs
 - **Spaces that were running when a server restarts start again by themselves**, with their files kept. Podman and KVM spaces used to stay down ([docs](/docs/spaces/managing/#after-a-server-restart))
 - **In a cluster, starting or restarting a space no longer makes a second copy of it on another server.** Stacks, pools, schedules and restarts from inside a space now always act on the server the space is on
 - **Servers in a zone can share one address**, such as behind a load balancer: starting, stopping or deleting a space on another of them no longer fails ([docs](/docs/configuration/cluster-mode/#servers-sharing-one-url))
+- **A space on a server that has failed can always be moved to another one**, whatever its template allows, and the volumes it left are kept in case that server comes back ([docs](/docs/configuration/cluster-mode/replacing-a-server/))
 - Spaces no longer show "not found" for up to 30 seconds after a server restarts: requests wait a few seconds for a running space to reconnect.
 - Deleting a user also deletes the volumes of any of their spaces that are running. Before, they were left behind
 - Fix an occasional server crash as a space connects
@@ -89,6 +90,7 @@ navSection: docs
 - **File storage no longer loses some uploads, or deletes a bucket along with its previous owner**
 - **`knot admin file fsck --repair` no longer deletes good files**, and keeps a damaged one until there's a good copy to replace it
 - `knot admin backup` names the files it couldn't back up, and gets a good copy from another server when this one's is corrupt
+- `knot admin restore` names the files whose content is missing or damaged in the backup, and `knot admin file restore` keeps their custom metadata
 - **Two-way `knot file sync` waits when its folder's disk isn't mounted**, so old files on it no longer replace newer ones in the bucket ([docs](/docs/file-storage/using-files/#safety))
 - **On a Mac, `knot file sync` and `knot file cp` no longer lose a file whose name differs from another's only in how its accents are stored.** One is kept on the Mac, and the other is skipped with a warning and stays in the bucket ([docs](/docs/file-storage/using-files/#safety))
 - A faulty NFS client can no longer make `knot nfs-server` use gigabytes of memory
