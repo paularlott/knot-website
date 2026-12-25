@@ -67,6 +67,8 @@ navSection: docs
 **Spaces**
 - **Renaming or transferring a space, or changing a username, no longer loses its volumes**
 - **Spaces that were running when a server restarts start again by themselves**, with their files kept. Podman and KVM spaces used to stay down ([docs](/docs/spaces/managing/#after-a-server-restart))
+- **In a cluster, starting or restarting a space no longer makes a second copy of it on another server.** Stacks, pools, schedules and restarts from inside a space now always act on the server the space is on
+- **Servers in a zone can share one address**, such as behind a load balancer: starting, stopping or deleting a space on another of them no longer fails ([docs](/docs/configuration/cluster-mode/#servers-sharing-one-url))
 - Deleting a user also deletes the volumes of any of their spaces that are running. Before, they were left behind
 - Fix an occasional server crash as a space connects
 - An SSH private key you put in a space yourself is no longer replaced or deleted
@@ -89,6 +91,7 @@ navSection: docs
 - **Two-way `knot file sync` waits when its folder's disk isn't mounted**, so old files on it no longer replace newer ones in the bucket ([docs](/docs/file-storage/using-files/#safety))
 - A faulty NFS client can no longer make `knot nfs-server` use gigabytes of memory
 - Sync picks up changes within a second or so inside a space, not up to 15, and usually starts again within seconds of the server coming back
+- Sync recovers in about 30 seconds when the server's address moves to another machine. It could stall for up to 16 minutes
 - **`knot file sync` between two buckets follows `--exclude`**. Before, excluded files were copied, and `--delete` removed them
 - BadgerDB and Redis: changes to a space's alternative names take effect, a transfer can't lose the space, and deleting a space no longer breaks its owner's space list days later
 - Redis: signing in works on every server of a cluster, and pools can be created

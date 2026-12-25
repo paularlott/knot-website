@@ -90,6 +90,7 @@ compression = true
 - **`tcp_only`**: Use `TCP` only for cluster communication — for environments where `UDP` is unavailable.
 - **`min_cluster_size`**: Leader-election quorum floor: the fewest nodes that must be visible before a zone leader can be elected or kept. Set it to the majority of the smallest zone you will run — `2` for two- or three-server production zones. The default of `1` suits single-machine testing, where a lone server must elect itself.
 - **`allow_leaf_nodes`**: Whether [leaf nodes](leaf-mode.md) may connect to this server, `true` by default.
+- **`direct_url`**: The URL at which servers that share this one's `server.url` can call it directly, e.g. `https://10.0.0.5:3000`. It is worked out when not set: see [Servers Sharing One URL](#servers-sharing-one-url).
 
 Every member of a zone must also be configured with the **same `encrypt` key** (`server.encrypt`, generated with `knot genkey`): it derives agent registration keys, agent tokens and the zone's agent TLS certificate. knot refuses to start without it. Servers in different zones can use different keys.
 
@@ -98,6 +99,23 @@ A space's agent connects to every server in its zone, so the space can be used t
 A [restricted space](../templates/restricted-spaces.md#in-a-cluster) has no network, so its agent reaches every server through the relay of the server that started it. While that server is down the space can't be used through the others; when it comes back, the agent reconnects to all of them.
 
 Each option can also be set with a command line flag or environment variable, such as `--cluster-key` / `KNOT_CLUSTER_KEY`, `--allow-leaf-nodes` / `KNOT_ALLOW_LEAF_NODES` and `--min-cluster-size` / `KNOT_CLUSTER_MIN_CLUSTER_SIZE`.
+
+---
+
+## Servers Sharing One URL
+
+Servers in the same zone can share one `server.url`, for example behind a load balancer, for high availability or scale. Each zone must have its own URL: `https://knot.example.com` can cover every server in one zone, but a second zone needs another, such as `https://knot2.example.com`.
+
+A space runs on one server, and that server starts, stops, restarts and deletes it, so a request that reaches another is passed on. While that server is offline, the space can't be started, unless it is [moved to another](node-selection.md). Servers with the same `server.url` call each other directly for this, so each must be able to reach the others' web port as well as the cluster port. Certificates aren't verified on these calls.
+
+The address used is the host of `advertise_addr` with the port of `server.listen`, or `advertise_addr` itself when the cluster uses `https`. Set `server.cluster.direct_url` (`--cluster-direct-url` / `KNOT_CLUSTER_DIRECT_URL`) on a server when that address doesn't reach its web port:
+
+```toml {{filename="knot.toml"}}
+[server.cluster]
+direct_url = 'https://10.0.0.5:3000'
+```
+
+This is needed when `server.listen` is a loopback address, `advertise_addr` is an SRV name, or a proxy or firewall is in the way. A proxy between the servers must not route by host name, as these requests carry the host of `server.url`.
 
 ---
 
