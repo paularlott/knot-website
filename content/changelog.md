@@ -38,6 +38,7 @@ navSection: docs
 - **Stored AI responses (`/v1/responses`) could be read or deleted by other users** of the web assistant who had the ID
 - **People a space was shared with could delete it**; now only its owner, or someone with Manage Spaces, can. Deleting a user or a stack no longer deletes spaces others shared with them
 - API tokens limited to some scopes could still follow every live event (`/api/events`). Now only those with the Files scope can, and they get file storage changes only
+- A deleted template variable could still be read by its ID for about three days, value included. Its value is now wiped as it's deleted
 - The values of variables marked local could be sent to servers in other zones when a server joined or caught up
 - Webhooks and people's own MCP servers can no longer reach a cloud provider's metadata service, which can hand out credentials
 - Removing someone from a shared space now takes away their SSH keys and closes their open connections to it
@@ -74,6 +75,7 @@ navSection: docs
 - **A space on a server that has failed can always be moved to another one**, whatever its template allows, and if that server comes back it removes its old copy ([docs](/docs/configuration/cluster-mode/replacing-a-server/))
 - **Moving a space to another server no longer deletes a folder both servers share**, such as a template path on NFS. Files on the old server's own disks still go ([docs](/docs/configuration/node-selection/#what-happens-to-a-spaces-files-when-it-moves))
 - Spaces no longer show "not found" for up to 30 seconds after a server restarts: requests wait a few seconds for a running space to reconnect.
+- **A space can be deleted when its container's root user made files in a template path.** Before, it stayed listed and its template couldn't be deleted either
 - Deleting a user also deletes the volumes of any of their spaces that are running. Before, they were left behind
 - Fix an occasional server crash as a space connects
 - An SSH private key you put in a space yourself is no longer replaced or deleted

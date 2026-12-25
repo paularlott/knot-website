@@ -45,6 +45,8 @@ Path resolution follows the agent process:
 - `/example` is treated as an absolute path.
 - `example` is relative to the agent working directory.
 
+On Docker and Podman, knot also removes files in the directory that the container's root user made, even when knot itself doesn't run as root. If something can't be removed, the space is still deleted, and the server log names the directory to remove by hand.
+
 Declare the path in the template volume definition, then reference the same value as the source in the container specification:
 
 ```yaml
