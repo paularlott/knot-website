@@ -69,6 +69,7 @@ navSection: docs
 - **Spaces that were running when a server restarts start again by themselves**, with their files kept. Podman and KVM spaces used to stay down ([docs](/docs/spaces/managing/#after-a-server-restart))
 - **In a cluster, starting or restarting a space no longer makes a second copy of it on another server.** Stacks, pools, schedules and restarts from inside a space now always act on the server the space is on
 - **Servers in a zone can share one address**, such as behind a load balancer: starting, stopping or deleting a space on another of them no longer fails ([docs](/docs/configuration/cluster-mode/#servers-sharing-one-url))
+- Spaces no longer show "not found" for up to 30 seconds after a server restarts: requests wait a few seconds for a running space to reconnect.
 - Deleting a user also deletes the volumes of any of their spaces that are running. Before, they were left behind
 - Fix an occasional server crash as a space connects
 - An SSH private key you put in a space yourself is no longer replaced or deleted
