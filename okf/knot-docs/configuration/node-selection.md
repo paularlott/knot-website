@@ -110,6 +110,38 @@ Node affinity is stored with the space configuration and persists across space r
 
 ---
 
+## What Happens to a Space's Files When It Moves
+
+Moving a space moves the space, not its files. The server it leaves deletes what the space had on its own disks, straight away or, if it was offline, as soon as it comes back. Files on network storage are left, as the space may be using them from its new server.
+
+| Storage in the template | On the server it leaves | On the new server |
+|---|---|---|
+| Volume on the server's own disk | **Deleted** | Starts empty |
+| NFS or CIFS volume (`driver: local` with a network `type`) | The volume goes, its files stay | The same files |
+| Volume of another driver | Left as it is | Depends on the driver |
+| Path on a local disk | **Deleted**, with what is in it | Starts empty |
+| Path on network storage | Left as it is | The same files, if it is mounted there at the same path |
+| Disk of a KVM space, moved off a lost server | **Deleted** if it is on a local disk | A new disk if it was local |
+| Files elsewhere in the container | **Deleted** | Start from the image |
+| Nomad volumes | Managed by Nomad | Managed by Nomad |
+
+- A path counts as local only when knot recognises its file system as one, such as ext4, XFS, Btrfs, ZFS or APFS. Anything else is left for you to remove.
+- Whatever is mounted inside a local path is left, along with the folders leading to it.
+- A volume or path that another space on that server uses is left too.
+- Deleting a space, rather than moving it, deletes its volumes and paths wherever they are.
+
+
+**If a server shares out a folder on its own disk**, for example over NFS, that folder is a local disk to that server. Don't use it by its local path in a template whose spaces can move: moving a space off that server deletes the files. Mount the share there as well, and use the mounted path on every server.
+
+
+### Spaces That Must Keep Running
+
+If spaces should move by themselves when a server fails , keep their files on storage every server can reach: an NFS volume, a path on network storage, or [file storage](../file-storage.md) kept in step with [sync](../file-storage/using-files.md#sync-projects). A space with local volumes starts empty on its new server, and its old files are deleted when the failed server returns, even after a short outage.
+
+A server that has only lost its network connection looks the same as one that has failed. If its spaces were started elsewhere meanwhile, its copies of them and their local files are deleted when the connection is back, including anything saved in them during the outage.
+
+---
+
 ## Cluster Considerations
 
 In a multi-server cluster:

@@ -50,7 +50,7 @@ To create a new variable:
   If checked, the variable is only shared between servers within a cluster and is never shared with a leaf node.
 
 - **`Local Variable`**:
-  If checked, the variable is only available on the Knot server where it was created.
+  If checked, the variable is shared only with the servers in the zone where it was created. Its value is never sent to other zones or to leaf nodes. If a zone has two local variables with the same name, the one changed most recently is used.
 
 3. Once the form is completed, click `Create`.
 

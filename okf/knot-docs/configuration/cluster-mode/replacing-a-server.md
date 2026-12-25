@@ -23,7 +23,8 @@ When a server in a cluster dies, put a new one in its place: it takes the shared
 | [File storage](../../file-storage.md): buckets, files, sharing and snapshots | Comes from the other servers, contents included |
 | Spaces that ran on the lost server | Are still listed, but have to be [moved](#moving-its-spaces) |
 | Volumes and disks of those spaces | **Lost with the server's disk** |
-| Earlier audit log entries, and template variables marked local | Don't come back |
+| Template variables marked local | Come from the other servers in the same zone. If it was the only server in its zone, they **don't come back** |
+| Earlier audit log entries | Don't come back |
 
 A file saved just before the failure may not have reached another server yet, and is then lost too.
 
@@ -56,7 +57,7 @@ A space whose server is offline shows **Host offline**, and says so if you start
 2. Save, then start it.
 
 
-The space starts with **empty volumes**: what was on them, or on a KVM space's disk, stays on the old server. If that server will be back, wait for it instead.
+The space starts with **empty volumes**, and what was on them, or on a KVM space's disk, is **deleted if the old server comes back**. If that server will be back, wait for it instead. Files on [network storage](../node-selection.md#what-happens-to-a-spaces-files-when-it-moves) are left, and the space can use them from its new server.
 
 
 If the message says the space is **still running** on the old server, only knot has stopped there and people may still be using the space. Start knot on it again, or shut the machine down before moving the space.
@@ -67,12 +68,9 @@ In Knot Pro , spaces move by themselves when their template allows both node mig
 
 ## If the Old Server Comes Back
 
-The spaces you moved run only on their new server. The old server removes its copies of them, but keeps their named volumes, and shuts down KVM spaces and keeps their disks. Anything saved elsewhere inside a container, or on a volume without a name, goes.
+The spaces you moved run only on their new server. The old server removes its copies of them, and deletes the volumes, paths and disks they had on its own storage. Files on network storage are left: see [what happens to a space's files](../node-selection.md#what-happens-to-a-spaces-files-when-it-moves).
 
-- **To get the old files back**, move the space back to that server and start it. It finds its volumes as they were when the server was lost, without the work done since.
-- **Copy out any newer work first.** Moving a stopped space between two working servers deletes its volumes on the one it leaves.
-- Moving it back needs a template that allows node migration, unless the server the space is on now is offline. KVM spaces can't be moved between working servers.
-- **Deleting the space** also deletes the volumes the old server kept.
+To save something from the old server's disk, copy it off **before starting knot there**.
 
 A server that was off for more than 3 days should have its file storage cleared before it rejoins, as deleted files could otherwise come back: see [file storage in a cluster](../../file-storage/operations.md).
 

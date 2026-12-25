@@ -38,6 +38,7 @@ navSection: docs
 - **Stored AI responses (`/v1/responses`) could be read or deleted by other users** of the web assistant who had the ID
 - **People a space was shared with could delete it**; now only its owner, or someone with Manage Spaces, can. Deleting a user or a stack no longer deletes spaces others shared with them
 - API tokens limited to some scopes could still follow every live event (`/api/events`). Now only those with the Files scope can, and they get file storage changes only
+- The values of variables marked local could be sent to servers in other zones when a server joined or caught up
 - Webhooks and people's own MCP servers can no longer reach a cloud provider's metadata service, which can hand out credentials
 - Removing someone from a shared space now takes away their SSH keys and closes their open connections to it
 - Single sign-on roles and groups can no longer be used to gain permissions {{< pro-badge >}}
@@ -58,6 +59,7 @@ navSection: docs
 - BadgerDB uses less disk space, and no longer reserves more than 2 GB for its files
 - `knot file sync --delete` passes on every deletion, even when most of the files go. It still refuses when one side starts out empty, such as a disk that isn't mounted ([docs](/docs/file-storage/using-files/#safety))
 - Removing a Docker or Podman space's container also removes its anonymous volumes, such as an image's `VOLUME`; named volumes are kept
+- **Variables marked local are now shared by all servers in a zone**, not kept on one server. If servers in a zone have different local variables with the same name, the one changed most recently is used on all of them, so check those before you upgrade ([docs](/docs/variables/user-defined-variables/))
 - Two groups can't have the same name
 - In a template, a comment straight after a quoted value (`'x'#note`) is now an error: put a space before the `#`
 - Update to scriptling v0.46.2, xterm.js 6 and go-nfs v0.1.1
@@ -69,7 +71,8 @@ navSection: docs
 - **Spaces that were running when a server restarts start again by themselves**, with their files kept. Podman and KVM spaces used to stay down ([docs](/docs/spaces/managing/#after-a-server-restart))
 - **In a cluster, starting or restarting a space no longer makes a second copy of it on another server.** Stacks, pools, schedules and restarts from inside a space now always act on the server the space is on
 - **Servers in a zone can share one address**, such as behind a load balancer: starting, stopping or deleting a space on another of them no longer fails ([docs](/docs/configuration/cluster-mode/#servers-sharing-one-url))
-- **A space on a server that has failed can always be moved to another one**, whatever its template allows, and the volumes it left are kept in case that server comes back ([docs](/docs/configuration/cluster-mode/replacing-a-server/))
+- **A space on a server that has failed can always be moved to another one**, whatever its template allows, and if that server comes back it removes its old copy ([docs](/docs/configuration/cluster-mode/replacing-a-server/))
+- **Moving a space to another server no longer deletes a folder both servers share**, such as a template path on NFS. Files on the old server's own disks still go ([docs](/docs/configuration/node-selection/#what-happens-to-a-spaces-files-when-it-moves))
 - Spaces no longer show "not found" for up to 30 seconds after a server restarts: requests wait a few seconds for a running space to reconnect.
 - Deleting a user also deletes the volumes of any of their spaces that are running. Before, they were left behind
 - Fix an occasional server crash as a space connects
