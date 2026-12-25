@@ -90,6 +90,7 @@ navSection: docs
 - **`knot admin file fsck --repair` no longer deletes good files**, and keeps a damaged one until there's a good copy to replace it
 - `knot admin backup` names the files it couldn't back up, and gets a good copy from another server when this one's is corrupt
 - **Two-way `knot file sync` waits when its folder's disk isn't mounted**, so old files on it no longer replace newer ones in the bucket ([docs](/docs/file-storage/using-files/#safety))
+- **On a Mac, `knot file sync` and `knot file cp` no longer lose a file whose name differs from another's only in how its accents are stored.** One is kept on the Mac, and the other is skipped with a warning and stays in the bucket ([docs](/docs/file-storage/using-files/#safety))
 - A faulty NFS client can no longer make `knot nfs-server` use gigabytes of memory
 - Sync picks up changes within a second or so inside a space, not up to 15, and usually starts again within seconds of the server coming back
 - Sync recovers in about 30 seconds when the server's address moves to another machine. It could stall for up to 16 minutes
