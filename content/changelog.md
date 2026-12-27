@@ -39,6 +39,7 @@ navSection: docs
 - **People a space was shared with could delete it**; now only its owner, or someone with Manage Spaces, can. Deleting a user or a stack no longer deletes spaces others shared with them
 - API tokens limited to some scopes could still follow every live event (`/api/events`). Now only those with the Files scope can, and they get file storage changes only
 - A deleted template variable could still be read by its ID for about three days, value included. Its value is now wiped as it's deleted
+- A user you disabled at just the wrong moment could stay active for up to an hour, and a deleted API token could work for up to 30 seconds
 - The values of variables marked local could be sent to servers in other zones when a server joined or caught up
 - Webhooks and people's own MCP servers can no longer reach a cloud provider's metadata service, which can hand out credentials
 - Removing someone from a shared space now takes away their SSH keys and closes their open connections to it
@@ -71,6 +72,7 @@ navSection: docs
 - **Renaming or transferring a space, or changing a username, no longer loses its volumes**
 - **Spaces that were running when a server restarts start again by themselves**, with their files kept. Podman and KVM spaces used to stay down ([docs](/docs/spaces/managing/#after-a-server-restart))
 - **In a cluster, starting or restarting a space no longer makes a second copy of it on another server.** Stacks, pools, schedules and restarts from inside a space now always act on the server the space is on
+- **A server that can't see the rest of its zone no longer acts as its leader** when `min_cluster_size` is above 1. It starts no spaces until enough servers are back ([docs](/docs/configuration/cluster-mode/))
 - **Servers in a zone can share one address**, such as behind a load balancer: starting, stopping or deleting a space on another of them no longer fails ([docs](/docs/configuration/cluster-mode/#servers-sharing-one-url))
 - **A space on a server that has failed can always be moved to another one**, whatever its template allows, and if that server comes back it removes its old copy ([docs](/docs/configuration/cluster-mode/replacing-a-server/))
 - **Moving a space to another server no longer deletes a folder both servers share**, such as a template path on NFS. Files on the old server's own disks still go ([docs](/docs/configuration/node-selection/#what-happens-to-a-spaces-files-when-it-moves))
