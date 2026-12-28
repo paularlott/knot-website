@@ -58,6 +58,7 @@ navSection: docs
 - **`expected_cluster_size`** for zones that always have the same servers: spaces can be started again within seconds when one restarts while another is down ([docs](/docs/configuration/cluster-mode/#zones-of-a-fixed-size))
 - **Cluster Info shows each zone's leader** as **Master**, and says when a zone has none. The API and `knot.server.cluster_info` have it as `leader` ([docs](/docs/configuration/cluster-mode/#viewing-cluster-health))
 - **Low disk space warnings**: the server log warns when the disk holding BadgerDB or file storage is nearly full, and a server without enough space to start says so ([docs](/docs/configuration/storage-systems/badgerdb/#disk-space))
+- `knot nfs-server --only-owner` keeps other users of the same machine out of your files; without it, anyone with an account there can reach them ([docs](/docs/file-storage/nfs/#keeping-other-local-users-out)) {{< experimental-badge >}}
 - The template spec wizard suggests the images in the server's cloud image directory for KVM templates ([docs](/docs/configuration/spec-wizard/#kvm-images))
 - Scripts can set a user's shell, timezone, roles and groups when creating them, and a template's schedule
 {{< /changelog-item >}}

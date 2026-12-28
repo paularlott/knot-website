@@ -505,6 +505,7 @@ Serve file storage over NFS (NFSv4.0 and NFSv3 on one port), acting as the user 
 
 ```shell
 knot nfs-server [--nfs-listen ADDR|PORT] [--nfs-allow CIDR]... [--uid N] [--gid N]
+                [--only-owner] [--allow-high-ports]
                 [--cache-dir PATH] [--cache-size SIZE] [--staging-dir PATH]
                 [--alias NAME | --server URL --token TOKEN]
 ```
@@ -512,9 +513,10 @@ knot nfs-server [--nfs-listen ADDR|PORT] [--nfs-allow CIDR]... [--uid N] [--gid 
 - `--nfs-listen` defaults to `127.0.0.1:2049`; just a port listens on loopback.
 - Only loopback clients are accepted unless `--nfs-allow` allows other addresses or CIDRs, one per flag: NFS has no authentication.
 - `--uid` and `--gid` show every file as owned by that user and group, e.g. `--uid 0 --gid 0` for containers that run as root.
+- `--only-owner` lets only the `--uid` user, or the user running it when `--uid` isn't given, and root reach the files; without it, every local user can. On Linux it also refuses connections from ports 1024 and above, unless `--allow-high-ports` is given. See [keeping other local users out](../../knot-docs/file-storage/nfs.md#keeping-other-local-users-out).
 - `--cache-dir` keeps files read and written on local disk, up to `--cache-size` (default `1GB`).
 - `--staging-dir` is where written files wait to be saved; writes not yet saved when the nfs-server stops or is killed are saved from there when it starts again. It defaults to a folder for the server, user and address in `--cache-dir`, else in your user cache folder.
-- `KNOT_NFS_LISTEN`, `KNOT_NFS_ALLOW`, `KNOT_NFS_CACHE_DIR`, `KNOT_NFS_CACHE_SIZE` and `KNOT_NFS_STAGING_DIR` set the same options; `KNOT_NFS_ALLOW` takes a comma-separated list.
+- `KNOT_NFS_LISTEN`, `KNOT_NFS_ALLOW`, `KNOT_NFS_ONLY_OWNER`, `KNOT_NFS_ALLOW_HIGH_PORTS`, `KNOT_NFS_CACHE_DIR`, `KNOT_NFS_CACHE_SIZE` and `KNOT_NFS_STAGING_DIR` set the same options; `KNOT_NFS_ALLOW` takes a comma-separated list.
 
 ---
 

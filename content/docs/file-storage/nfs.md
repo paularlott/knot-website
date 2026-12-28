@@ -13,7 +13,7 @@ weight: 25
 `knot nfs-server` is a client of a knot server, acting as the user of the API token it connects with, exactly as the `knot file` commands do. It runs from the knot release binaries for macOS, Linux and Windows, though not from the knot container image or the `knot` command inside a space, as many times as wanted: one per user, one for your Mac and another for containers, each on its own port. The knot server itself runs no NFS server.
 
 {{< tip "warning" >}}
-NFS has no authentication of its own: anyone who can connect to `knot nfs-server` can reach every file its user can. It only accepts connections from the machine it runs on unless `--nfs-allow` says otherwise; widen that only to networks you trust.
+NFS has no authentication of its own: anyone who can connect to `knot nfs-server` can reach every file its user can. It only accepts connections from the machine it runs on unless `--nfs-allow` says otherwise; widen that only to networks you trust. That includes everyone with an account on the machine: on one you share, start it with [`--only-owner`](#keeping-other-local-users-out).
 {{< /tip >}}
 
 ---
@@ -40,13 +40,15 @@ Create a token with the **Files** scope for `knot nfs-server`, so it can reach f
 | `--nfs-listen` | `127.0.0.1:2049` | The address to serve on, or just a port, e.g. `4000`, for `127.0.0.1:4000`. |
 | `--nfs-allow` | loopback | An address or CIDR allowed to connect, e.g. `192.168.1.0/24`. Repeat the flag for more than one. |
 | `--uid`, `--gid` | the stored owner, else the user running it | Show every file as owned by this user and group. See [ownership](#ownership-and-permissions). |
+| `--only-owner` | off | Let only the `--uid` user, or the user running it when `--uid` isn't given, and root reach the files. See [keeping other local users out](#keeping-other-local-users-out). |
+| `--allow-high-ports` | off | With `--only-owner` on Linux, also accept connections from ports 1024 and above. |
 | `--cache-dir` | none | Keep files read and written in this directory, so they need not be fetched again. |
 | `--staging-dir` | a folder in the cache | Where written files wait to be saved. Writes not yet saved when the nfs-server stops or is killed are saved from here when it starts again. Defaults to a folder for the server, user and address in `--cache-dir`, else in your user cache folder. |
 | `--cache-size` | `1GB` | The most the cache may hold, e.g. `512MB` or `10GB`. |
 | `--server`, `--token`, `--alias` | the `default` alias | The knot server and token to act as, as for other `knot` commands; also `KNOT_SERVER` and `KNOT_TOKEN`. |
 | `--tls-skip-verify` | `true` | Skip verifying the knot server's TLS certificate. |
 
-The listen address, allowed addresses, cache and staging folder can also be set with `KNOT_NFS_LISTEN`, `KNOT_NFS_ALLOW` (a comma-separated list), `KNOT_NFS_CACHE_DIR`, `KNOT_NFS_CACHE_SIZE` and `KNOT_NFS_STAGING_DIR`.
+The listen address, allowed addresses, cache and staging folder can also be set with `KNOT_NFS_LISTEN`, `KNOT_NFS_ALLOW` (a comma-separated list), `KNOT_NFS_ONLY_OWNER`, `KNOT_NFS_ALLOW_HIGH_PORTS`, `KNOT_NFS_CACHE_DIR`, `KNOT_NFS_CACHE_SIZE` and `KNOT_NFS_STAGING_DIR`.
 
 Several servers can run side by side on different ports, for example one for your Mac and one for containers that shows files as owned by root:
 
@@ -174,7 +176,27 @@ A Docker or Podman template can mount a bucket into each space by defining an NF
 
 Files show the owner and group stored on them by a `chown` (for example by `rsync -a` run as root), and otherwise the user and group running `knot nfs-server`, so on your own machine your files are yours. `--uid` and `--gid` make every file show as owned by the user and group given, whatever is stored: use `--uid 0 --gid 0` for containers that run as root, where tools such as git refuse folders owned by another user.
 
-Modes, modification times and symbolic links are stored with the files and kept by `knot file copy`, `sync` and rclone with `--metadata`, so a script copied into a bucket stays executable over NFS. Access is still decided by the user `knot nfs-server` acts as, not by the modes: a bucket shared read-only is read-only over NFS.
+Modes, modification times and symbolic links are stored with the files and kept by `knot file copy`, `sync` and rclone with `--metadata`, so a script copied into a bucket stays executable over NFS. Access is still decided by the user `knot nfs-server` acts as, not by the modes: a bucket shared read-only is read-only over NFS. A mode doesn't protect a file from you either: `chmod 444` won't stop you overwriting your own file, as it would on a local disk.
+
+### Keeping other local users out
+
+The owner shown on a file, with or without `--uid`, doesn't limit who can use it. Every user of a machine that can connect, not only the one who mounted it, can read and change the files, even those with mode `0600`. On a machine you share, add `--only-owner`:
+
+```shell
+knot nfs-server --only-owner
+```
+
+Only the user running `knot nfs-server`, or the one given with `--uid`, can then reach the files; anyone else gets "Permission denied". It covers the whole mount: groups and modes aren't looked at. Root can always reach the files.
+
+An NFS client says for itself which user is asking, so a local user could run their own client and claim to be you. On Linux, `--only-owner` therefore also refuses connections from ports 1024 and above, as only root can use the lower ones, and the system's own mounts do. Mounts with the `noresvport` option, and those that reach the server through a container or virtual machine's network, come from higher ports; `--allow-high-ports` lets them in.
+
+With `--nfs-allow`, this rests on every machine you allow: root there can reach the files, and so can anyone whose user id there is the same as yours.
+
+{{< tip "warning" >}}
+On macOS, or with `--allow-high-ports`, that check isn't made: `--only-owner` stops other users going through your mount, but not one who runs their own NFS client and claims your user id.
+{{< /tip >}}
+
+Leave `--only-owner` off for containers whose programs run as different users, or those that aren't root or the `--uid` user lose access.
 
 ---
 
