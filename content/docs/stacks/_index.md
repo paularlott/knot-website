@@ -83,6 +83,8 @@ Delete all spaces in the stack. Each space and its data are permanently removed.
 | `knot stack delete <name>` | Delete a stack and all its spaces |
 | `knot stack list` | List stacks and their space status |
 
+Before a stack is started, knot checks that all its spaces can be: that they fit in the owner's [compute units](/docs/spaces/#compute-units), that it's within their templates' schedules, and that their servers are up. If one can't be started, none is, and knot says which and why. A restart is checked before anything is stopped. Spaces of the stack that are already running aren't held to the schedule.
+
 ---
 
 ## What's Next

@@ -67,6 +67,11 @@ Stopping a pool sets `active = false` and stops all member spaces without
 deleting them. Starting a stopped pool starts all members and creates new ones
 if needed.
 
+Members keep to the owner's compute units and the template's schedule. Those that
+can't start stay stopped, with the reason in their log, and are started once they
+can be. When you start, create or resize a pool, knot tells you how many can't
+start for now, and why. Nothing in a disabled user's pool is started or replaced.
+
 ## Custom Fields
 
 A pool can set values for the template's custom fields, and every member gets

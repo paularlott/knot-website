@@ -82,6 +82,7 @@ compression = true
 - **`tcp_only`**: Use `TCP` only for cluster communication — for environments where `UDP` is unavailable.
 - **`min_cluster_size`**: The fewest servers of the zone that must be up and see each other before one of them can lead it, `1` by default. It must be more than half of the **largest** number of servers the zone will have, and the same on every one of them: `2` for up to three servers, `3` for four or five. Leave it at `1` only for a single server. While fewer servers than this can see each other, the zone has no leader: spaces that are running carry on, but none can be started, pools aren't kept at their size, and events wait. It all resumes once enough servers are back, though events more than about 10 minutes old are dropped.
 - **`expected_cluster_size`**: How many servers the zone has when all are up, `0` (not set) by default. See [Zones of a Fixed Size](#zones-of-a-fixed-size).
+- **`force_start`**: Start even if this server has been away from the cluster for more than 7 days, which is refused otherwise. For one start only: see [a server that was off for more than 7 days](replacing-a-server/#a-server-that-was-off-for-more-than-7-days).
 - **`allow_leaf_nodes`**: Whether [leaf nodes](../leaf-mode/) may connect to this server, `true` by default.
 - **`direct_url`**: The URL at which servers that share this one's `server.url` can call it directly, e.g. `https://10.0.0.5:3000`. It is worked out when not set: see [Servers Sharing One URL](#servers-sharing-one-url).
 
@@ -105,12 +106,12 @@ min_cluster_size = 3
 expected_cluster_size = 4
 ```
 
-When one server restarts while another is down, spaces can then usually be started again within seconds. Without it they may have to wait, for up to about five and a half minutes, in case the server that is down knows of something still under way.
+When one server restarts while another is down, or a blank server takes the place of a lost one, spaces can then usually be started again within seconds. Without it they may have to wait, for up to about five and a half minutes, in case the server that is down knows of something still under way.
 
 By setting it you promise that no other server joins the zone:
 
 - **Adding a server**: stop all the zone's servers, change both settings on every one, then start them.
-- **Replacing a server**: stop the old one normally if you can. If it was lost, restart the zone's other servers one at a time once the new one has joined, as they still count the old one. Until then the zone works, but without the faster return.
+- **Replacing a server**: stop the old one normally if you can, make sure it stays off, and start the new one with an empty database. The other servers don't need a restart. In a zone of two, [restarting one later](replacing-a-server/#adding-the-new-server) can mean a wait.
 - Only add or replace a server while the others can all see each other.
 
 `min_cluster_size` can't be more than `expected_cluster_size`. Leave `expected_cluster_size` unset if servers come and go.

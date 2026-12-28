@@ -154,7 +154,11 @@ knot admin restore /backups/knot-20261007 --server https://new.example.com --tok
 - Protected template variables are encrypted with the server's `server.encrypt` key, so the new server needs the same key as the old one to read them.
 - The restore ends with a summary and a non-zero exit status if any record or content could not be restored.
 
-For a cluster, restore into the first server, then start the others and let them join: they take everything from it. If only some of its servers were lost, there is no need to restore: see [Replacing a Lost Server](../configuration/cluster-mode/replacing-a-server.md).
+For a cluster, restore into the first server, then start the others with empty databases and file storage and let them join: they take everything from it. If only some of its servers were lost, there is no need to restore: see [Replacing a Lost Server](../configuration/cluster-mode/replacing-a-server.md).
+
+
+**Restoring into a running cluster doesn't take it back in time.** Anything the other servers hold in a newer version goes back to that version, and anything deleted within the last 10 days is deleted again: a user along with their buckets, and a space along with its container and volumes. The same goes for a server that joins with its old database. To bring back files, take them [out of the backup](#recovering-files) or from a snapshot instead.
+
 
 The new server ends up with two roles called **Backup User**, its own and the restored one. Once the temporary user is deleted, you can delete whichever nobody has.
 

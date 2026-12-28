@@ -79,6 +79,8 @@ Users can be limited by:
 - Total compute units (running spaces only)
 - Total storage units (all spaces)
 
+Starting a [stack](stacks.md) counts all its spaces together: if they don't all fit, none of them starts.
+
 Group quotas combine with user quotas. If a user belongs to multiple groups, they get the sum of all quotas.
 
 ---

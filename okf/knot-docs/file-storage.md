@@ -182,7 +182,7 @@ With `no_sync`, a crash or restart of the knot server still loses nothing, as th
 
 The directory holds an embedded database with the bucket and file metadata and the content of files up to 64 KB, a folder of files for larger content, and in-progress multipart uploads; give it room for every user's files. Keeping small files beside their metadata makes millions of small files cheap: the server starts within moments however many there are, and its memory use doesn't grow with their number. Servers without file storage answer file requests with `503 file storage is not enabled on this server` and don't serve `/s3`.
 
-In a cluster, servers with file storage find each other automatically and replicate over the cluster transport: a change to a bucket or file is gossiped as soon as it is made (within a fraction of a second), with a reconcile every 30 seconds as a safety net for anything missed, and a server missing a file's content streams it directly from a peer over the same transport, secured like the rest of the cluster traffic (the cluster key on the gossip port, or TLS when `advertise_addr` is an `https://` URL). No extra ports or configuration are needed.
+In a cluster, servers with file storage find each other automatically and replicate over the cluster transport: a change to a bucket or file is sent to the others as soon as it is made (within a fraction of a second), with a reconcile every 30 seconds as a safety net for anything missed, and a server missing a file's content streams it directly from a peer over the same transport, secured like the rest of the cluster traffic (the cluster key on the gossip port, or TLS when `advertise_addr` is an `https://` URL). No extra ports or configuration are needed.
 
 ### Leaf nodes
 

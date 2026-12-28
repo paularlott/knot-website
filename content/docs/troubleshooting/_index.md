@@ -157,6 +157,12 @@ Terminal and port-forward traffic relays through the server — deploy servers n
 
 All nodes must share the same cluster key (`server.cluster.key`), all nodes in a zone must share the same `server.encrypt` key, and each node's `advertise_addr` must be reachable from the others. Verify with the **Cluster Info** page (under **Admin**, needs the View Cluster Info permission) or by checking gossip join errors in each server's log. Firewalls must allow the gossip port between all members.
 
+### "The Zone Can't Start Spaces Just Now"
+
+A server of the zone was lost or restarted, or a new one joined. Before spaces are started or changed again, any change the missing server may still have been making has to run out, so that no space runs twice. It takes up to about six minutes and needs no repair: wait, then try again. Running spaces aren't affected. Volumes, snapshots and pool members wait in the same way.
+
+If the message stays for longer, too few servers can see each other: check the **Cluster Info** page and [`min_cluster_size`](/docs/configuration/cluster-mode/). In a zone that always has the same servers, [`expected_cluster_size`](/docs/configuration/cluster-mode/#zones-of-a-fixed-size) avoids most of these waits.
+
 ### Data Not Synchronising
 
 Check that clocks are synchronised (NTP) on all nodes — bad clocks break conflict resolution. Then verify the nodes actually see each other (see above).
@@ -167,6 +173,10 @@ Check that clocks are synchronised (NTP) on all nodes — bad clocks break confl
 
 **"Space quota exceeded"** — the user has reached their maximum number of spaces. Delete stopped spaces or raise the group's **Maximum Spaces** limit.
 
-**"Compute units exceeded"** — stop another space or raise the group's **Compute Units Limit**.
+**"compute unit quota exceeded"** — stop another space or raise the group's **Compute Units Limit**. A stack is counted as a whole.
+
+**"outside of schedule"** — the template only lets its spaces run at certain times.
+
+**"the owner's account is disabled"** — nothing of a [disabled user](/docs/access-control/users/#disabling-a-user) can be started. Turn **Active** on for the user first.
 
 **"rootless netns: kill network process: permission denied"**: a rootless Podman space can't be stopped on Ubuntu 26.04 because AppArmor blocks a signal to `pasta`; see [Ubuntu 26.04: stopping rootless Podman spaces fails](/docs/configuration/local-containers/#ubuntu-2604-stopping-rootless-podman-spaces-fails).

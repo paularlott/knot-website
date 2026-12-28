@@ -90,6 +90,14 @@ Once all fields are completed, click `Create` to save the new user.
 
 ---
 
+## Disabling a User
+
+Turn off **Active** when you edit a user to disable them. They are signed out and their API tokens stop working. Their running spaces are stopped and their web tunnels closed, within about a minute at most, also on a server that was offline at the time once it's back.
+
+Nothing of theirs starts while they are disabled, whether by a schedule, a pool, a stack or an administrator. Their spaces and files are kept. Once you turn **Active** on again, schedules and pools carry on, and other spaces can be started as usual. Spaces of a [manual template](/docs/spaces/manual-space/) aren't stopped, as knot doesn't run them, but can't be reached through knot.
+
+---
+
 ## Deleting a User
 
 {{< tip "warning" >}}

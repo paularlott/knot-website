@@ -21,10 +21,14 @@ navSection: docs
 - **code-server now needs a [wildcard domain](/docs/configuration/#space-web-addresses)**: it opens at `<user>--<space>--code.<wildcard domain>`, and settings the browser kept for the old address start fresh
 - **Behind a reverse proxy, set `server.url` to the address people use**, or have the proxy pass `Host` or `X-Forwarded-Host`. Otherwise terminals and logs won't open, and over plain HTTP changes are refused too. If you use a wildcard domain, the proxy must pass `Host`
 - **Some space names change when the server first starts** (PostgreSQL, BadgerDB and Redis): if a user has both `App` and `app`, one becomes `App-1`, and an alternative name on two spaces stays with only one. The server log lists each change, and any space you need to rename yourself
+- **A server that has been away from its cluster for more than 7 days won't start** until you clear its storage or force it, as it could bring deleted files, spaces and users back. This applies once it has run on this version ([docs](/docs/configuration/cluster-mode/replacing-a-server/#a-server-that-was-off-for-more-than-7-days))
 - **A leaf server with a cluster `advertise_addr` won't start.** Before, it ran without ever connecting to its origin server. Remove `advertise_addr`, or the `[server.origin]` settings if it should be in the cluster
 - **PostgreSQL 14 is no longer supported**; use 15 or later. With `sslmode` set to `verify-ca` and no root certificate installed, the database's host name must now match its certificate
 - **Custom field values over 1 MiB and some KVM device names are refused**: the template or space can't be saved or restored until it's fixed. Write `usb_002_003` as `002.003`, and `USB_1_1` as `usb_1_1`
 - **A space or pool can't be moved to another template** by a script, the API or a restore. Editing its template still updates it
+- **Starting a stack now keeps to the owner's compute units, and to the templates' schedules**, as starting a single space does. Nothing in the stack starts if one of its spaces can't. A pool keeps to them as well: members there is no room for stay stopped, and knot says how many
+- **S3 requests knot doesn't support are refused** instead of being taken for a plain upload or delete, which could destroy the file. So are uploads that ask for encryption with your own key or an object lock, which were never applied ([docs](/docs/file-storage/s3/#supported-operations)) {{< pro-badge >}}
+- A pool's space can no longer be transferred to another user, which left the pool one short
 - **You can only give roles whose permissions you hold**, unless you're an admin, and transferring someone else's space also needs Manage Spaces
 - **Once you've upgraded:**
   - If you use file storage, run `knot admin file fsck --repair` once on each server to clear old leftovers. It's safe from this version on
@@ -37,6 +41,7 @@ navSection: docs
 - **A web page inside a space could act in knot as the person viewing it**, through code-server, a job's name or the AI chat
 - **Leaf servers were sent other users' private items**, such as webhooks with their secrets
 - **Anyone who could reach a new leaf server could create its first admin**, until it had synced with its origin server
+- **Someone given a presigned S3 upload link could use it to copy any file its creator could read**, in versions 0.37.0 to 0.48.3. If you've given such links to people you don't fully trust, check what was stored through them {{< pro-badge >}}
 - **The audit log held API tokens in full** when they were created or changed, so anyone who could read it could use them
 - **Someone who could manage users could give out permissions they didn't have**, or take over the account of someone with more
 - **Stored AI responses (`/v1/responses`) could be read or deleted by other users** of the web assistant who had the ID
@@ -46,6 +51,7 @@ navSection: docs
 - A user you disabled at just the wrong moment could stay active for up to an hour, and a deleted API token could work for up to 30 seconds
 - The values of variables marked local could be sent to servers in other zones when a server joined or caught up
 - Webhooks and people's own MCP servers can no longer reach a cloud provider's metadata service, which can hand out credentials
+- **Disabling a user now stops everything of theirs, and it stays stopped.** Schedules and pools could start their spaces again, and web tunnels already open stayed open
 - Removing someone from a shared space now takes away their SSH keys and closes their open connections to it
 - Single sign-on roles and groups can no longer be used to gain permissions {{< pro-badge >}}
 {{< /changelog-item >}}
@@ -55,7 +61,8 @@ navSection: docs
 - **Shorter web addresses**: open a space's main web port at `<user>--<space>`, without the port number. Star a port in the template to make it the main one ([docs](/docs/spaces/web-server/#web-addresses))
 - **Per-user subdomains**: reach spaces at `<space>.<user>` under the wildcard domain, or one of its own set with `user_domain`, for everyone or for one group, with the `user_subdomains` setting ([docs](/docs/configuration/#space-web-addresses))
 - **Snapshots for file storage**: take a snapshot of a bucket or folder on the Files page, put it back later, or have them taken on a schedule. `knot file snapshot` and scripts can too ([docs](/docs/file-storage/using-files/#snapshots)) {{< experimental-badge >}}
-- **`expected_cluster_size`** for zones that always have the same servers: spaces can be started again within seconds when one restarts while another is down ([docs](/docs/configuration/cluster-mode/#zones-of-a-fixed-size))
+- **`expected_cluster_size`** for zones that always have the same servers: spaces can be started again within seconds when one restarts while another is down, or when a new server replaces a lost one ([docs](/docs/configuration/cluster-mode/#zones-of-a-fixed-size))
+- **Admins can forget a server that is gone for good** in Cluster Info, so that its zone no longer waits for it ([docs](/docs/configuration/cluster-mode/replacing-a-server/#forgetting-the-lost-server))
 - **Cluster Info shows each zone's leader** as **Master**, and says when a zone has none. The API and `knot.server.cluster_info` have it as `leader` ([docs](/docs/configuration/cluster-mode/#viewing-cluster-health))
 - **Low disk space warnings**: the server log warns when the disk holding BadgerDB or file storage is nearly full, and a server without enough space to start says so ([docs](/docs/configuration/storage-systems/badgerdb/#disk-space))
 - `knot nfs-server --only-owner` keeps other users of the same machine out of your files; without it, anyone with an account there can reach them ([docs](/docs/file-storage/nfs/#keeping-other-local-users-out)) {{< experimental-badge >}}
@@ -66,6 +73,7 @@ navSection: docs
 {{< changelog-item "changed" >}}
 - Anyone can add their own HTTP MCP servers. One that runs a command needs an admin, or any user on a leaf node ([docs](/docs/ai/mcp-remote/))
 - BadgerDB uses less disk space, and no longer reserves more than 2 GB for its files
+- **In a cluster with several zones, files cross to another zone about once**, not once for each server there, which saves time and traffic on slow links. Every server still gets every file ([docs](/docs/file-storage/operations/#how-replication-works)) {{< experimental-badge >}}
 - `knot file sync --delete` passes on every deletion, even when most of the files go. It still refuses when one side starts out empty, such as a disk that isn't mounted ([docs](/docs/file-storage/using-files/#safety))
 - Removing a Docker or Podman space's container also removes its anonymous volumes, such as an image's `VOLUME`; named volumes are kept
 - **Variables marked local are now shared by all servers in a zone**, not kept on one server. If servers in a zone have different local variables with the same name, the one changed most recently is used on all of them, so check those before you upgrade ([docs](/docs/variables/user-defined-variables/))
@@ -84,6 +92,11 @@ navSection: docs
 - Starting a space twice at the same moment no longer leaves it running but shown as stopped, and starting a stack twice no longer makes second copies of its spaces
 - **Servers in a zone can share one address**, such as behind a load balancer: starting, stopping or deleting a space on another of them no longer fails ([docs](/docs/configuration/cluster-mode/#servers-sharing-one-url))
 - **A space on a server that has failed can always be moved to another one**, whatever its template allows, and if that server comes back it removes its old copy ([docs](/docs/configuration/cluster-mode/replacing-a-server/))
+- **A stack that can't start again is no longer stopped by a restart**, nor is a KVM space without the address it needs. Both are now refused first, and say why
+- When a zone can't start or change spaces for a few minutes, after losing a server for example, knot says so and why, not "failed to lock space"
+- A server that has trouble reading its database as it starts no longer takes a new identity and loses its spaces. It stops with an error
+- Scheduled starts work for users with no compute limit
+- When a server fails, all the spaces that can move do, even if some are refused at first, and a server that was only restarting keeps its own {{< pro-badge >}}
 - **Moving a space to another server no longer deletes a folder both servers share**, such as a template path on NFS. Files on the old server's own disks still go ([docs](/docs/configuration/node-selection/#what-happens-to-a-spaces-files-when-it-moves))
 - Spaces no longer show "not found" for up to 30 seconds after a server restarts: requests wait a few seconds for a running space to reconnect.
 - **A space can be deleted when its container's root user made files in a template path.** Before, it stayed listed and its template couldn't be deleted either
@@ -104,6 +117,10 @@ navSection: docs
 
 **Storage, databases and clusters**
 - **File storage no longer loses some uploads, or deletes a bucket along with its previous owner**
+- **In a cluster, a change made just after a server whose clock runs fast had changed the same thing is no longer quietly undone.** This goes for files, users, spaces, templates and everything else the servers share
+- A template deleted on one server while spaces on another still use it now comes back everywhere. Before, the servers disagreed about it for good
+- In clusters of five or more servers, a new file could take up to a minute to show on one of them
+- **Renaming or moving a file or folder in a bucket no longer loses a change saved while it runs.** Large folders move faster too, and a full quota no longer stops a move
 - **`knot admin file fsck --repair` no longer deletes good files**, and keeps a damaged one until there's a good copy to replace it
 - `knot admin backup` names the files it couldn't back up, and gets a good copy from another server when this one's is corrupt
 - `knot admin restore` names the files whose content is missing or damaged in the backup, and `knot admin file restore` keeps their custom metadata
@@ -111,6 +128,10 @@ navSection: docs
 - **On a Mac, `knot file sync` and `knot file cp` no longer lose a file whose name differs from another's only in how its accents are stored.** One is kept on the Mac, and the other is skipped with a warning and stays in the bucket ([docs](/docs/file-storage/using-files/#safety))
 - A faulty NFS client can no longer make `knot nfs-server` use gigabytes of memory
 - Sync picks up changes within a second or so inside a space, not up to 15, and usually starts again within seconds of the server coming back
+- **Two-way sync carries on correctly when the server stops, or the connection drops, just as a file is sent.** Before, it could make a conflict copy of its own change, bring back a file you had deleted, or delete one you had just put back
+- **Two-way sync keeps a file that someone puts back in the bucket after you deleted it**, and no longer takes a file replaced while it was downloading for the earlier version
+- **Uploads over S3 obey "only if there is no such file" and "only if unchanged"** (`If-None-Match: *` and `If-Match`). Before, they overwrote the file regardless {{< pro-badge >}}
+- **Sync no longer stores another file's content under a file's name.** It could when a file with the same content was changed at the same moment
 - Sync recovers in about 30 seconds when the server's address moves to another machine. It could stall for up to 16 minutes
 - **`knot file sync` between two buckets follows `--exclude`**. Before, excluded files were copied, and `--delete` removed them
 - BadgerDB and Redis: changes to a space's alternative names take effect, a transfer can't lose the space, and deleting a space no longer breaks its owner's space list days later

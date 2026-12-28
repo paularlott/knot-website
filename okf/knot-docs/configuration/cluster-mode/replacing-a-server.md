@@ -44,9 +44,30 @@ If it was the only server, there is nothing to copy from: [restore a backup](../
    ```
 
    While files are still being fetched they are reported as missing, so run it again until nothing is. If servers share one address, use the new server's own.
-5. If you set `expected_cluster_size`, restart the zone's other servers one at a time, as they still count the lost one ([more](../cluster-mode.md#zones-of-a-fixed-size)).
 
-The new server counts as a different one, so the old one shows as offline until it drops off the list, about an hour later. If its database survived, for example on a separate MySQL or PostgreSQL server, the rebuilt server is still the old one, and its spaces stay on it.
+The zone's other servers **don't need a restart**. If the zone always has the same servers, set [`expected_cluster_size`](../cluster-mode.md#zones-of-a-fixed-size) on all of them beforehand, so that spaces can be started within seconds of the new server joining, not only after about six minutes. For a zone of two servers, set both `min_cluster_size` and `expected_cluster_size` to `2`.
+
+
+In a zone of two servers, restarting either one after a replacement can keep spaces from being started for up to about six minutes, as the lost server is still counted. The same goes for replacing a second one. Spaces that are running carry on. To avoid it, [forget the lost server](#forgetting-the-lost-server) and wait about six minutes first.
+
+
+The new server counts as a different one, so the old one stays in **Cluster Info** as **Dead**. Servers in other zones drop it after about an hour, those in its own zone when it is forgotten or they have restarted. If its database survived, for example on a separate MySQL or PostgreSQL server, the rebuilt server is still the old one, and its spaces stay on it.
+
+---
+
+## Forgetting the Lost Server
+
+Once the new server is there, an admin can have the others stop counting the lost one: choose **Forget** beside it in **Cluster Info**. The button is only shown to admins, and only for a server that is **Dead**. It takes effect after about six minutes.
+
+
+Only forget a server that is **gone for good**. If it's only restarting, or still running but cut off from the others, a space could run twice.
+
+
+Its spaces stay listed, and can still be [moved](#moving-its-spaces). Volumes that are on it stay there, so a space that is moved starts without what was on them.
+
+If a server still lists the lost one as **Dead** afterwards, forget it again from that server.
+
+If a zone loses two or more servers at once and is left without a leader, forget them within an hour. After that, forgetting them is not enough: the servers that are left have to be restarted as well.
 
 ---
 
@@ -73,7 +94,25 @@ The spaces you moved run only on their new server. The old server removes its co
 
 To save something from the old server's disk, copy it off **before starting knot there**.
 
-A server that was off for more than 3 days should have its file storage cleared before it rejoins, as deleted files could otherwise come back: see [file storage in a cluster](../../file-storage/operations.md).
+---
+
+## A Server That Was Off for More Than 7 Days
+
+It refuses to start in its cluster. The other servers forget what was deleted after 10 days, so a server that was away for longer could bring deleted files, spaces, users and API tokens back to all of them. Up to 7 days, it starts and catches up by itself. A server that isn't in a cluster always starts.
+
+- **If the message shows a wrong time,** correct the machine's clock and start knot again.
+- **If the whole cluster was off, or this is its only server,** nothing was deleted meanwhile: start every server once with `--cluster-force-start`.
+- **If it hosts spaces you want to keep,** keep its database, which knows which spaces are its own:
+  1. Empty the folder set as `path` under `[server.files]`, if you use file storage. It fills again from the other servers.
+  2. Start it once with `--cluster-force-start`.
+  3. Look for deleted items that have come back, and delete them again. Check **users and API tokens first**, as a deleted user could sign in again.
+- **If it hosts nothing you need,** empty the file storage folder and the server's database, then start it normally. It joins as a new server and gets everything from the others.
+
+
+**Clearing the database cuts a server off from the spaces it hosts.** They have to be [moved](#moving-its-spaces) as if the server were lost, and start with empty volumes. The old containers and volumes stay on the machine for you to remove. Also check that another server is running and up to date before you clear anything: whatever only this server had is lost.
+
+
+`--cluster-force-start` can also be set as `force_start` under `[server.cluster]` or as `KNOT_CLUSTER_FORCE_START`. It's meant for one start: remove it once the server is up, or this check no longer protects you. The log warns about it on every start.
 
 ---
 
