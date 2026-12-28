@@ -70,7 +70,7 @@ navSection: docs
 - **Variables marked local are now shared by all servers in a zone**, not kept on one server. If servers in a zone have different local variables with the same name, the one changed most recently is used on all of them, so check those before you upgrade ([docs](/docs/variables/user-defined-variables/))
 - Two groups can't have the same name
 - In a template, a comment straight after a quoted value (`'x'#note`) is now an error: put a space before the `#`
-- Update to scriptling v0.46.2, xterm.js 6 and go-nfs v0.1.1
+- Update to scriptling v0.47.0, xterm.js 6 and go-nfs v0.1.1
 {{< /changelog-item >}}
 
 {{< changelog-item "fixed" >}}
