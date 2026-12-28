@@ -44,6 +44,7 @@ If it was the only server, there is nothing to copy from: [restore a backup](../
    ```
 
    While files are still being fetched they are reported as missing, so run it again until nothing is. If servers share one address, use the new server's own.
+5. If you set `expected_cluster_size`, restart the zone's other servers one at a time, as they still count the lost one ([more](../cluster-mode.md#zones-of-a-fixed-size)).
 
 The new server counts as a different one, so the old one shows as offline until it drops off the list, about an hour later. If its database survived, for example on a separate MySQL or PostgreSQL server, the rebuilt server is still the old one, and its spaces stay on it.
 

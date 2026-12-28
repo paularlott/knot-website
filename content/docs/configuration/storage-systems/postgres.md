@@ -44,7 +44,7 @@ To use PostgreSQL, set `postgres.enabled` to `true` in the configuration file an
 
 - **`password`**: The password for the specified user.
 
-- **`sslmode`**: How the connection uses TLS: `disable`, `allow`, `prefer` (the default), `require`, `verify-ca` or `verify-full`.
+- **`sslmode`**: How the connection uses TLS: `disable`, `allow`, `prefer` (the default), `require`, `verify-ca` or `verify-full`. With `verify-ca` and no root certificate installed on the knot server, the system's certificates are used and the host name is checked too, as with `verify-full`.
 
 - **`connection_max_idle`**, **`connection_max_open`** and **`connection_max_lifetime`**: The size of the connection pool, by default 10 idle and 100 open connections, each reused for at most 5 minutes.
 

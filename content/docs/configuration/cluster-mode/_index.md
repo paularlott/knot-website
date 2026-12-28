@@ -44,9 +44,9 @@ peers = ['https://knot1.internal', 'https://knot2.internal', 'https://knot3.inte
 
 #### Configuration Parameters
 
-- **`advertise_addr`**: The address this server advertises to the cluster. Other servers will use this address to connect.
+- **`advertise_addr`**: The address this server advertises to the cluster. Other servers will use this address to connect. A [leaf server](../leaf-mode/) can't have one, and won't start with it.
 - **`key`**: A key used to authenticate nodes within the cluster. Generate it using `knot genkey`.
-- **`peers`**: A list of known servers. These should be the most stable servers, as they are used by nodes during startup to find existing cluster members. Once a server joins the cluster, it discovers other members dynamically. If all connections are lost, the server will retry the peers listed here.
+- **`peers`**: A list of known servers. These should be the most stable servers, as they are used by nodes during startup to find existing cluster members. Once a server joins the cluster, it discovers other members dynamically. If all connections are lost, the server will retry the peers listed here. The first server can go without while it is the only one. When you add a second, list it here too and raise `min_cluster_size` to `2`, or the two may each act as leader for a while after a restart, or not find each other again.
 
 {{< tip >}}
 Use this mode only when `TCP / UDP` connections between Knot servers are unavailable.
@@ -74,13 +74,14 @@ compression = true
 
 #### Configuration Parameters
 
-- **`advertise_addr`**: The address this server advertises to the cluster. Other servers will use this address to connect.
+- **`advertise_addr`**: The address this server advertises to the cluster. Other servers will use this address to connect. A [leaf server](../leaf-mode/) can't have one, and won't start with it.
 - **`bind_addr`**: The address and port this server binds to for cluster communication.
 - **`key`**: A key used to encrypt data between cluster members. Generate it using `knot genkey`.
-- **`peers`**: A list of known servers. These should be the most stable servers, as they are used by nodes during startup to find existing cluster members. Once a server joins the cluster, it discovers other members dynamically. If all connections are lost, the server will retry the peers listed here.
+- **`peers`**: A list of known servers. These should be the most stable servers, as they are used by nodes during startup to find existing cluster members. Once a server joins the cluster, it discovers other members dynamically. If all connections are lost, the server will retry the peers listed here. The first server can go without while it is the only one. When you add a second, list it here too and raise `min_cluster_size` to `2`, or the two may each act as leader for a while after a restart, or not find each other again.
 - **`compression`**: Enables or disables data compression for communication between cluster members. Compression is enabled by default and should work in most cases.
 - **`tcp_only`**: Use `TCP` only for cluster communication — for environments where `UDP` is unavailable.
-- **`min_cluster_size`**: Leader-election quorum floor: the fewest nodes that must be visible before a zone leader can be elected or kept. Set it to the majority of the smallest zone you will run — `2` for two- or three-server production zones. The default of `1` suits single-machine testing, where a lone server must elect itself. Give every server in the zone the same value. While fewer servers than this can see each other, the zone has no leader: spaces that are running carry on, but none can be started, pools aren't kept at their size, and events wait. It all resumes once enough servers are back, though events more than about 10 minutes old are dropped.
+- **`min_cluster_size`**: The fewest servers of the zone that must be up and see each other before one of them can lead it, `1` by default. It must be more than half of the **largest** number of servers the zone will have, and the same on every one of them: `2` for up to three servers, `3` for four or five. Leave it at `1` only for a single server. While fewer servers than this can see each other, the zone has no leader: spaces that are running carry on, but none can be started, pools aren't kept at their size, and events wait. It all resumes once enough servers are back, though events more than about 10 minutes old are dropped.
+- **`expected_cluster_size`**: How many servers the zone has when all are up, `0` (not set) by default. See [Zones of a Fixed Size](#zones-of-a-fixed-size).
 - **`allow_leaf_nodes`**: Whether [leaf nodes](../leaf-mode/) may connect to this server, `true` by default.
 - **`direct_url`**: The URL at which servers that share this one's `server.url` can call it directly, e.g. `https://10.0.0.5:3000`. It is worked out when not set: see [Servers Sharing One URL](#servers-sharing-one-url).
 
@@ -90,7 +91,29 @@ A space's agent connects to every server in its zone, so the space can be used t
 
 A [restricted space](/docs/templates/restricted-spaces/#in-a-cluster) has no network, so its agent reaches every server through the relay of the server that started it. While that server is down the space can't be used through the others; when it comes back, the agent reconnects to all of them.
 
-Each option can also be set with a command line flag or environment variable, such as `--cluster-key` / `KNOT_CLUSTER_KEY`, `--allow-leaf-nodes` / `KNOT_ALLOW_LEAF_NODES` and `--min-cluster-size` / `KNOT_CLUSTER_MIN_CLUSTER_SIZE`.
+Each option can also be set with a command line flag or environment variable, such as `--cluster-key` / `KNOT_CLUSTER_KEY`, `--allow-leaf-nodes` / `KNOT_ALLOW_LEAF_NODES`, `--min-cluster-size` / `KNOT_CLUSTER_MIN_CLUSTER_SIZE` and `--expected-cluster-size` / `KNOT_CLUSTER_EXPECTED_CLUSTER_SIZE`.
+
+---
+
+## Zones of a Fixed Size
+
+If a zone always has the same servers, tell them how many there are:
+
+```toml {{filename="knot.toml"}}
+[server.cluster]
+min_cluster_size = 3
+expected_cluster_size = 4
+```
+
+When one server restarts while another is down, spaces can then usually be started again within seconds. Without it they may have to wait, for up to about five and a half minutes, in case the server that is down knows of something still under way.
+
+By setting it you promise that no other server joins the zone:
+
+- **Adding a server**: stop all the zone's servers, change both settings on every one, then start them.
+- **Replacing a server**: stop the old one normally if you can. If it was lost, restart the zone's other servers one at a time once the new one has joined, as they still count the old one. Until then the zone works, but without the faster return.
+- Only add or replace a server while the others can all see each other.
+
+`min_cluster_size` can't be more than `expected_cluster_size`. Leave `expected_cluster_size` unset if servers come and go.
 
 ---
 

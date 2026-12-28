@@ -73,6 +73,8 @@ token = "tk_dp2IlH_wQWIA_ad_UApHjAGYLZMcvn4vsH383N-AB2I="
 - **`server`**: The URL of the Knot server that the leaf will connect to.
 - **`token`**: The API token generated in the previous step. Click the token in the list to copy it to your clipboard for easy pasting.
 
+A leaf isn't a member of the cluster: leave `advertise_addr` out of its `[server.cluster]` section, or it won't start.
+
 ---
 
 ### 4. Start the Leaf Server

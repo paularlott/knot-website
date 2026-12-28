@@ -15,10 +15,14 @@ navSection: docs
 
 {{< changelog-item "breaking" >}}
 - **Don't run `knot admin file fsck --repair` before you upgrade.** In versions 0.37.0 to 0.48.3 it can delete good files of 16 KB to 64 KB, for good on a single server ([what to do if you already have](/docs/file-storage/operations/#checking-and-repairing))
+- **In a cluster, stop every server before you start any on the new version.** Old and new servers can't run together: both could start the same space
+- **Check `min_cluster_size` in a cluster**: it must be more than half of the servers the zone will ever have, so 2 for up to three and 3 for four or five. The earlier advice was wrong ([docs](/docs/configuration/cluster-mode/))
 - **Remove `--terminal-webgl` from the command that starts the server**, or it won't start. The web terminal now uses WebGL whenever the browser supports it; the old config setting and environment variable can stay
 - **code-server now needs a [wildcard domain](/docs/configuration/#space-web-addresses)**: it opens at `<user>--<space>--code.<wildcard domain>`, and settings the browser kept for the old address start fresh
 - **Behind a reverse proxy, set `server.url` to the address people use**, or have the proxy pass `Host` or `X-Forwarded-Host`. Otherwise terminals and logs won't open, and over plain HTTP changes are refused too. If you use a wildcard domain, the proxy must pass `Host`
 - **Some space names change when the server first starts** (PostgreSQL, BadgerDB and Redis): if a user has both `App` and `app`, one becomes `App-1`, and an alternative name on two spaces stays with only one. The server log lists each change, and any space you need to rename yourself
+- **A leaf server with a cluster `advertise_addr` won't start.** Before, it ran without ever connecting to its origin server. Remove `advertise_addr`, or the `[server.origin]` settings if it should be in the cluster
+- **PostgreSQL 14 is no longer supported**; use 15 or later. With `sslmode` set to `verify-ca` and no root certificate installed, the database's host name must now match its certificate
 - **Custom field values over 1 MiB and some KVM device names are refused**: the template or space can't be saved or restored until it's fixed. Write `usb_002_003` as `002.003`, and `USB_1_1` as `usb_1_1`
 - **A space or pool can't be moved to another template** by a script, the API or a restore. Editing its template still updates it
 - **You can only give roles whose permissions you hold**, unless you're an admin, and transferring someone else's space also needs Manage Spaces
@@ -51,6 +55,7 @@ navSection: docs
 - **Shorter web addresses**: open a space's main web port at `<user>--<space>`, without the port number. Star a port in the template to make it the main one ([docs](/docs/spaces/web-server/#web-addresses))
 - **Per-user subdomains**: reach spaces at `<space>.<user>` under the wildcard domain, or one of its own set with `user_domain`, for everyone or for one group, with the `user_subdomains` setting ([docs](/docs/configuration/#space-web-addresses))
 - **Snapshots for file storage**: take a snapshot of a bucket or folder on the Files page, put it back later, or have them taken on a schedule. `knot file snapshot` and scripts can too ([docs](/docs/file-storage/using-files/#snapshots)) {{< experimental-badge >}}
+- **`expected_cluster_size`** for zones that always have the same servers: spaces can be started again within seconds when one restarts while another is down ([docs](/docs/configuration/cluster-mode/#zones-of-a-fixed-size))
 - **Low disk space warnings**: the server log warns when the disk holding BadgerDB or file storage is nearly full, and a server without enough space to start says so ([docs](/docs/configuration/storage-systems/badgerdb/#disk-space))
 - The template spec wizard suggests the images in the server's cloud image directory for KVM templates ([docs](/docs/configuration/spec-wizard/#kvm-images))
 - Scripts can set a user's shell, timezone, roles and groups when creating them, and a template's schedule
@@ -73,6 +78,8 @@ navSection: docs
 - **Spaces that were running when a server restarts start again by themselves**, with their files kept. Podman and KVM spaces used to stay down ([docs](/docs/spaces/managing/#after-a-server-restart))
 - **In a cluster, starting or restarting a space no longer makes a second copy of it on another server.** Stacks, pools, schedules and restarts from inside a space now always act on the server the space is on
 - **A server that can't see the rest of its zone no longer acts as its leader** when `min_cluster_size` is above 1. It starts no spaces until enough servers are back ([docs](/docs/configuration/cluster-mode/))
+- The first server of a cluster starts when no other server is listed in `peers`. Before, it stopped with "failed to join cluster"
+- Starting a space twice at the same moment no longer leaves it running but shown as stopped, and starting a stack twice no longer makes second copies of its spaces
 - **Servers in a zone can share one address**, such as behind a load balancer: starting, stopping or deleting a space on another of them no longer fails ([docs](/docs/configuration/cluster-mode/#servers-sharing-one-url))
 - **A space on a server that has failed can always be moved to another one**, whatever its template allows, and if that server comes back it removes its old copy ([docs](/docs/configuration/cluster-mode/replacing-a-server/))
 - **Moving a space to another server no longer deletes a folder both servers share**, such as a template path on NFS. Files on the old server's own disks still go ([docs](/docs/configuration/node-selection/#what-happens-to-a-spaces-files-when-it-moves))
@@ -106,6 +113,7 @@ navSection: docs
 - **`knot file sync` between two buckets follows `--exclude`**. Before, excluded files were copied, and `--delete` removed them
 - BadgerDB and Redis: changes to a space's alternative names take effect, a transfer can't lose the space, and deleting a space no longer breaks its owner's space list days later
 - Redis: signing in works on every server of a cluster, and pools can be created
+- A space no longer occasionally loses touch with one server of its zone as servers join or leave
 - Methods subscribed to events no longer miss some when a cluster's lead server changes
 
 **Accounts and secrets** {{< pro-badge >}}
