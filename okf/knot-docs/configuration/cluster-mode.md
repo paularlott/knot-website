@@ -145,3 +145,5 @@ This is needed when `server.listen` is a loopback address, `advertise_addr` is a
 ## Viewing Cluster Health
 
 When Knot is running in cluster mode, a new menu item, `Cluster Info`, becomes available for admin users and those with the appropriate permissions. This menu displays a table of all servers in the cluster, including their zones and other relevant information.
+
+The server shown as **Master** is its zone's leader, which these pages and the logs call the leader. Every other server shows its state, such as `Alive`. If a zone has no leader, a notice above the table names it: its running spaces carry on, but none can be started until it has one.
