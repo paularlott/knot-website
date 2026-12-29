@@ -83,7 +83,7 @@ In Knot Pro {{< pro-badge >}}, a space that was running moves by itself when its
 |---|---|
 | A server fails while others of its zone are running | After about a minute |
 | The servers left have restarted since, and none has seen the lost one | After about an hour, in case it's only slow to start |
-| You [forget the server](#forgetting-the-lost-server) | Within a few minutes |
+| You [forget the server](#forgetting-the-lost-server) | Within a few minutes, or up to about six if the zone's other servers have only just started |
 | Only one server is left, and it has restarted since | When you forget the lost server, not before: the one left can't tell whether it's the one that is cut off |
 
 Spaces only move while the zone has a leader, so the zone needs its [`min_cluster_size`](../) of servers running. When you start a whole cluster, start all of its servers within an hour, or the spaces of those still missing are moved.

@@ -469,6 +469,7 @@ knot file bucket permissions <name> [--json]
 knot file bucket share <name> (--user NAME | --group NAME | --all) [--write]
 knot file bucket unshare <name> (--user NAME | --group NAME | --all)
 knot file bucket transfer <name> <user> [--force]
+knot file bucket all-servers <name> on|off      # Knot Pro
 ```
 
 `ls` is also `list`, `copy` is also `cp`, `mv` is also `move` and `rm` is also `delete`. `snapshot list` is also `snapshot ls`, and `snapshot delete` is also `snapshot rm`.
@@ -488,6 +489,7 @@ knot file bucket transfer <name> <user> [--force]
 - `--json` prints the result as JSON for scripts: `ls` of a bucket path gives `{"bucket", "prefix", "prefixes", "objects"}`, `ls` and `bucket list` give an array of buckets, `bucket info` one bucket, `bucket permissions` `{"bucket", "owner", "access", "grants"}` and `usage` the usage and limits. Empty results are empty arrays.
 - `bucket share` and `unshare` need the Share Buckets permission. `bucket transfer` needs Transfer Buckets for your own buckets; file storage managers can transfer any bucket.
 - `bucket transfer` renames the bucket into the new owner's namespace (`paul--configs` becomes `bob--configs`). It refuses when the new owner already has that name. It also refuses when the bucket would take them over their limits, unless a file storage manager gives `--force`.
+- `bucket all-servers` {{< pro-badge >}} sets whether every server in the cluster keeps the bucket's files, or only those of the zone a file is written in. The owner and file storage managers can change it. See [Files Stay in Their Zone](/docs/file-storage/operations/#files-stay-in-their-zone).
 - `bucket permissions` lists the owner and grants (the full list for the owner and file storage managers, your own access otherwise).
 - Inside a space the server and credentials are discovered through the agent; on the desktop `--alias` picks the saved connection. An explicit `--server`/`--token` pair overrides both.
 

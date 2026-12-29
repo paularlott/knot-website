@@ -17,7 +17,7 @@ File storage keeps files in **buckets** that are replicated to every knot server
 - an **NFS mount**, on macOS, Linux or as a Docker or Podman volume, served by [`knot nfs-server`](/docs/file-storage/nfs/);
 - any **S3 client** (rclone, the AWS CLI, SDKs) at `<server>/s3` {{< pro-badge >}}.
 
-Every server holds a full copy of every file, so reads are served locally and a server that is offline catches up when it returns. Because each file is stored on every server, file storage suits configuration, dotfiles, scripts and modest artifacts rather than bulk data; set [quotas](/docs/file-storage/operations/#quotas) to keep it that way.
+Every server holds a full copy of every file, so reads are served locally and a server that is offline catches up when it returns. In Knot Pro {{< pro-badge >}}, a cluster with several zones [keeps each file in the zone it was written in](/docs/file-storage/operations/#files-stay-in-their-zone) instead, and other zones fetch it when it's opened. Because each file is stored on several servers, file storage suits configuration, dotfiles, scripts and modest artifacts rather than bulk data; set [quotas](/docs/file-storage/operations/#quotas) to keep it that way.
 
 ---
 
@@ -160,6 +160,7 @@ path = "/var/lib/knot/files"
 # default_quota_mb = 0    # quota only for users with no user or group limit, 0 = unlimited
 # default_max_buckets = 0 # bucket limit only for users with no user or group limit, 0 = unlimited
 # no_sync = false         # don't force writes to disk before reporting them done; see below
+# zone_copies = 2         # Knot Pro: servers a zone needs to keep its files to itself, 0 = every server gets every file
 ```
 
 | Setting | Flag / environment | Meaning |
@@ -168,6 +169,7 @@ path = "/var/lib/knot/files"
 | `default_quota_mb` | `--files-default-quota-mb` / `KNOT_FILES_DEFAULT_QUOTA_MB` | Quota, in MB, used only for users whose own and group limits are all 0; any non-zero user or group value replaces it. Default `0` (unlimited). |
 | `default_max_buckets` | `--files-default-max-buckets` / `KNOT_FILES_DEFAULT_MAX_BUCKETS` | How many buckets a user may own, used only when their own and group limits are all 0; any non-zero user or group value replaces it. Default `0` (unlimited). |
 | `no_sync` | `--files-no-sync` / `KNOT_FILES_NO_SYNC` | Report writes done without forcing them to disk first. Default `false`. |
+| `zone_copies` {{< pro-badge >}} | `--files-zone-copies` / `KNOT_FILES_ZONE_COPIES` | How many servers with file storage a zone needs for files written there to [stay in it](/docs/file-storage/operations/#files-stay-in-their-zone). With fewer, and with `0`, they go to every server. Default `2`. Set the same value on every server. |
 
 Every write is forced to disk before it is reported done, so a write that was reported successful survives a crash or power loss. Writes arriving together share one flush. On drives with power-loss protection, as server and datacenter SSDs have, a flush costs tens of microseconds and there is nothing to gain by skipping it. On drives without it, as most desktop and laptop drives are, a flush takes around a millisecond, which adds up when files are written one after another: a `git clone` of 1,600 files over [NFS](/docs/file-storage/nfs/#speed) takes about a fifth less time with `no_sync`.
 
