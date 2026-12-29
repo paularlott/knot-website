@@ -31,9 +31,14 @@ Once a space is running, logs can be accessed directly from the **Spaces** page:
 
 Until a space's agent connects, its log shows each step of the start: preparing the volumes, pulling the image and starting the space. If the start fails, the last line says why, for example `Couldn't pull image …`.
 
-- When a start fails while the **Spaces** page is open, the space shows **Failed to start** and a **View start-up log** link. The link goes when the page is reloaded; the log can still be read with `knot space logs <space>`.
+- When a start fails, the **Spaces** page shows **Failed to start** and a **View start-up log** link beside the space until it is started again or stopped. `knot space list` shows it too, and the API has it as `start_failed`.
+- `knot space logs <space>` shows the same log, or says why there is none.
 - In a [cluster](../configuration/cluster-mode.md), any server in the space's zone shows the log, whichever one is starting the space.
-- The log covers the latest start only. It is held in memory, so it is lost when the server that ran the start restarts, and it can be cleared about two hours after its last line.
+- The log covers the latest start only. It is held in memory, so it is lost when the server that ran the start restarts, and it can be cleared about two hours after its last line. The space goes on being shown as failed to start.
+
+### Logs in a Cluster
+
+A running space sends its log to every server in its zone, and a server that the space connects to later is given the earlier lines too, up to the last 1,000 lines or about 1 MB. A server that restarts, or loses its connection to the space for a while, starts with an empty log for it and shows what comes from then on. For logs you need to keep, forward them to a [logging service](../configuration/logging.md).
 
 ### The Agent's Own Logs
 
