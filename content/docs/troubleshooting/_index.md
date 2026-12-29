@@ -46,7 +46,7 @@ Then confirm the credentials in `knot.toml` match, and that the database exists 
 
 ### Space Won't Start
 
-**Check first** — the space's logs from the Spaces page (**Logs** button), and the server log for image or volume errors. For local-container spaces, inspect the container directly:
+**Check first** — the space's [start-up log](/docs/spaces/logging/#the-start-up-log), which says which step failed and why: click **View start-up log** next to the space, or run `knot space logs <space>`. For local-container spaces, inspect the container directly:
 
 ```shell
 docker ps -a | grep <username>-<spacename>   # is it crash-looping?
@@ -56,7 +56,7 @@ docker logs <username>-<spacename>           # entrypoint / agent errors
 | Symptom in logs | Cause | Fix |
 |---|---|---|
 | `failed to fetch agent binary` | Container cannot reach the server URL | Use an address reachable from the container; see `${{ host_ip }}` in [Desktop Mode](/docs/quick-start/desktop-mode/). On rootless Podman 5.x a container can't reach the host's own IP until `pasta_options` is set; see [Rootless Podman](/docs/configuration/local-containers/#rootless-podman-reaching-the-knot-server) |
-| `image ... not found` | Wrong image name or tag | Verify the tag exists; Podman needs fully qualified names |
+| `Couldn't pull image ...` with `not found` or `manifest unknown` | Wrong image name or tag | Verify the tag exists; Podman needs fully qualified names |
 | Volume errors | Bad volume YAML or missing storage | See [Volume Creation Fails](#volume-creation-fails) |
 
 For Nomad spaces, `nomad job status <job>` and the Nomad UI show allocation failures.

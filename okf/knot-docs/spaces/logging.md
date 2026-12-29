@@ -27,6 +27,14 @@ Once a space is running, logs can be accessed directly from the **Spaces** page:
 
 
 
+### The Start-up Log
+
+Until a space's agent connects, its log shows each step of the start: preparing the volumes, pulling the image and starting the space. If the start fails, the last line says why, for example `Couldn't pull image …`.
+
+- When a start fails while the **Spaces** page is open, the space shows **Failed to start** and a **View start-up log** link. The link goes when the page is reloaded; the log can still be read with `knot space logs <space>`.
+- In a [cluster](../configuration/cluster-mode.md), any server in the space's zone shows the log, whichever one is starting the space.
+- The log covers the latest start only. It is held in memory, so it is lost when the server that ran the start restarts, and it can be cleared about two hours after its last line.
+
 ### The Agent's Own Logs
 
 The agent writes its own records to the space's log as well as to its output, which is the container's log (`docker logs`, `podman logs`), so you can see what it's doing without access to the container. Each is shown under the part of the agent it came from:
