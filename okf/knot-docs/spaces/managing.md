@@ -99,7 +99,7 @@ The history shows the last hour per minute, or the last 7 days. CPU and memory a
   - **`Stop`**: Stops the space.
   - **`Restart`**: Stops and then restarts the space.
 
-A space can also be stopped while it is starting. If its image is still being downloaded, the start is given up at once. If its container or VM is already being made, that is finished first and then stopped, so the space may show as starting for a little longer. If you ask for more than one thing meanwhile, such as a restart and then a stop, the last one counts.
+A space can also be stopped while it is starting. If its image is still being downloaded, the start is given up at once. If its container or VM is already being made, that is finished first and then stopped, so the space may show as starting for a little longer. If you ask for more than one thing meanwhile, such as a restart and then a stop, the last one counts. This also holds in a cluster, whichever server you ask.
 
 
 Stopping a space will result in the loss of all data in memory that is not stored on a persistent volume. However, volumes used by the space will not be deleted.

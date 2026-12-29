@@ -99,6 +99,7 @@ navSection: docs
 - **Stopping a space while it is starting or restarting now stops it.** Before, it came up anyway once its image had downloaded or the restart went on ([docs](/docs/spaces/managing/#stopping-a-space))
 - **A space on Nomad no longer stays on "Starting" for good** when Nomad has nowhere to run it. After 30 minutes its job is stopped and the space is shown as failed to start
 - Deleting a user while one of their spaces is starting no longer leaves its container or Nomad job running
+- **Stopping or deleting a Nomad space now works whichever server in the zone you use.** Before, a restart still under way on another server could start it again. The job of a deleted space is also stopped later if Nomad couldn't be reached at the time
 - **A space on a server that has failed can always be moved to another one**, whatever its template allows, and if that server comes back it removes its old copy ([docs](/docs/configuration/cluster-mode/replacing-a-server/))
 - **Spaces move off a failed server even if the other servers have restarted since**, after about an hour. Before, they stayed on it until you moved them yourself ([docs](/docs/configuration/cluster-mode/replacing-a-server/#spaces-that-move-by-themselves)) {{< pro-badge >}}
 - **A stack that can't start again is no longer stopped by a restart**, nor is a KVM space without the address it needs. Both are now refused first, and say why
