@@ -109,6 +109,8 @@ navSection: docs
 - When a server fails, all the spaces that can move do, even if some are refused at first, and a server that was only restarting keeps its own {{< pro-badge >}}
 - **Moving a space to another server no longer deletes a folder both servers share**, such as a template path on NFS. Files on the old server's own disks still go ([docs](/docs/configuration/node-selection/#what-happens-to-a-spaces-files-when-it-moves))
 - Spaces no longer show "not found" for up to 30 seconds after a server restarts: requests wait a few seconds for a running space to reconnect.
+- **Restarting a server no longer cuts off requests under way.** They get up to 5 seconds to finish; before, a visitor could get an error page
+- A space no longer fails to start on a server that already runs many of them, just after knot was restarted {{< pro-badge >}}
 - **A space can be deleted when its container's root user made files in a template path.** Before, it stayed listed and its template couldn't be deleted either
 - Deleting a user also deletes the volumes of any of their spaces that are running. Before, they were left behind
 - Fix an occasional server crash as a space connects

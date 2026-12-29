@@ -380,6 +380,8 @@ port_range_min = 30001  # default: 30001
 port_range_max = 32767  # default: 32767
 ```
 
+Each space gets a port from the range, in no particular order, so open the whole range if a firewall sits between your servers. If no free port is found, the space starts without one and its traffic goes through the server.
+
 ### Security
 
 - Direct connections are authenticated with a **user-scoped shared secret** — only spaces owned by the same user can connect directly. Shared spaces (owned by a different user) use relay.
