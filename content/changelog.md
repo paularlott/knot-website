@@ -62,7 +62,7 @@ navSection: docs
 - **Per-user subdomains**: reach spaces at `<space>.<user>` under the wildcard domain, or one of its own set with `user_domain`, for everyone or for one group, with the `user_subdomains` setting ([docs](/docs/configuration/#space-web-addresses))
 - **Snapshots for file storage**: take a snapshot of a bucket or folder on the Files page, put it back later, or have them taken on a schedule. `knot file snapshot` and scripts can too ([docs](/docs/file-storage/using-files/#snapshots)) {{< experimental-badge >}}
 - **`expected_cluster_size`** for zones that always have the same servers: spaces can be started again within seconds when one restarts while another is down, or when a new server replaces a lost one ([docs](/docs/configuration/cluster-mode/#zones-of-a-fixed-size))
-- **Admins can forget a server that is gone for good** in Cluster Info, so that its zone no longer waits for it ([docs](/docs/configuration/cluster-mode/replacing-a-server/#forgetting-the-lost-server))
+- **Admins can forget a server that is gone for good** in Cluster Info, so that its zone no longer waits for it. In Pro, its spaces that can move do so straight away ([docs](/docs/configuration/cluster-mode/replacing-a-server/#forgetting-the-lost-server))
 - **Cluster Info shows each zone's leader** as **Master**, and says when a zone has none. The API and `knot.server.cluster_info` have it as `leader` ([docs](/docs/configuration/cluster-mode/#viewing-cluster-health))
 - **Low disk space warnings**: the server log warns when the disk holding BadgerDB or file storage is nearly full, and a server without enough space to start says so ([docs](/docs/configuration/storage-systems/badgerdb/#disk-space))
 - `knot nfs-server --only-owner` keeps other users of the same machine out of your files; without it, anyone with an account there can reach them ([docs](/docs/file-storage/nfs/#keeping-other-local-users-out)) {{< experimental-badge >}}
@@ -92,6 +92,7 @@ navSection: docs
 - Starting a space twice at the same moment no longer leaves it running but shown as stopped, and starting a stack twice no longer makes second copies of its spaces
 - **Servers in a zone can share one address**, such as behind a load balancer: starting, stopping or deleting a space on another of them no longer fails ([docs](/docs/configuration/cluster-mode/#servers-sharing-one-url))
 - **A space on a server that has failed can always be moved to another one**, whatever its template allows, and if that server comes back it removes its old copy ([docs](/docs/configuration/cluster-mode/replacing-a-server/))
+- **Spaces move off a failed server even if the other servers have restarted since**, after about an hour. Before, they stayed on it until you moved them yourself ([docs](/docs/configuration/cluster-mode/replacing-a-server/#spaces-that-move-by-themselves)) {{< pro-badge >}}
 - **A stack that can't start again is no longer stopped by a restart**, nor is a KVM space without the address it needs. Both are now refused first, and say why
 - When a zone can't start or change spaces for a few minutes, after losing a server for example, knot says so and why, not "failed to lock space"
 - A server that has trouble reading its database as it starts no longer takes a new identity and loses its spaces. It stops with an error

@@ -54,7 +54,7 @@ Once the new server is there, an admin can have the others stop counting the los
 Only forget a server that is **gone for good**. If it's only restarting, or still running but cut off from the others, a space could run twice.
 {{< /tip >}}
 
-Its spaces stay listed, and can still be [moved](#moving-its-spaces). Volumes that are on it stay there, so a space that is moved starts without what was on them.
+Its spaces stay listed, and can still be [moved](#moving-its-spaces). In Knot Pro {{< pro-badge >}}, those that [move by themselves](#spaces-that-move-by-themselves) do so within a few minutes. Volumes that are on it stay there, so a space that is moved starts without what was on them.
 
 If a server still lists the lost one as **Dead** afterwards, forget it again from that server.
 
@@ -75,7 +75,18 @@ The space starts with **empty volumes**, and what was on them, or on a KVM space
 
 If the message says the space is **still running** on the old server, only knot has stopped there and people may still be using the space. Start knot on it again, or shut the machine down before moving the space.
 
-In Knot Pro {{< pro-badge >}}, spaces move by themselves when their template allows both node migration and auto-restart on failure. The same applies to their volumes.
+### Spaces That Move by Themselves
+
+In Knot Pro {{< pro-badge >}}, a space that was running moves by itself when its template allows both node migration and auto-restart on failure. The same applies to its volumes. How long that takes depends on what the other servers saw:
+
+| What happened | Its spaces move |
+|---|---|
+| A server fails while others of its zone are running | After about a minute |
+| The servers left have restarted since, and none has seen the lost one | After about an hour, in case it's only slow to start |
+| You [forget the server](#forgetting-the-lost-server) | Within a few minutes |
+| Only one server is left, and it has restarted since | When you forget the lost server, not before: the one left can't tell whether it's the one that is cut off |
+
+Spaces only move while the zone has a leader, so the zone needs its [`min_cluster_size`](../) of servers running. When you start a whole cluster, start all of its servers within an hour, or the spaces of those still missing are moved.
 
 ---
 
