@@ -92,6 +92,8 @@ navSection: docs
 - The first server of a cluster starts when no other server is listed in `peers`. Before, it stopped with "failed to join cluster"
 - Starting a space twice at the same moment no longer leaves it running but shown as stopped, and starting a stack twice no longer makes second copies of its spaces
 - **Servers in a zone can share one address**, such as behind a load balancer: starting, stopping or deleting a space on another of them no longer fails ([docs](/docs/configuration/cluster-mode/#servers-sharing-one-url))
+- **A space on Podman no longer fails to start when its image takes over 10 seconds to download**
+- A space that fails to start says so in the list while the page is open, with a link to its start-up log. That log now gives the reason for KVM and Apple containers too
 - **A space on a server that has failed can always be moved to another one**, whatever its template allows, and if that server comes back it removes its old copy ([docs](/docs/configuration/cluster-mode/replacing-a-server/))
 - **Spaces move off a failed server even if the other servers have restarted since**, after about an hour. Before, they stayed on it until you moved them yourself ([docs](/docs/configuration/cluster-mode/replacing-a-server/#spaces-that-move-by-themselves)) {{< pro-badge >}}
 - **A stack that can't start again is no longer stopped by a restart**, nor is a KVM space without the address it needs. Both are now refused first, and say why
