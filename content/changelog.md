@@ -96,6 +96,9 @@ navSection: docs
 - **A space that failed to start says so** in the web interface, `knot space list` and the API, with a link to its start-up log. That log now gives the reason for KVM and Apple containers too, and in a cluster it can be read from any server in the zone
 - In a cluster, a running space's log no longer lacks its first lines on some servers
 - A server that goes down while it is starting a space no longer leaves the space stuck on "Starting"
+- **Stopping a space while it is starting or restarting now stops it.** Before, it came up anyway once its image had downloaded or the restart went on ([docs](/docs/spaces/managing/#stopping-a-space))
+- **A space on Nomad no longer stays on "Starting" for good** when Nomad has nowhere to run it. After 30 minutes its job is stopped and the space is shown as failed to start
+- Deleting a user while one of their spaces is starting no longer leaves its container or Nomad job running
 - **A space on a server that has failed can always be moved to another one**, whatever its template allows, and if that server comes back it removes its old copy ([docs](/docs/configuration/cluster-mode/replacing-a-server/))
 - **Spaces move off a failed server even if the other servers have restarted since**, after about an hour. Before, they stayed on it until you moved them yourself ([docs](/docs/configuration/cluster-mode/replacing-a-server/#spaces-that-move-by-themselves)) {{< pro-badge >}}
 - **A stack that can't start again is no longer stopped by a restart**, nor is a KVM space without the address it needs. Both are now refused first, and say why
