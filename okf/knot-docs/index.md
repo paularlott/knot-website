@@ -23,5 +23,6 @@ Guides: quick start, configuration, spaces, templates, scripting, AI integration
 - [Troubleshooting](troubleshooting.md)
 - [Tunnels](tunnels.md)
 - [Tutorials](tutorials.md)
+- [Upgrading](upgrading.md)
 - [Variables](variables.md)
 - [Volumes](volumes.md)
