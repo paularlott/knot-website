@@ -67,7 +67,7 @@ Its spaces stay listed, and can still be [moved](#moving-its-spaces). In Knot Pr
 
 If a server still lists the lost one as **Dead** afterwards, forget it again from that server.
 
-If a zone loses two or more servers at once and is left without a leader, forget them within an hour. After that, forgetting them is not enough: the servers that are left have to be restarted as well.
+If a zone loses two or more servers at once and is left without a leader, forget them, so that the servers that are left can elect one. It still needs its [`min_cluster_size`](../cluster-mode.md) of servers running.
 
 ---
 
