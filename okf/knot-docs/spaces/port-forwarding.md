@@ -21,9 +21,9 @@ Port forwarding allows you to securely access ports within a remote space from y
 ## Viewing Advertised Ports
 
 1. Ensure the space is running.
-2. Click the **`Ports`** icon next to the running space.
+2. Click the **`Ports`** icon next to the running space. It's shown when the space has ports besides its default web port, which has its own globe icon.
 3. The list of advertised ports will appear below the dividing line. These ports cannot be clicked but are available for port forwarding.
-   - For example, **port 80** may be exposed for web access, and **port 22** (SSH) may also be advertised.
+   - For example, **SSH (2222)** in the picture below is a port to forward, while **Admin (8080)** opens in the browser.
 
 
 

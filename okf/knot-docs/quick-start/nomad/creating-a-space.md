@@ -44,13 +44,13 @@ Now that we have a usable template, we can create a space from it. You can creat
 Once the space is running the icons will show:
 
 1. **Terminal**: Clicking the terminal icon opens a new window with a web terminal inside the space. The shell will match the one selected during space creation.
-2. **Ports**: Clicking the ports icon opens a dropdown showing the list of ports the space exports. For this example, the first port is the web server. Clicking it will open a new window displaying the content served by the web server.
+2. **Web**: Clicking the globe opens a new window displaying the content served by the space's web server. If a space exports other ports, a ports icon beside the globe lists them.
 
 ---
 
 ### Step 3: Add a PHP Script
 
-1. Click the `Web` item in the `Ports` menu to open the web browser. At this point, the server will display an empty folder since no content has been added yet.
+1. Click the globe to open the web server in your browser. At this point, the server will display an empty folder since no content has been added yet.
 2. Click the `Terminal` icon to open a web terminal. Create a PHP file in the `public_html` directory that runs `phpinfo`:
 
 ```shell
@@ -63,7 +63,7 @@ echo "<?php phpinfo();" > public_html/index.php
 
 ### Step 4: View the PHP Script
 
-1. Click the `Web (80)` item in the `Ports` menu. The web page will open, running the new script and displaying the PHP information.
+1. Click the globe again. The web page will open, running the new script and displaying the PHP information.
 
 ---
 

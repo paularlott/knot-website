@@ -1,27 +1,27 @@
 ---
 title: Accessing Web Pages
 linkTitle: Web Pages
-description: View web pages and services exposed by a space directly in the browser via the Ports menu.
+description: View web pages and services exposed by a space directly in the browser with the web button and the Ports menu.
 type: Guide
 tags: [spaces, networking]
 weight: 60
 ---
 
-When a space is configured to expose web ports (e.g., for a web server), the **`Ports`** icon provides access to these ports. This feature allows users to view web pages or services running within the space directly from their browser.
+When a space is configured to expose web ports (e.g., for a web server), you can open them from the Spaces page: the globe opens its default web port, and the **`Ports`** menu lists any others.
 
 ---
 
 ## Viewing Exposed Ports
 
 1. Ensure the space is running.
-2. Click the **`Ports`** icon next to the running space.
-3. A list of available ports will be displayed:
+2. Click the globe next to the running space to open its [default web port](#web-addresses) in a new browser tab.
+3. If the space has other ports, a **`Ports`** icon is shown beside the globe. Click it to list them:
    - **Clickable Ports**: The top group of ports in the menu are clickable. Clicking a port name or number will open a new browser tab pointing to that port.
    - **Informational Ports**: The bottom group of ports is for use with command-line port forwarding and is shown for informational purposes only.
 
-4. For example, clicking **port 80** will open the web interface exposed by the space.
+4. For example, clicking the globe of a space whose web port is 80 will open the web interface exposed by the space.
 
-{{< zoom-picture src="/docs/quick-start/local-containers/images/ports-menu.webp" caption="The Ports Menu" >}}
+{{< zoom-picture src="/docs/quick-start/local-containers/images/ports-menu.webp" caption="The Globe and the Ports Menu" >}}
 
 ---
 
@@ -36,7 +36,7 @@ Each web port is reached at its own host under the server's wildcard domain, her
 | `https://alice--myspace--vnc.knot.example.com` | The web VNC desktop, signed in |
 | `https://alice--myspace--code.knot.example.com` | code-server, signed in |
 
-The default web port is the template's HTTP or HTTPS port marked as the default with its star in the template form, or its first HTTP or HTTPS port when none is marked. A space whose template declares no web ports, such as a manual space, uses the first `--http-port` its agent was started with, or the first `--https-port` when it has no `--http-port`. The Ports menu lists the default web port first and opens it at the address without a port; the numbered address for every port keeps working.
+The default web port is the template's HTTP or HTTPS port marked as the default with its star in the template form, or its first HTTP or HTTPS port when none is marked. A space whose template declares no web ports, such as a manual space, uses the first `--http-port` its agent was started with, or the first `--https-port` when it has no `--http-port`. The globe on the Spaces page opens it at the address without a port; the numbered address for every port keeps working.
 
 A space's alt names and pools work the same way: `alice--myalias`, `alice--mypool--8080`. Names too long for DNS are shortened with a hash, as described in [DNS Troubleshooting](/docs/troubleshooting/dns/). A username with a dot can't be part of one DNS name, so its addresses use a form without one, ending in a hash: `john.smith` is `0-john-smith-f10b01a9`. The web interface, API and `knot.server.host_label` give the right address.
 
@@ -59,7 +59,7 @@ The flat addresses above keep working. Web VNC and code-server are only on the f
 
 {{< zoom-picture src="/docs/quick-start/local-containers/images/space-web.webp" caption="A PHP Page on Port 80" >}}
 
-If the space is running the Knot PHP image, clicking **port 80** will open the Caddy file browser, or your own page once you add one, as shown here.
+If the space is running the Knot PHP image, clicking the globe will open the Caddy file browser, or your own page once you add one, as shown here.
 
 Other container images may display different content depending on their configuration.
 

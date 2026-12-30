@@ -29,7 +29,7 @@ Take a snapshot of a bucket or folder from the Files page, the command line or a
 
 **Shorter, friendlier web addresses**
 
-Star a port in the template and its site opens at `<user>--<space>`, with no port number. Or turn on per-user subdomains and reach spaces at `<space>.<user>`, under your wildcard domain or one of its own. [Choose your addresses](/docs/configuration/#space-web-addresses)
+Star a port in the template and its site opens at `<user>--<space>`, with no port number, and from the globe on the Spaces page. Or turn on per-user subdomains and reach spaces at `<space>.<user>`, under your wildcard domain or one of its own. [Choose your addresses](/docs/configuration/#space-web-addresses)
 
 **Spaces that come back by themselves**
 
