@@ -44,7 +44,7 @@ Now that we have a usable template, we can create a space from it. You can creat
 Once the space is running the icons will show:
 
 1. **Terminal**: Clicking the terminal icon opens a new window with a web terminal inside the space. The shell will match the one selected during space creation.
-2. **Web**: Clicking the globe opens a new window displaying the content served by the space's web server. If a space exports other ports, a ports icon beside the globe lists them.
+2. **Web**: Clicking the globe opens a new window displaying the content served by the space's web server. If a space exports other ports, the arrow beside the globe lists them.
 
 ---
 

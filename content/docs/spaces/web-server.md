@@ -7,7 +7,7 @@ tags: [spaces, networking]
 weight: 60
 ---
 
-When a space is configured to expose web ports (e.g., for a web server), you can open them from the Spaces page: the globe opens its default web port, and the **`Ports`** menu lists any others.
+When a space is configured to expose web ports (e.g., for a web server), you can open them from the Spaces page: the globe opens its default web port, and the arrow beside it lists any others.
 
 ---
 
@@ -15,7 +15,7 @@ When a space is configured to expose web ports (e.g., for a web server), you can
 
 1. Ensure the space is running.
 2. Click the globe next to the running space to open its [default web port](#web-addresses) in a new browser tab.
-3. If the space has other ports, a **`Ports`** icon is shown beside the globe. Click it to list them:
+3. If the space has other ports, the globe has an arrow beside it. Click the arrow to list them:
    - **Clickable Ports**: The top group of ports in the menu are clickable. Clicking a port name or number will open a new browser tab pointing to that port.
    - **Informational Ports**: The bottom group of ports is for use with command-line port forwarding and is shown for informational purposes only.
 
