@@ -227,5 +227,9 @@ paths:
 `~/data` resolves under the server user's home directory, `/data` is absolute, and `data` is relative to the agent working directory.
 
 {{< tip "warning" >}}
+**Put the space ID in every path.** knot deletes the directory and everything in it with the space, so two spaces must not use the same one. See [paths](/docs/templates/local-containers/volume-spec/#paths).
+{{< /tip >}}
+
+{{< tip "warning" >}}
 If volume or path definitions are added or removed from a template, the changes will take effect the next time the space is started. Any data in a deleted volume or path will be permanently lost.
 {{< /tip >}}

@@ -24,8 +24,8 @@ volumes:
   workspace:
   cache:
 paths:
-  - workspace-dir
-  - ~/knot-workspace
+  - workspace-${{ .space.id }}
+  - ~/knot-workspaces/${{ .space.id }}
   - /storage/${{ .space.id }}/data
 ```
 
@@ -47,6 +47,14 @@ When knot removes a Docker or Podman space's container, it also removes any volu
 
 A list of host directories to create before a local-container space starts and remove when the space is deleted. Use paths when the container should bind mount a host directory instead of using a runtime-managed named volume.
 
+
+**Put the space ID in every path**, as in `/storage/${{ .space.id }}/data`. knot deletes the directory and everything in it with the space, so each space needs its own. This matters most on storage that several servers share, such as NFS.
+
+A username or user ID alone isn't enough, as all of that user's spaces would use the same directory. Nor is a space name, which can be changed and used again.
+
+If spaces should share a directory, create it yourself and mount it in the container specification without listing it in `paths`. knot then never creates or deletes it.
+
+
 Path resolution follows the agent process:
 
 - `~/example` is created under the server user's home directory.
@@ -59,12 +67,12 @@ Declare the path in the template volume definition, then reference the same valu
 
 ```yaml
 paths:
-  - workspace-dir
+  - workspace-${{ .space.id }}
 ```
 
 ```yaml
 volumes:
-  - workspace-dir:/workspace
+  - workspace-${{ .space.id }}:/workspace
 ```
 
 Standalone volumes do not support `paths`; they must contain exactly one entry in the `volumes` map.

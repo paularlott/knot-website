@@ -128,7 +128,7 @@ Moving a space moves the space, not its files. The server it leaves deletes what
 - A path counts as local only when knot recognises its file system as one, such as ext4, XFS, Btrfs, ZFS or APFS. Anything else is left for you to remove.
 - Whatever is mounted inside a local path is left, along with the folders leading to it.
 - A volume or path that another space on that server uses is left too.
-- Deleting a space, rather than moving it, deletes its volumes and paths wherever they are.
+- Deleting a space, rather than moving it, deletes its volumes and paths wherever they are, except a path on network storage that a space on another server uses too. Put the space ID in each path so that [no two spaces share one](../templates/local-containers/volume-spec.md#paths).
 
 
 **If a server shares out a folder on its own disk**, for example over NFS, that folder is a local disk to that server. Don't use it by its local path in a template whose spaces can move: moving a space off that server deletes the files. Mount the share there as well, and use the mounted path on every server.

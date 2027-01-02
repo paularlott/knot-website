@@ -54,7 +54,7 @@ To create a new template:
 ### Volume Definition
 
 - **`Volume Definition (YAML)`**:
-  Optionally define volumes or managed host paths to be created for the space. This field is unavailable for `Manual` templates. In `paths`, `~` resolves to the server user's home directory, absolute paths start with `/`, and relative paths are resolved from the agent working directory.
+  Optionally define volumes or managed host paths to be created for the space. This field is unavailable for `Manual` templates. In `paths`, `~` resolves to the server user's home directory, absolute paths start with `/`, and relative paths are resolved from the agent working directory. Put the space ID in each path: [it is deleted with the space](local-containers/volume-spec.md#paths).
 
 ---
 
